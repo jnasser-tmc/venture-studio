@@ -51,25 +51,21 @@
       flex-shrink: 0;
       box-shadow: 0 2px 8px rgba(25,71,102,0.15);
     }
-
     .logo-mark {
       width: 32px; height: 32px;
       background: var(--cyan);
       clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
       flex-shrink: 0;
     }
-
     header h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: white; }
     header .subtitle { font-size: 13px; color: var(--cyan); letter-spacing: 0.05em; font-weight: 400; }
     .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-
     .config-btn {
       background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4);
       color: white; padding: 6px 14px; border-radius: 4px; font-size: 13px;
       cursor: pointer; font-family: var(--font); transition: background 0.2s;
     }
     .config-btn:hover { background: rgba(255,255,255,0.25); }
-
     .pipeline-stats { display: flex; gap: 20px; align-items: center; }
     .stat { text-align: center; }
     .stat-val { font-size: 22px; font-weight: 700; color: var(--cyan); line-height: 1; }
@@ -85,11 +81,9 @@
       display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 2px 0 8px rgba(0,0,0,0.04);
     }
-
     .queue-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .queue-title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
-
     .filter-pill {
       padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;
       border: 1px solid var(--border); color: var(--text-muted); background: transparent;
@@ -97,11 +91,9 @@
     }
     .filter-pill:hover { border-color: var(--cyan); color: var(--cyan); }
     .filter-pill.active { background: var(--sapphire); border-color: var(--sapphire); color: white; font-weight: 600; }
-
     .sort-row { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .sort-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
     .sort-select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; padding: 4px 8px; border-radius: 3px; font-family: var(--font); cursor: pointer; flex: 1; }
-
     .search-input {
       width: 100%; background: var(--surface-2); border: 1px solid transparent;
       border-bottom: 1px solid var(--border); color: var(--text); font-size: 13px;
@@ -109,31 +101,26 @@
     }
     .search-input:focus { border-color: var(--sapphire); }
     .search-input::placeholder { color: var(--text-dim); }
-
     .queue-list { flex: 1; overflow-y: auto; }
     .queue-list::-webkit-scrollbar { width: 4px; }
     .queue-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
     .queue-card {
       padding: 12px 16px; border-left: 3px solid transparent;
       cursor: pointer; transition: all 0.15s; border-bottom: 1px solid rgba(221,227,236,0.8);
     }
     .queue-card:hover { background: var(--surface-2); border-left-color: var(--cyan); }
     .queue-card.active { background: rgba(38,100,141,0.06); border-left-color: var(--sapphire); }
-
     .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .card-company { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.2; }
     .score-badge { font-size: 16px; font-weight: 700; color: var(--sapphire); flex-shrink: 0; line-height: 1; }
     .score-badge .max { font-size: 11px; color: var(--text-dim); font-weight: 400; }
     .card-indication { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.3; }
     .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
     .status-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 3px 8px; border-radius: 3px; }
     .status-new      { background: rgba(176,125,0,0.1);  color: #8a6000;          border: 1px solid rgba(176,125,0,0.3); }
     .status-review   { background: rgba(38,100,141,0.1); color: var(--sapphire);  border: 1px solid rgba(38,100,141,0.3); }
     .status-reviewed { background: rgba(83,148,54,0.1);  color: var(--may-green); border: 1px solid rgba(83,148,54,0.3); }
     .status-pass     { background: rgba(216,4,4,0.1);    color: var(--red);        border: 1px solid rgba(216,4,4,0.3); }
-
     .conf-tag { font-size: 11px; color: var(--text-dim); border: 1px solid var(--border); padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
     .score-bar-wrap { width: 100%; height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
     .score-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--indigo), var(--sapphire)); transition: width 0.4s ease; }
@@ -141,7 +128,6 @@
 
     /* ── RIGHT PANEL ── */
     .detail-panel { flex: 1; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
-
     .placeholder-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-dim); gap: 12px; }
     .placeholder-hex { width: 60px; height: 60px; background: var(--border); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); opacity: 0.6; }
     .placeholder-screen p { font-size: 13px; }
@@ -153,19 +139,16 @@
     /* ── STICKY COMPANY HEADER ── */
     .company-header { flex-shrink: 0; padding: 20px 28px 0; background: var(--bg); border-bottom: 1px solid var(--border); }
     .company-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; }
-
     .detail-company-name { font-size: 30px; font-weight: 700; color: var(--indigo); line-height: 1.1; letter-spacing: -0.02em; }
     .detail-indication { font-size: 16px; color: var(--sapphire); margin-top: 4px; font-weight: 500; }
     .detail-meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .meta-pill { font-size: 13px; padding: 4px 11px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
     .meta-pill strong { color: var(--text); }
-
     .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
     .total-score-display { text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; }
     .total-score-num { font-size: 42px; font-weight: 700; color: var(--indigo); line-height: 1; }
     .total-score-denom { font-size: 18px; color: var(--text-dim); }
     .total-score-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-top: 4px; }
-
     .action-row { display: flex; gap: 8px; }
     .unsaved-indicator { display: none; font-size: 13px; color: #b07d00; align-items: center; gap: 6px; }
     .unsaved-indicator.visible { display: flex; }
@@ -173,7 +156,6 @@
 
     /* ── TAB BAR ── */
     .tab-bar { display: flex; padding: 0 28px; background: var(--bg); }
-
     .tab-btn {
       padding: 11px 22px 10px; font-size: 13px; font-weight: 600;
       letter-spacing: 0.05em; text-transform: uppercase;
@@ -184,7 +166,6 @@
     }
     .tab-btn:hover { color: var(--sapphire); }
     .tab-btn.active { color: var(--indigo); border-bottom-color: var(--sapphire); }
-
     .tab-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.5; }
     .tab-btn.active .tab-icon { opacity: 1; }
 
@@ -192,7 +173,6 @@
     .tab-content-area { flex: 1; overflow-y: auto; }
     .tab-content-area::-webkit-scrollbar { width: 6px; }
     .tab-content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
     .tab-panel { display: none; padding: 28px 32px 40px; }
     .tab-panel.active { display: block; }
 
@@ -203,10 +183,9 @@
     .section-divider { height: 1px; background: var(--border); margin: 20px 0; }
     .section-heading { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
 
-    /* ── SUMMARY TAB (original styles) ── */
+    /* ── SUMMARY TAB ── */
     .radar-card { display: flex; flex-direction: column; align-items: center; }
     #radarChart { max-height: 240px; }
-
     .rubric-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(31,61,87,0.6); }
     .rubric-row:last-child { border-bottom: none; }
     .rubric-name { flex: 1; font-size: 14px; color: var(--text-muted); font-weight: 500; }
@@ -216,18 +195,14 @@
     .rubric-pip-row { display: flex; gap: 4px; }
     .pip { width: 9px; height: 9px; border-radius: 2px; background: var(--border); transition: background 0.2s; }
     .pip.filled { background: var(--sapphire); }
-
     .narrative-card { background: #f7fafd; border: 1px solid #d0dde8; border-left: 4px solid var(--sapphire); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
     .narrative-body { font-size: 15px; line-height: 1.7; color: var(--text-muted); }
-
     .list-items { display: flex; flex-direction: column; gap: 9px; }
     .list-item { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
     .list-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
     .dot-green { background: var(--pistachio); }
     .dot-red   { background: var(--red); }
-
     .status-section { margin-bottom: 20px; }
-
     .conf-high   { color: var(--may-green); }
     .conf-medium { color: #b07d00; }
     .conf-low    { color: var(--red); }
@@ -242,15 +217,11 @@
     .field-empty { font-size: 14px; color: var(--text-dim); font-style: italic; }
     .field-value a { color: var(--cyan); text-decoration: none; }
     .field-value a:hover { text-decoration: underline; }
-
     .stage-tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 4px; background: rgba(38,100,141,0.07); color: var(--sapphire); border: 1px solid rgba(38,100,141,0.2); margin-right: 4px; margin-bottom: 3px; }
     .indic-tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 4px; background: rgba(25,71,102,0.06); color: var(--indigo); border: 1px solid rgba(25,71,102,0.18); margin-right: 4px; margin-bottom: 3px; }
-
-    .money-block { }
     .money-amount { font-size: 26px; font-weight: 700; color: var(--indigo); line-height: 1; }
     .money-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
     .money-row { display: flex; gap: 28px; }
-
     .description-block { font-size: 15px; line-height: 1.7; color: var(--text-muted); white-space: pre-wrap; }
 
     /* ── AI REVIEW TAB ── */
@@ -265,10 +236,275 @@
     .rationale-sub { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
     .sub-chip { font-size: 11px; padding: 3px 9px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
     .sub-chip strong { color: var(--text); }
-
     .market-trio { display: flex; gap: 28px; margin-bottom: 10px; }
     .market-val { font-size: 26px; font-weight: 700; line-height: 1; }
     .market-lbl { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+    /* ══════════════════════════════════════════
+       MARKET LANDSCAPE TAB
+    ══════════════════════════════════════════ */
+
+    /* SOC block */
+    .soc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .soc-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--indigo), var(--sapphire));
+    }
+    .soc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .soc-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+    .soc-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .displacement-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .displace-complement {
+      background: rgba(83,148,54,0.12);
+      color: var(--may-green);
+      border: 1px solid rgba(83,148,54,0.3);
+    }
+    .displace-displace {
+      background: rgba(216,4,4,0.1);
+      color: var(--red);
+      border: 1px solid rgba(216,4,4,0.3);
+    }
+    .reimbursement-codes {
+      font-size: 12px;
+      color: var(--text-dim);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+    }
+    .soc-mechanism {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .soc-description {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .soc-notes {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Competitor section headings */
+    .landscape-section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      margin-top: 4px;
+    }
+    .landscape-section-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+    .competitor-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sapphire);
+      background: rgba(38,100,141,0.1);
+      border: 1px solid rgba(38,100,141,0.2);
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    /* Competitor cards grid */
+    .competitor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .competitor-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      transition: box-shadow 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .competitor-card:hover {
+      border-color: #b8ccd9;
+      box-shadow: 0 3px 12px rgba(25,71,102,0.08);
+    }
+
+    /* Accent stripe for direct vs indirect */
+    .competitor-card.direct   { border-top: 3px solid var(--sapphire); }
+    .competitor-card.indirect { border-top: 3px solid var(--pistachio); }
+
+    .competitor-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .competitor-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--indigo);
+      line-height: 1.2;
+    }
+    .competitor-name a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .competitor-name a:hover { text-decoration: underline; color: var(--sapphire); }
+
+    .competitor-tags { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex-shrink: 0; }
+    .stage-chip {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .stage-commercial  { background: rgba(83,148,54,0.1);   color: var(--may-green); border: 1px solid rgba(83,148,54,0.3); }
+    .stage-clinical    { background: rgba(38,100,141,0.1);  color: var(--sapphire);  border: 1px solid rgba(38,100,141,0.3); }
+    .stage-preclinical { background: rgba(176,125,0,0.1);   color: #8a6000;           border: 1px solid rgba(176,125,0,0.3); }
+    .stage-public      { background: rgba(25,71,102,0.1);   color: var(--indigo);     border: 1px solid rgba(25,71,102,0.25); }
+    .stage-default     { background: var(--surface-2);      color: var(--text-dim);   border: 1px solid var(--border); }
+
+    .competitor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .comp-meta-chip {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .comp-meta-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border); }
+
+    .competitor-mechanism {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .competitor-funding {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sapphire);
+      background: rgba(38,100,141,0.06);
+      border: 1px solid rgba(38,100,141,0.15);
+      padding: 4px 10px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+
+    .competitor-notes {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+
+    /* Assessment block */
+    .assessment-card {
+      background: linear-gradient(135deg, rgba(25,71,102,0.04) 0%, rgba(35,190,234,0.04) 100%);
+      border: 1px solid #c8d9e8;
+      border-left: 4px solid var(--indigo);
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+    .assessment-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--indigo);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .assessment-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(25,71,102,0.15);
+    }
+    .assessment-text {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+
+    /* Loading state for landscape tab */
+    .landscape-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 0;
+      gap: 14px;
+      color: var(--text-dim);
+    }
+    .landscape-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 0;
+      gap: 10px;
+      color: var(--text-dim);
+    }
+    .landscape-empty-hex {
+      width: 40px; height: 40px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: var(--border);
+      opacity: 0.6;
+    }
 
     /* ── BUTTONS ── */
     .btn { padding: 9px 18px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font); border: none; transition: all 0.15s; letter-spacing: 0.04em; }
@@ -295,6 +531,7 @@
 
     /* ── LOADING ── */
     .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(35,190,234,0.3); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .loading-spinner.lg { width: 22px; height: 22px; border-width: 3px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
@@ -388,7 +625,7 @@
           </div>
         </div>
 
-        <!-- 3 tabs -->
+        <!-- 4 tabs -->
         <div class="tab-bar">
           <button class="tab-btn active" id="tabBtnSummary" onclick="switchTab('summary')">
             <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -411,6 +648,13 @@
             </svg>
             AI Review
           </button>
+          <button class="tab-btn" id="tabBtnLandscape" onclick="switchTab('landscape')">
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="4" cy="8" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/>
+              <line x1="6" y1="7.2" x2="10" y2="4.8"/><line x1="6" y1="8.8" x2="10" y2="11.2"/>
+            </svg>
+            Landscape
+          </button>
         </div>
       </div>
 
@@ -419,6 +663,7 @@
         <div class="tab-panel active" id="panelSummary"></div>
         <div class="tab-panel" id="panelApplication"></div>
         <div class="tab-panel" id="panelAiReview"></div>
+        <div class="tab-panel" id="panelLandscape"></div>
       </div>
 
     </div>
@@ -450,12 +695,7 @@
 // ──────────────────────────────────────────
 // CONFIG & STATE
 // ──────────────────────────────────────────
-let config = {
-  supabaseUrl:  '',
-  supabaseKey:  '',
-  tableName:    'rubric_scores'
-};
-
+let config = { supabaseUrl: '', supabaseKey: '', tableName: 'rubric_scores' };
 let sbClient      = null;
 let allApps       = [];
 let filteredApps  = [];
@@ -463,7 +703,6 @@ let activeFilter  = 'all';
 let activeId      = null;
 let activeTab     = 'summary';
 let radarChart    = null;
-let unsavedData   = {};
 
 const RUBRIC_DIMS = [
   { key: 'fit',            label: 'Fit',            col: 'fit_for_accelerator_score',  rationale: 'fit_rationale',            subs: [] },
@@ -534,63 +773,65 @@ function initSupabase() {
 }
 
 // ──────────────────────────────────────────
-// NORMALIZE ROW — unchanged from original
+// FETCH LANDSCAPE DATA
+// ──────────────────────────────────────────
+async function fetchLandscapeData(submissionId) {
+  if (!sbClient) return [];
+  try {
+    const { data, error } = await sbClient
+      .from('competitive_landscape')
+      .select('*')
+      .eq('submission_id', submissionId)
+      .order('entry_type', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  } catch(e) {
+    showToast('Landscape fetch error: ' + e.message, true);
+    return [];
+  }
+}
+
+// ──────────────────────────────────────────
+// NORMALIZE ROW
 // ──────────────────────────────────────────
 function normalizeRow(row) {
   return {
-    // Identity
-    submission_id:      row.submission_id,
-    created_at:         row.submitted_created_at || row.deck_created_at,
-
-    // Company
-    company_name:       row.company_name,
-    indication:         row.indications,
-    headquarters:       row.headquarters,
-    ftes:               row.ftes,
-    founded:            row.founded,
-    application_type:   row.application_type,
-    development_stage:  row.development_stage,
-    ip_status:          row.ip_status,
-    investment_stage:   row.investment_stage,
-
-    // Founder
-    founder_name:       row.respondent_name || [row.first_name, row.last_name].filter(Boolean).join(' '),
-    email:              row.email,
-
-    // Raw Tally submission fields (for Application tab)
-    tally_description:  row.description || row.tally_description,
-    tally_problem:      row.problem,
-    tally_solution:     row.tally_solution,
-    dilutive_funding:   row.dilutive_funding,
+    submission_id:        row.submission_id,
+    created_at:           row.submitted_created_at || row.deck_created_at,
+    company_name:         row.company_name,
+    indication:           row.indications,
+    headquarters:         row.headquarters,
+    ftes:                 row.ftes,
+    founded:              row.founded,
+    application_type:     row.application_type,
+    development_stage:    row.development_stage,
+    ip_status:            row.ip_status,
+    investment_stage:     row.investment_stage,
+    founder_name:         row.respondent_name || [row.first_name, row.last_name].filter(Boolean).join(' '),
+    email:                row.email,
+    tally_description:    row.description || row.tally_description,
+    tally_problem:        row.problem,
+    tally_solution:       row.tally_solution,
+    dilutive_funding:     row.dilutive_funding,
     non_dilutive_funding: row.non_dilutive_funding,
-    upcoming_milestones: row.upcoming_milestones,
-
-    // Deck-extracted content
-    problem_statement:  row.problem_one_line  || row.problem,
-    solution:           row.solution_one_line || row.tally_solution,
-    deck_summary:       row.deck_summary,
-    market_statement:   row.market_statement,
-    how_it_works:       row.how_it_works,
-    differentiators:    row.differentiators,
-    missing_sections:   row.missing_sections,
-
-    // Financials
-    raised_to_date:     formatMoney(row.dilutive_funding, row.non_dilutive_funding),
-    next_raise:         row.tally_next_raise || row.rubric_next_raise,
-
-    // Market sizing from deck
-    tam_usd:            row.tam_usd,
-    sam_usd:            row.sam_usd,
-    som_usd:            row.som_usd,
-    market_size:        row.market_size,
-
-    // Deck metadata
-    deck_id:            row.deck_id,
-    deck_file_url:      row.deck_file_url || row.pitch_deck_url,
-    deck_status:        row.deck_status,
-    deck_confidence:    row.deck_confidence,
-
-    // Rubric scores
+    upcoming_milestones:  row.upcoming_milestones,
+    problem_statement:    row.problem_one_line  || row.problem,
+    solution:             row.solution_one_line || row.tally_solution,
+    deck_summary:         row.deck_summary,
+    market_statement:     row.market_statement,
+    how_it_works:         row.how_it_works,
+    differentiators:      row.differentiators,
+    missing_sections:     row.missing_sections,
+    raised_to_date:       formatMoney(row.dilutive_funding, row.non_dilutive_funding),
+    next_raise:           row.tally_next_raise || row.rubric_next_raise,
+    tam_usd:              row.tam_usd,
+    sam_usd:              row.sam_usd,
+    som_usd:              row.som_usd,
+    market_size:          row.market_size,
+    deck_id:              row.deck_id,
+    deck_file_url:        row.deck_file_url || row.pitch_deck_url,
+    deck_status:          row.deck_status,
+    deck_confidence:      row.deck_confidence,
     scores: {
       fit:           row.fit_for_accelerator_score || 0,
       tam:           row.future_tam_score          || 0,
@@ -600,8 +841,6 @@ function normalizeRow(row) {
       differentiator:row.differentiator_score      || 0,
       total:         row.overall_score             || 0,
     },
-
-    // Rubric rationales
     fit_rationale:           row.fit_for_accelerator_rationale,
     tam_rationale:           row.future_tam_rationale,
     tam_value_estimate:      row.future_tam_value_estimate,
@@ -616,18 +855,13 @@ function normalizeRow(row) {
     differentiator_rationale:row.differentiator_rationale,
     differentiator_approach: row.differentiator_approach_novelty,
     differentiator_tech:     row.differentiator_tech_novelty,
-
-    // Strengths / concerns
-    key_strengths:      row.key_strengths  || [],
-    key_concerns:       row.key_concerns   || [],
-    overall_confidence: confidenceLabel(row.deck_confidence),
-    notes_summary:      row.rubric_solution || row.deck_summary,
-
-    // Pipeline status
-    status:             row.pipeline_status || 'New',
-    analyst_name:       row.analyst_name,
-    analysis_date:      row.analysis_date,
-
+    key_strengths:           row.key_strengths  || [],
+    key_concerns:            row.key_concerns   || [],
+    overall_confidence:      confidenceLabel(row.deck_confidence),
+    notes_summary:           row.rubric_solution || row.deck_summary,
+    status:                  row.pipeline_status || 'New',
+    analyst_name:            row.analyst_name,
+    analysis_date:           row.analysis_date,
     _raw: row,
   };
 }
@@ -655,7 +889,7 @@ function confidenceLabel(numeric) {
 }
 
 // ──────────────────────────────────────────
-// FETCH / SAVE — unchanged from original
+// FETCH / SAVE
 // ──────────────────────────────────────────
 async function fetchApplications() {
   if (!sbClient) { showNoConnection(); return; }
@@ -709,7 +943,6 @@ async function saveApplication(app) {
     await fetchApplications();
     if (activeId) selectApp(activeId, true);
     showToast('✓ Saved to Supabase');
-    unsavedData = {};
     document.getElementById('unsavedIndicator')?.classList.remove('visible');
   } catch(e) {
     showToast('Save error: ' + e.message, true);
@@ -817,7 +1050,7 @@ function renderQueue() {
 // ──────────────────────────────────────────
 // SELECT APP
 // ──────────────────────────────────────────
-function selectApp(submissionId, preserveTab) {
+async function selectApp(submissionId, preserveTab) {
   activeId = submissionId;
   if (!preserveTab) activeTab = 'summary';
   renderQueue();
@@ -834,7 +1067,9 @@ function selectApp(submissionId, preserveTab) {
   document.getElementById('totalScoreNum').textContent = getTotal(app);
   document.getElementById('unsavedIndicator').classList.remove('visible');
 
-  const dateStr = app.created_at ? new Date(app.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) : '';
+  const dateStr = app.created_at
+    ? new Date(app.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})
+    : '';
   document.getElementById('dhMetaPills').innerHTML = [
     app.founder_name   ? `<div class="meta-pill">👤 ${esc(app.founder_name)}</div>` : '',
     app.raised_to_date ? `<div class="meta-pill"><strong>Raised:</strong> ${esc(app.raised_to_date)}</div>` : '',
@@ -845,14 +1080,25 @@ function selectApp(submissionId, preserveTab) {
     app.deck_file_url  ? `<a class="meta-pill" href="${esc(app.deck_file_url)}" target="_blank" style="color:var(--cyan);text-decoration:none">📄 Pitch Deck ↗</a>` : '',
   ].join('');
 
-  // Build all three panels
+  // Build summary / application / AI review tabs
   document.getElementById('panelSummary').innerHTML     = buildSummaryTab(app);
   document.getElementById('panelApplication').innerHTML = buildApplicationTab(app);
   document.getElementById('panelAiReview').innerHTML    = buildAIReviewTab(app);
 
+  // Landscape tab — show spinner, fetch async
+  document.getElementById('panelLandscape').innerHTML = `
+    <div class="landscape-loading">
+      <div class="loading-spinner lg"></div>
+      <span style="font-size:14px">Loading competitive landscape…</span>
+    </div>`;
+
   activateTab(activeTab);
   initRadarChart(app);
   bindRubricInputs(app);
+
+  // Fetch landscape data (doesn't block UI)
+  const landscapeRows = await fetchLandscapeData(submissionId);
+  document.getElementById('panelLandscape').innerHTML = buildLandscapeTab(landscapeRows, app);
 }
 
 // ──────────────────────────────────────────
@@ -866,13 +1112,149 @@ function switchTab(tab) {
 function activateTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  const id = tab.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
-  document.getElementById('tabBtn' + id)?.classList.add('active');
-  document.getElementById('panel'  + id)?.classList.add('active');
+
+  // Map tab key → element ID suffix
+  const idMap = {
+    'summary':     'Summary',
+    'application': 'Application',
+    'ai-review':   'AiReview',
+    'landscape':   'Landscape',
+  };
+  const suffix = idMap[tab];
+  if (!suffix) return;
+  document.getElementById('tabBtn' + suffix)?.classList.add('active');
+  document.getElementById('panel'  + suffix)?.classList.add('active');
 }
 
 // ──────────────────────────────────────────
-// TAB 1: SUMMARY (original detail view)
+// TAB 4: MARKET LANDSCAPE
+// ──────────────────────────────────────────
+function buildLandscapeTab(rows, app) {
+  if (!rows || rows.length === 0) {
+    return `
+      <div class="landscape-empty">
+        <div class="landscape-empty-hex"></div>
+        <div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div>
+        <div style="font-size:13px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div>
+      </div>`;
+  }
+
+  const soc        = rows.find(r => r.entry_type === 'standard_of_care');
+  const directs    = rows.filter(r => r.entry_type === 'direct');
+  const indirects  = rows.filter(r => r.entry_type === 'indirect');
+  const assessment = rows.find(r => r.entry_type === 'competitive_assessment');
+
+  const parts = [];
+
+  // ── SOC ──
+  if (soc) {
+    const dispType  = soc.soc_displacement_type || '';
+    const dispLabel = dispType === 'complement' ? '+ Complements SOC' : dispType === 'displace' ? '✕ Must Displace SOC' : '';
+    const dispClass = dispType === 'displace' ? 'displace-displace' : 'displace-complement';
+    parts.push(`
+      <div class="soc-card">
+        <div class="soc-header">
+          <div class="soc-title">Standard of Care</div>
+          <div class="soc-badges">
+            ${dispLabel ? `<span class="displacement-badge ${dispClass}">${esc(dispLabel)}</span>` : ''}
+            ${soc.soc_reimbursement_codes
+              ? `<span class="reimbursement-codes" title="Relevant CPT/HCPCS/DRG codes">${esc(soc.soc_reimbursement_codes)}</span>`
+              : ''}
+          </div>
+        </div>
+        ${soc.mechanism_approach ? `<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>` : ''}
+        ${soc.soc_description ? `<div class="soc-description">${esc(soc.soc_description)}</div>` : ''}
+        ${soc.notes ? `<div class="soc-notes">${esc(soc.notes)}</div>` : ''}
+      </div>`);
+  }
+
+  // ── DIRECT COMPETITORS ──
+  if (directs.length) {
+    parts.push(`
+      <div class="landscape-section-head">
+        <span class="landscape-section-label">Direct Competitors</span>
+        <span class="competitor-count">${directs.length}</span>
+      </div>
+      <div class="competitor-grid">
+        ${directs.map(c => buildCompetitorCard(c, 'direct')).join('')}
+      </div>`);
+  }
+
+  // ── INDIRECT / ADJACENT ──
+  if (indirects.length) {
+    parts.push(`
+      <div class="landscape-section-head">
+        <span class="landscape-section-label">Indirect Competitors &amp; Adjacent Technologies</span>
+        <span class="competitor-count">${indirects.length}</span>
+      </div>
+      <div class="competitor-grid">
+        ${indirects.map(c => buildCompetitorCard(c, 'indirect')).join('')}
+      </div>`);
+  }
+
+  // ── COMPETITIVE ASSESSMENT ──
+  if (assessment && assessment.assessment_text) {
+    parts.push(`
+      <div class="assessment-card">
+        <div class="assessment-label">Competitive Assessment</div>
+        <div class="assessment-text">${esc(assessment.assessment_text)}</div>
+      </div>`);
+  }
+
+  return parts.join('');
+}
+
+function buildCompetitorCard(c, type) {
+  const stageClass = getStageClass(c.development_stage);
+
+  const nameHtml = c.competitor_website
+    ? `<a href="${esc(c.competitor_website)}" target="_blank" rel="noopener">${esc(c.competitor_name || '—')}</a>`
+    : esc(c.competitor_name || '—');
+
+  const metaItems = [];
+  if (c.hq_location) metaItems.push(c.hq_location);
+
+  return `
+    <div class="competitor-card ${type}">
+      <div class="competitor-card-top">
+        <div class="competitor-name">${nameHtml}</div>
+        <div class="competitor-tags">
+          ${c.development_stage
+            ? `<span class="stage-chip ${stageClass}">${esc(c.development_stage)}</span>`
+            : ''}
+        </div>
+      </div>
+      ${metaItems.length ? `
+      <div class="competitor-meta">
+        ${metaItems.map((m, i) => `
+          ${i > 0 ? '<div class="comp-meta-dot"></div>' : ''}
+          <span class="comp-meta-chip">📍 ${esc(m)}</span>
+        `).join('')}
+      </div>` : ''}
+      ${c.mechanism_approach
+        ? `<div class="competitor-mechanism">${esc(c.mechanism_approach)}</div>`
+        : ''}
+      ${c.funding_raised
+        ? `<div class="competitor-funding">💰 ${esc(c.funding_raised)}</div>`
+        : ''}
+      ${c.notes
+        ? `<div class="competitor-notes">${esc(c.notes)}</div>`
+        : ''}
+    </div>`;
+}
+
+function getStageClass(stage) {
+  if (!stage) return 'stage-default';
+  const s = stage.toLowerCase();
+  if (s.includes('commercial') || s.includes('public')) return 'stage-commercial';
+  if (s.includes('clinical'))   return 'stage-clinical';
+  if (s.includes('pre'))        return 'stage-preclinical';
+  if (s.includes('public'))     return 'stage-public';
+  return 'stage-default';
+}
+
+// ──────────────────────────────────────────
+// TAB 1: SUMMARY
 // ──────────────────────────────────────────
 function buildSummaryTab(app) {
   const total     = getTotal(app);
@@ -903,19 +1285,11 @@ function buildSummaryTab(app) {
     String(app.differentiators).split(',').map(s => s.trim()).filter(Boolean);
 
   return `
-    <!-- Status -->
     <div class="status-section">
-      <div class="section-heading">Pipeline Status
-        <span style="font-size:13px;color:var(--text-dim);font-weight:400;margin-left:8px">
-          Auto-computed: New → deck extracted → scores saved = Reviewed
-        </span>
-      </div>
+      <div class="section-heading">Pipeline Status</div>
       <span class="status-tag ${statusClass(app.status)}" style="font-size:14px;padding:6px 16px">${esc(app.status)}</span>
     </div>
-
     <div class="section-divider"></div>
-
-    <!-- Radar + Rubric -->
     <div class="detail-grid">
       <div class="card radar-card">
         <div class="card-label">Score Radar</div>
@@ -926,28 +1300,22 @@ function buildSummaryTab(app) {
         ${rubricRows}
       </div>
     </div>
-
-    <!-- Market Sizing -->
     ${tamStr || app.market_statement ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Market Sizing — Deck Extracted</div>
       ${tamStr || samStr || somStr ? `
       <div style="display:flex;gap:24px;margin-bottom:${app.market_statement?'12px':'0'}">
-        ${tamStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;font-size:13px">TAM</div></div>` : ''}
-        ${samStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--pistachio)">${samStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;font-size:13px">SAM</div></div>` : ''}
-        ${somStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;font-size:13px">SOM</div></div>` : ''}
+        ${tamStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:13px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">TAM</div></div>` : ''}
+        ${samStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--pistachio)">${samStr}</div><div style="font-size:13px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SAM</div></div>` : ''}
+        ${somStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:13px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SOM</div></div>` : ''}
       </div>` : ''}
       ${app.market_statement ? `<div class="narrative-body" style="font-size:14px">${esc(app.market_statement)}</div>` : ''}
     </div>` : ''}
-
-    <!-- Deck Summary -->
     ${app.deck_summary ? `
     <div class="narrative-card">
       <div class="card-label" style="margin-bottom:10px">Deck Summary — AI Extracted</div>
       <div class="narrative-body">${esc(app.deck_summary)}</div>
     </div>` : ''}
-
-    <!-- Problem / Solution -->
     <div class="detail-grid">
       <div class="card">
         <div class="card-label">Problem</div>
@@ -958,8 +1326,6 @@ function buildSummaryTab(app) {
         <div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div>
       </div>
     </div>
-
-    <!-- Differentiators -->
     ${diffList.length ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Differentiators — Deck Extracted</div>
@@ -971,8 +1337,6 @@ function buildSummaryTab(app) {
           </div>`).join('')}
       </div>
     </div>` : ''}
-
-    <!-- Strengths / Concerns -->
     <div class="detail-grid">
       <div class="card">
         <div class="card-label">Key Strengths</div>
@@ -991,8 +1355,6 @@ function buildSummaryTab(app) {
         </div>
       </div>
     </div>
-
-    <!-- Confidence -->
     <div class="card" style="margin-bottom:28px">
       <div class="card-label">Confidence</div>
       <div style="display:flex;gap:16px;align-items:center">
@@ -1003,99 +1365,64 @@ function buildSummaryTab(app) {
 }
 
 // ──────────────────────────────────────────
-// TAB 2: APPLICATION (raw Tally submission)
+// TAB 2: APPLICATION
 // ──────────────────────────────────────────
 function buildApplicationTab(app) {
   const toArr = v => !v ? [] : Array.isArray(v) ? v : String(v).split(',').map(s => s.trim()).filter(Boolean);
   const stageArr  = toArr(app.development_stage);
   const investArr = toArr(app.investment_stage);
   const indArr    = toArr(app.indication);
-
-  const fv = v => v
-    ? `<div class="field-value">${esc(v)}</div>`
-    : `<div class="field-empty">Not provided</div>`;
-
+  const fv = v => v ? `<div class="field-value">${esc(v)}</div>` : `<div class="field-empty">Not provided</div>`;
   const dilutive  = formatMoneyRaw(app.dilutive_funding);
   const nonDilut  = formatMoneyRaw(app.non_dilutive_funding);
   const nextRaise = app.next_raise ? String(app.next_raise) : null;
 
   return `
-    <!-- Applicant -->
     <div class="card">
       <div class="card-label">Applicant</div>
       <div class="field-grid">
-        <div class="field-row">
-          <div class="field-label">Full Name</div>
-          ${fv(app.founder_name)}
-        </div>
+        <div class="field-row"><div class="field-label">Full Name</div>${fv(app.founder_name)}</div>
         <div class="field-row">
           <div class="field-label">Email</div>
-          ${app.email
-            ? `<div class="field-value"><a href="mailto:${esc(app.email)}">${esc(app.email)}</a></div>`
-            : `<div class="field-empty">Not provided</div>`}
+          ${app.email ? `<div class="field-value"><a href="mailto:${esc(app.email)}">${esc(app.email)}</a></div>` : `<div class="field-empty">Not provided</div>`}
         </div>
       </div>
     </div>
-
-    <!-- Company -->
     <div class="card">
       <div class="card-label">Company Details</div>
       <div class="field-grid">
-        <div class="field-row">
-          <div class="field-label">Application Type</div>
-          ${fv(app.application_type)}
-        </div>
-        <div class="field-row">
-          <div class="field-label">Headquarters</div>
-          ${fv(app.headquarters)}
-        </div>
-        <div class="field-row">
-          <div class="field-label">Number of FTEs</div>
-          ${fv(app.ftes)}
-        </div>
-        <div class="field-row">
-          <div class="field-label">Founded</div>
-          ${fv(app.founded)}
-        </div>
-        <div class="field-row">
-          <div class="field-label">IP Status</div>
-          ${fv(app.ip_status)}
-        </div>
+        <div class="field-row"><div class="field-label">Application Type</div>${fv(app.application_type)}</div>
+        <div class="field-row"><div class="field-label">Headquarters</div>${fv(app.headquarters)}</div>
+        <div class="field-row"><div class="field-label">Number of FTEs</div>${fv(app.ftes)}</div>
+        <div class="field-row"><div class="field-label">Founded</div>${fv(app.founded)}</div>
+        <div class="field-row"><div class="field-label">IP Status</div>${fv(app.ip_status)}</div>
         <div class="field-row">
           <div class="field-label">Investment Stage</div>
           <div class="field-value">
-            ${investArr.length
-              ? investArr.map(s => `<span class="stage-tag">${esc(s)}</span>`).join('')
-              : `<span class="field-empty">Not provided</span>`}
+            ${investArr.length ? investArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join('') : `<span class="field-empty">Not provided</span>`}
           </div>
         </div>
         <div class="field-row full">
           <div class="field-label">Development Stage</div>
           <div class="field-value">
-            ${stageArr.length
-              ? stageArr.map(s => `<span class="stage-tag">${esc(s)}</span>`).join('')
-              : `<span class="field-empty">Not provided</span>`}
+            ${stageArr.length ? stageArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join('') : `<span class="field-empty">Not provided</span>`}
           </div>
         </div>
         <div class="field-row full">
           <div class="field-label">Indication(s)</div>
           <div class="field-value">
-            ${indArr.length
-              ? indArr.map(s => `<span class="indic-tag">${esc(s)}</span>`).join('')
-              : `<span class="field-empty">Not provided</span>`}
+            ${indArr.length ? indArr.map(s=>`<span class="indic-tag">${esc(s)}</span>`).join('') : `<span class="field-empty">Not provided</span>`}
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Funding -->
     <div class="card">
       <div class="card-label">Funding</div>
       ${(dilutive || nonDilut || nextRaise) ? `
       <div class="money-row" style="margin-bottom:${app.upcoming_milestones ? '16px' : '0'}">
-        ${dilutive  ? `<div class="money-block"><div class="money-amount">${dilutive}</div><div class="money-label">Dilutive</div></div>` : ''}
-        ${nonDilut  ? `<div class="money-block"><div class="money-amount">${nonDilut}</div><div class="money-label">Non-Dilutive</div></div>` : ''}
-        ${nextRaise ? `<div class="money-block"><div class="money-amount" style="color:var(--sapphire)">${esc(nextRaise)}</div><div class="money-label">Upcoming Raise</div></div>` : ''}
+        ${dilutive  ? `<div><div class="money-amount">${dilutive}</div><div class="money-label">Dilutive</div></div>` : ''}
+        ${nonDilut  ? `<div><div class="money-amount">${nonDilut}</div><div class="money-label">Non-Dilutive</div></div>` : ''}
+        ${nextRaise ? `<div><div class="money-amount" style="color:var(--sapphire)">${esc(nextRaise)}</div><div class="money-label">Upcoming Raise</div></div>` : ''}
       </div>` : `<div class="field-empty">No funding data provided</div>`}
       ${app.upcoming_milestones ? `
       <div style="margin-top:14px">
@@ -1103,34 +1430,26 @@ function buildApplicationTab(app) {
         <div class="description-block">${esc(app.upcoming_milestones)}</div>
       </div>` : ''}
     </div>
-
-    <!-- Description (raw) -->
     <div class="card">
       <div class="card-label">Company Description <span style="font-size:12px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
       ${(app.tally_description || app.tally_problem)
         ? `<div class="description-block">${esc(app.tally_description || app.tally_problem)}</div>`
         : `<div class="field-empty">No description provided in submission</div>`}
     </div>
-
-    <!-- Problem / Solution (raw) -->
     <div class="detail-grid" style="margin-bottom:0">
       <div class="card" style="margin-bottom:0">
         <div class="card-label">Problem <span style="font-size:12px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
-        ${app.tally_problem
-          ? `<div class="description-block">${esc(app.tally_problem)}</div>`
-          : `<div class="field-empty">Not provided</div>`}
+        ${app.tally_problem ? `<div class="description-block">${esc(app.tally_problem)}</div>` : `<div class="field-empty">Not provided</div>`}
       </div>
       <div class="card" style="margin-bottom:0">
         <div class="card-label">Solution <span style="font-size:12px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
-        ${app.tally_solution
-          ? `<div class="description-block">${esc(app.tally_solution)}</div>`
-          : `<div class="field-empty">Not provided</div>`}
+        ${app.tally_solution ? `<div class="description-block">${esc(app.tally_solution)}</div>` : `<div class="field-empty">Not provided</div>`}
       </div>
     </div>`;
 }
 
 // ──────────────────────────────────────────
-// TAB 3: AI REVIEW (rationales + extraction)
+// TAB 3: AI REVIEW
 // ──────────────────────────────────────────
 function buildAIReviewTab(app) {
   const rationaleCards = RUBRIC_DIMS.map(d => {
@@ -1165,43 +1484,27 @@ function buildAIReviewTab(app) {
   const hasRationale = RUBRIC_DIMS.some(d => app[d.rationale]);
 
   return `
-    <!-- Rationale per dimension -->
     <div class="section-heading">Rubric Rationale — AI Analysis</div>
     ${hasRationale
       ? `<div class="rationale-grid">${rationaleCards}</div>`
       : `<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale has been recorded for this application yet.</div></div>`}
-
     <div class="section-divider"></div>
-
-    <!-- Deck Summary -->
     ${app.deck_summary ? `
     <div class="section-heading">Deck Summary</div>
     <div class="narrative-card">
       <div class="narrative-body">${esc(app.deck_summary)}</div>
     </div>` : ''}
-
-    <!-- Problem / Solution (deck extracted) -->
     ${(app.problem_statement || app.solution) ? `
     <div class="section-heading">Problem &amp; Solution — Deck Extracted</div>
     <div class="detail-grid">
-      <div class="card">
-        <div class="card-label">Problem</div>
-        <div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Solution</div>
-        <div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div>
-      </div>
+      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div></div>
+      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div></div>
     </div>` : ''}
-
-    <!-- How It Works -->
     ${app.how_it_works ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">How It Works — Deck Extracted</div>
       <div class="narrative-body" style="font-size:15px">${esc(app.how_it_works)}</div>
     </div>` : ''}
-
-    <!-- Market Sizing -->
     ${(tamStr || app.market_statement) ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Market Sizing — Deck Extracted</div>
@@ -1213,8 +1516,6 @@ function buildAIReviewTab(app) {
       </div>` : ''}
       ${app.market_statement ? `<div class="narrative-body" style="font-size:14px;margin-top:4px">${esc(app.market_statement)}</div>` : ''}
     </div>` : ''}
-
-    <!-- Differentiators -->
     ${diffList.length ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Differentiators — Deck Extracted</div>
@@ -1226,15 +1527,11 @@ function buildAIReviewTab(app) {
           </div>`).join('')}
       </div>
     </div>` : ''}
-
-    <!-- Missing Sections -->
     ${app.missing_sections ? `
     <div class="card" style="border-left:3px solid var(--yellow);background:#fffdf5;margin-bottom:16px">
       <div class="card-label" style="color:#8a6000">Missing Deck Sections</div>
       <div class="narrative-body" style="font-size:14px;color:#6b4e00">${esc(app.missing_sections)}</div>
     </div>` : ''}
-
-    <!-- Deck metadata -->
     <div class="card" style="margin-bottom:0">
       <div class="card-label">Deck Metadata</div>
       <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
@@ -1324,7 +1621,7 @@ function updateTotalDisplay() {
 }
 
 // ──────────────────────────────────────────
-// SAVE
+// SAVE / REFRESH
 // ──────────────────────────────────────────
 function commitSave() {
   const app = allApps.find(a => a.submission_id === activeId);
@@ -1355,9 +1652,10 @@ function statusClass(s) {
 
 function confClass(c) {
   if (!c) return '';
-  if (c.toLowerCase() === 'high')   return 'conf-high';
-  if (c.toLowerCase() === 'medium') return 'conf-medium';
-  if (c.toLowerCase() === 'low')    return 'conf-low';
+  const l = c.toLowerCase();
+  if (l === 'high')   return 'conf-high';
+  if (l === 'medium') return 'conf-medium';
+  if (l === 'low')    return 'conf-low';
   return '';
 }
 
