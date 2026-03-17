@@ -378,7 +378,7 @@
     .detail-company-name {
       font-size: 26px;
       font-weight: 700;
-      color: white;
+      color: var(--indigo);
       line-height: 1.1;
       letter-spacing: -0.02em;
     }
@@ -1079,7 +1079,7 @@ function confidenceLabel(numeric) {
 
 async function fetchApplications() {
   if (!sbClient) {
-    loadSampleData();
+    showNoConnection();
     return;
   }
   try {
@@ -1094,13 +1094,13 @@ async function fetchApplications() {
     renderQueue();
   } catch(e) {
     showToast('Fetch error: ' + e.message, true);
-    loadSampleData();
+    showNoConnection();
   }
 }
 
 async function saveApplication(app) {
   if (!sbClient) {
-    showToast('No database connected — changes saved locally only', false);
+    showToast('Not connected — configure Supabase to save changes', true);
     const idx = allApps.findIndex(a => a.submission_id === app.submission_id);
     if (idx >= 0) allApps[idx] = { ...allApps[idx], ...app };
     updateStats();
@@ -1153,105 +1153,28 @@ async function saveApplication(app) {
   }
 }
 
-// ──────────────────────────────────────────
-// SAMPLE DATA (fallback)
-// ──────────────────────────────────────────
-function loadSampleData() {
-  allApps = [
-    {
-      id: 1,
-      submission_id: 'SAMPLE-001',
-      company_name: 'Roam Technologies',
-      indication: 'COPD / iPOC Devices',
-      regulatory_pathway: '510(k)',
-      status: 'Reviewed',
-      overall_confidence: 'Medium',
-      raised_to_date: '$2.1M',
-      next_raise: '$5M Series A',
-      problem_statement: 'Portable oxygen concentrators are bulky and limit patient mobility in COPD management.',
-      solution: 'Miniaturized iPOC device with 40% weight reduction and smart dosing algorithms.',
-      notes_summary: 'Roam Technologies is developing a next-generation intelligent portable oxygen concentrator targeting the 16M+ COPD patients requiring supplemental oxygen in the US. The device integrates real-time SpO2 feedback and AI-driven dosing. The team has relevant device engineering depth but limited FDA clearance track record. 510(k) pathway is appropriate but competitive pressure from Inogen and Invacare is significant.',
-      key_strengths: ['Novel miniaturization approach with IP filing pending','$2.1M raised with Mayo Clinic partnership','Clear 510(k) pathway precedent'],
-      key_concerns: ['Crowded market with entrenched players','Reimbursement compression in DME space','Team lacks prior FDA clearance experience'],
-      scores: { fit: 4, tam: 4, time_horizon: 3, team: 2, data: 2, differentiator: 2, total: 17 },
-      created_at: '2024-11-01T00:00:00Z'
-    },
-    {
-      id: 2,
-      submission_id: 'SAMPLE-002',
-      company_name: 'Surf Therapeutics',
-      indication: 'Rheumatoid Arthritis / Neuromodulation',
-      regulatory_pathway: 'De Novo / IDE',
-      status: 'Reviewed',
-      overall_confidence: 'Medium',
-      raised_to_date: '$3.5M',
-      next_raise: '$8M Series A',
-      problem_statement: 'RA patients face systemic immunosuppression side effects from current biologic therapies.',
-      solution: 'Non-invasive splenic ultrasound neuromodulation to modulate the inflammatory reflex without systemic exposure.',
-      notes_summary: 'Surf Therapeutics is pioneering non-invasive splenic ultrasound neuromodulation for rheumatoid arthritis, targeting the cholinergic anti-inflammatory pathway. The mechanism is scientifically validated in preclinical and early human studies. However, the regulatory pathway is complex (De Novo likely) and reimbursement precedent is absent. Team brings strong neuroscience credentials.',
-      key_strengths: ['Novel, patent-protected neuromodulation mechanism','Strong preclinical data package','Bioelectronic medicine is a growing investment thesis'],
-      key_concerns: ['No CMS reimbursement precedent for splenic ultrasound','Complex De Novo pathway adds 2–3 years','Direct competitor SetPoint Medical has significant head start'],
-      scores: { fit: 4, tam: 4, time_horizon: 2, team: 3, data: 3, differentiator: 2, total: 18 },
-      created_at: '2024-11-15T00:00:00Z'
-    },
-    {
-      id: 3,
-      submission_id: 'SAMPLE-003',
-      company_name: 'dEEGtal',
-      indication: 'Epilepsy / AI EEG Diagnostics',
-      regulatory_pathway: '510(k) / SaMD',
-      status: 'Reviewed',
-      overall_confidence: 'Medium',
-      raised_to_date: '$1.2M',
-      next_raise: '$3M Seed Extension',
-      problem_statement: 'EEG interpretation requires scarce fellowship-trained neurophysiologists, creating diagnostic bottlenecks.',
-      solution: 'AI-powered EEG analysis platform that automates seizure detection and classification with interpretable outputs.',
-      notes_summary: 'dEEGtal addresses a genuine clinical workflow problem — the shortage of epileptologists capable of reading long-term EEG. The AI-first approach with interpretable outputs is differentiated from black-box competitors. 510(k) SaMD pathway is well-precedented (FDA cleared Persyst, Natus). Team has strong academic neuroscience credentials but limited commercial scaling experience.',
-      key_strengths: ['Clear 510(k) SaMD pathway with cleared analog precedents','Real clinical bottleneck with payor motivation','Interpretable AI differentiates from black-box approaches'],
-      key_concerns: ['Persyst and Natus already have 510(k) clearances and installed base','Reimbursement for AI-augmented EEG reading is evolving and uncertain','Academic team needs commercial operator to scale'],
-      scores: { fit: 4, tam: 3, time_horizon: 3, team: 2, data: 3, differentiator: 3, total: 18 },
-      created_at: '2024-12-01T00:00:00Z'
-    },
-    {
-      id: 4,
-      submission_id: 'SAMPLE-004',
-      company_name: 'SmartCast',
-      indication: 'Orthopedic Recovery / Wearables',
-      regulatory_pathway: '510(k)',
-      status: 'In Review',
-      overall_confidence: 'Low',
-      raised_to_date: '$500K',
-      next_raise: '$2M Seed',
-      problem_statement: 'Post-fracture recovery compliance is poor, with no objective monitoring of healing progress.',
-      solution: 'Smart orthopedic sleeve with embedded sensors for continuous monitoring of limb movement and healing metrics.',
-      notes_summary: 'SmartCast is developing a sensor-embedded orthopedic sleeve targeting post-fracture recovery monitoring. The market is fragmented and the product sits in a difficult reimbursement zone between DME and digital therapeutics. Team is early-stage with limited clinical validation data. The core differentiator — continuous healing monitoring — requires additional evidence that the sensor outputs are clinically meaningful.',
-      key_strengths: ['Clear unmet need in post-fracture compliance','Hardware + software platform potential','Low regulatory risk via 510(k)'],
-      key_concerns: ['Weak clinical validation data','Uncertain reimbursement pathway','Multiple adjacent competitors (BioIntelliSense, Garmin Health)'],
-      scores: { fit: 3, tam: 2, time_horizon: 3, team: 1, data: 1, differentiator: 2, total: 12 },
-      created_at: '2025-01-10T00:00:00Z'
-    },
-    {
-      id: 5,
-      submission_id: 'SAMPLE-005',
-      company_name: 'Aspira Medical',
-      indication: 'Aspiration Pneumonia Diagnostics',
-      regulatory_pathway: '510(k) / LDT',
-      status: 'New',
-      overall_confidence: 'Low',
-      raised_to_date: '$0',
-      next_raise: 'Pre-seed',
-      problem_statement: 'Aspiration pneumonia diagnosis relies on clinical judgment with no objective point-of-care biomarker.',
-      solution: 'Saliva-based lateral flow assay for rapid aspiration pneumonia risk stratification in dysphagia patients.',
-      notes_summary: 'Aspira Medical is at pre-seed stage developing a saliva-based diagnostic for aspiration pneumonia risk. The clinical need is real — aspiration pneumonia is the leading cause of hospitalization-related death in elderly patients — but the team is nascent and data is limited to concept-stage. The LDT/510(k) pathway has nuance given recent FDA LDT oversight changes. Requires significant development before investment readiness.',
-      key_strengths: ['High unmet clinical need in geriatric and SNF settings','Low-cost lateral flow platform is manufacturable','Large addressable patient population'],
-      key_concerns: ['No prototype or pilot data','Solo founder with no team yet','Recent FDA LDT oversight rule creates regulatory uncertainty'],
-      scores: { fit: 3, tam: 3, time_horizon: 2, team: 1, data: 1, differentiator: 2, total: 12 },
-      created_at: '2025-02-01T00:00:00Z'
-    }
-  ];
 
-  updateStats();
-  renderQueue();
+// ──────────────────────────────────────────
+// NOT CONNECTED STATE
+// ──────────────────────────────────────────
+function showNoConnection() {
+  allApps = [];
+  document.getElementById('statTotal').textContent    = '—';
+  document.getElementById('statNew').textContent      = '—';
+  document.getElementById('statReview').textContent   = '—';
+  document.getElementById('statReviewed').textContent = '—';
+  document.getElementById('statAvg').textContent      = '—';
+  document.getElementById('queueList').innerHTML = `
+    <div class="queue-empty" style="height:300px;flex-direction:column;gap:12px">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="1.5">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+      <div style="text-align:center">
+        <div style="font-weight:600;color:var(--text-muted);margin-bottom:4px">Not connected</div>
+        <div style="font-size:11px;color:var(--text-dim)">Click ⚙ Configure to add your Supabase credentials</div>
+      </div>
+      <button class="btn btn-primary" style="font-size:11px;padding:6px 14px" onclick="openConfig()">⚙ Configure</button>
+    </div>`;
 }
 
 // ──────────────────────────────────────────
@@ -1689,7 +1612,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSupabase();
     fetchApplications();
   } else {
-    loadSampleData();
+    showNoConnection();
   }
 });
 </script>
