@@ -1290,6 +1290,26 @@ function buildSummaryTab(app) {
       <span class="status-tag ${statusClass(app.status)}" style="font-size:14px;padding:6px 16px">${esc(app.status)}</span>
     </div>
     <div class="section-divider"></div>
+
+    ${app.deck_summary ? `
+    <div class="narrative-card">
+      <div class="card-label" style="margin-bottom:10px">Deck Summary — AI Extracted</div>
+      <div class="narrative-body">${esc(app.deck_summary)}</div>
+    </div>` : ''}
+
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Problem</div>
+        <div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Solution</div>
+        <div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
     <div class="detail-grid">
       <div class="card radar-card">
         <div class="card-label">Score Radar</div>
@@ -1300,6 +1320,7 @@ function buildSummaryTab(app) {
         ${rubricRows}
       </div>
     </div>
+
     ${tamStr || app.market_statement ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Market Sizing — Deck Extracted</div>
@@ -1311,21 +1332,7 @@ function buildSummaryTab(app) {
       </div>` : ''}
       ${app.market_statement ? `<div class="narrative-body" style="font-size:14px">${esc(app.market_statement)}</div>` : ''}
     </div>` : ''}
-    ${app.deck_summary ? `
-    <div class="narrative-card">
-      <div class="card-label" style="margin-bottom:10px">Deck Summary — AI Extracted</div>
-      <div class="narrative-body">${esc(app.deck_summary)}</div>
-    </div>` : ''}
-    <div class="detail-grid">
-      <div class="card">
-        <div class="card-label">Problem</div>
-        <div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Solution</div>
-        <div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div>
-      </div>
-    </div>
+
     ${diffList.length ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Differentiators — Deck Extracted</div>
@@ -1337,6 +1344,7 @@ function buildSummaryTab(app) {
           </div>`).join('')}
       </div>
     </div>` : ''}
+
     <div class="detail-grid">
       <div class="card">
         <div class="card-label">Key Strengths</div>
@@ -1355,6 +1363,7 @@ function buildSummaryTab(app) {
         </div>
       </div>
     </div>
+
     <div class="card" style="margin-bottom:28px">
       <div class="card-label">Confidence</div>
       <div style="display:flex;gap:16px;align-items:center">
