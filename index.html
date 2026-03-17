@@ -857,8 +857,16 @@ function normalizeRow(row) {
     differentiator_tech:     row.differentiator_tech_novelty,
     key_strengths:           row.key_strengths  || [],
     key_concerns:            row.key_concerns   || [],
-    overall_confidence:      confidenceLabel(row.deck_confidence),
-    notes_summary:           row.rubric_solution || row.deck_summary,
+
+    // ── Claude screening narrative fields ────────────────────────────────
+    overall_confidence:      row.overall_confidence || confidenceLabel(row.deck_confidence),
+    overall_summary:         row.overall_summary,
+    notes_summary:           row.notes_summary,
+    tmc_ecosystem_assessment:row.tmc_ecosystem_assessment,
+    regulatory_pathway:      row.regulatory_pathway,
+    regulatory_risks:        row.regulatory_risks  || [],
+    commercial_risks:        row.commercial_risks  || [],
+
     status:                  row.pipeline_status || 'New',
     analyst_name:            row.analyst_name,
     analysis_date:           row.analysis_date,
@@ -1291,7 +1299,11 @@ function buildSummaryTab(app) {
     </div>
     <div class="section-divider"></div>
 
-    ${app.deck_summary ? `
+    ${app.overall_summary ? `
+    <div class="narrative-card">
+      <div class="card-label" style="margin-bottom:10px">Investment Summary — Claude Screening</div>
+      <div class="narrative-body">${esc(app.overall_summary)}</div>
+    </div>` : app.deck_summary ? `
     <div class="narrative-card">
       <div class="card-label" style="margin-bottom:10px">Deck Summary — AI Extracted</div>
       <div class="narrative-body">${esc(app.deck_summary)}</div>
@@ -1481,42 +1493,108 @@ function buildAIReviewTab(app) {
       </div>`;
   }).join('');
 
-  const fmtB = n => !n ? null : n >= 1e9 ? `$${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n/1e6).toFixed(0)}M` : `$${n}`;
-  const tamStr = fmtB(app.tam_usd);
-  const samStr = fmtB(app.sam_usd);
-  const somStr = fmtB(app.som_usd);
+  const fmtB    = n => !n ? null : n >= 1e9 ? `$${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n/1e6).toFixed(0)}M` : `$${n}`;
+  const tamStr  = fmtB(app.tam_usd);
+  const samStr  = fmtB(app.sam_usd);
+  const somStr  = fmtB(app.som_usd);
+  const hasRationale = RUBRIC_DIMS.some(d => app[d.rationale]);
+  const confColor    = confClass(app.overall_confidence);
 
   const diffList = !app.differentiators ? [] :
     Array.isArray(app.differentiators) ? app.differentiators :
     String(app.differentiators).split(',').map(s => s.trim()).filter(Boolean);
 
-  const hasRationale = RUBRIC_DIMS.some(d => app[d.rationale]);
+  const regRisks  = Array.isArray(app.regulatory_risks) ? app.regulatory_risks : [];
+  const comRisks  = Array.isArray(app.commercial_risks)  ? app.commercial_risks  : [];
 
   return `
-    <div class="section-heading">Rubric Rationale — AI Analysis</div>
+    <!-- ════════════════════════════════════════
+         SECTION A — CLAUDE-PRODUCED CONTENT
+         ════════════════════════════════════════ -->
+
+    <!-- Overall Summary -->
+    ${app.overall_summary ? `
+    <div class="section-heading">Investment Summary</div>
+    <div class="narrative-card" style="margin-bottom:20px">
+      <div class="narrative-body">${esc(app.overall_summary)}</div>
+    </div>` : ''}
+
+    <!-- Rubric Rationale -->
+    <div class="section-heading">Rubric Rationale</div>
     ${hasRationale
       ? `<div class="rationale-grid">${rationaleCards}</div>`
       : `<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale has been recorded for this application yet.</div></div>`}
-    <div class="section-divider"></div>
+
+    <!-- TMC Ecosystem Assessment -->
+    ${app.tmc_ecosystem_assessment ? `
+    <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
+    <div class="card" style="margin-bottom:16px;border-left:3px solid var(--cyan)">
+      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
+    </div>` : ''}
+
+    <!-- Regulatory Pathway -->
+    ${app.regulatory_pathway ? `
+    <div class="section-heading">Regulatory Pathway</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="narrative-body" style="font-size:15px">${esc(app.regulatory_pathway)}</div>
+    </div>` : ''}
+
+    <!-- Risks side-by-side -->
+    ${(regRisks.length || comRisks.length) ? `
+    <div class="detail-grid" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-label" style="color:#b07d00">Regulatory Risks</div>
+        <div class="list-items">
+          ${regRisks.map(r => `<div class="list-item"><div class="list-dot" style="background:var(--yellow)"></div><span>${esc(r)}</span></div>`).join('')
+            || '<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--red)">Commercial Risks</div>
+        <div class="list-items">
+          ${comRisks.map(r => `<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(r)}</span></div>`).join('')
+            || '<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}
+        </div>
+      </div>
+    </div>` : ''}
+
+    <!-- Overall Confidence -->
+    ${app.overall_confidence ? `
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-label">Overall Confidence</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <span class="conf-tag ${confColor}" style="font-size:15px;padding:6px 16px">${esc(app.overall_confidence)}</span>
+        ${app.analyst_name ? `<span style="font-size:14px;color:var(--text-dim)">Analyst: ${esc(app.analyst_name)}</span>` : ''}
+        ${app.analysis_date ? `<span style="font-size:14px;color:var(--text-dim)">${new Date(app.analysis_date).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</span>` : ''}
+      </div>
+    </div>` : ''}
+
+    <!-- ════════════════════════════════════════
+         SECTION B — DECK-EXTRACTED CONTENT
+         ════════════════════════════════════════ -->
+
+    ${(app.deck_summary || app.how_it_works || tamStr || diffList.length || app.missing_sections || app.deck_status) ? `
+    <div style="display:flex;align-items:center;gap:12px;margin:24px 0 16px">
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-dim);white-space:nowrap">Deck-Extracted Content</span>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+    </div>
+
     ${app.deck_summary ? `
     <div class="section-heading">Deck Summary</div>
     <div class="narrative-card">
       <div class="narrative-body">${esc(app.deck_summary)}</div>
     </div>` : ''}
-    ${(app.problem_statement || app.solution) ? `
-    <div class="section-heading">Problem &amp; Solution — Deck Extracted</div>
-    <div class="detail-grid">
-      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div></div>
-      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div></div>
-    </div>` : ''}
+
     ${app.how_it_works ? `
     <div class="card" style="margin-bottom:16px">
-      <div class="card-label">How It Works — Deck Extracted</div>
+      <div class="card-label">How It Works</div>
       <div class="narrative-body" style="font-size:15px">${esc(app.how_it_works)}</div>
     </div>` : ''}
+
     ${(tamStr || app.market_statement) ? `
     <div class="card" style="margin-bottom:16px">
-      <div class="card-label">Market Sizing — Deck Extracted</div>
+      <div class="card-label">Market Sizing</div>
       ${(tamStr || samStr || somStr) ? `
       <div class="market-trio">
         ${tamStr ? `<div><div class="market-val" style="color:var(--indigo)">${tamStr}</div><div class="market-lbl">TAM</div></div>` : ''}
@@ -1525,9 +1603,10 @@ function buildAIReviewTab(app) {
       </div>` : ''}
       ${app.market_statement ? `<div class="narrative-body" style="font-size:14px;margin-top:4px">${esc(app.market_statement)}</div>` : ''}
     </div>` : ''}
+
     ${diffList.length ? `
     <div class="card" style="margin-bottom:16px">
-      <div class="card-label">Differentiators — Deck Extracted</div>
+      <div class="card-label">Differentiators</div>
       <div class="list-items">
         ${diffList.map(d => `
           <div class="list-item">
@@ -1536,21 +1615,23 @@ function buildAIReviewTab(app) {
           </div>`).join('')}
       </div>
     </div>` : ''}
+
     ${app.missing_sections ? `
     <div class="card" style="border-left:3px solid var(--yellow);background:#fffdf5;margin-bottom:16px">
       <div class="card-label" style="color:#8a6000">Missing Deck Sections</div>
       <div class="narrative-body" style="font-size:14px;color:#6b4e00">${esc(app.missing_sections)}</div>
     </div>` : ''}
+
     <div class="card" style="margin-bottom:0">
       <div class="card-label">Deck Metadata</div>
       <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
         ${app.deck_status ? `<div><div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Status</div><div style="font-size:15px;color:var(--text)">${esc(app.deck_status)}</div></div>` : ''}
         ${app.deck_confidence != null ? `<div><div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Extraction Confidence</div><div style="font-size:15px;color:var(--text)">${Math.round(app.deck_confidence * 100)}%</div></div>` : ''}
-        ${app.analyst_name ? `<div><div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Analyst</div><div style="font-size:15px;color:var(--text)">${esc(app.analyst_name)}</div></div>` : ''}
         ${app.deck_file_url ? `<a href="${esc(app.deck_file_url)}" target="_blank" class="meta-pill" style="color:var(--cyan);text-decoration:none;margin-left:auto">📄 View Pitch Deck ↗</a>` : ''}
       </div>
-    </div>`;
+    </div>` : ''}`;
 }
+
 
 // ──────────────────────────────────────────
 // RADAR CHART
