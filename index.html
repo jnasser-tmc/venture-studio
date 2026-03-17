@@ -193,13 +193,13 @@
     .tab-content-area::-webkit-scrollbar { width: 6px; }
     .tab-content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-    .tab-panel { display: none; padding: 28px 32px 40px; max-width: 960px; }
+    .tab-panel { display: none; padding: 28px 32px 40px; }
     .tab-panel.active { display: block; }
 
     /* ── SHARED CARD STYLES ── */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
     .card-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
-    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; width: 100%; }
     .section-divider { height: 1px; background: var(--border); margin: 20px 0; }
     .section-heading { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
 
@@ -254,7 +254,7 @@
     .description-block { font-size: 15px; line-height: 1.7; color: var(--text-muted); white-space: pre-wrap; }
 
     /* ── AI REVIEW TAB ── */
-    .rationale-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .rationale-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
     .rationale-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; border-left: 3px solid var(--sapphire); }
     .rationale-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .rationale-dim { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sapphire); }
