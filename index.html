@@ -59,21 +59,21 @@
       flex-shrink: 0;
     }
 
-    header h1 { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: white; }
-    header .subtitle { font-size: 11px; color: var(--cyan); letter-spacing: 0.05em; font-weight: 400; }
+    header h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: white; }
+    header .subtitle { font-size: 13px; color: var(--cyan); letter-spacing: 0.05em; font-weight: 400; }
     .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 
     .config-btn {
       background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4);
-      color: white; padding: 6px 14px; border-radius: 4px; font-size: 12px;
+      color: white; padding: 6px 14px; border-radius: 4px; font-size: 13px;
       cursor: pointer; font-family: var(--font); transition: background 0.2s;
     }
     .config-btn:hover { background: rgba(255,255,255,0.25); }
 
     .pipeline-stats { display: flex; gap: 20px; align-items: center; }
     .stat { text-align: center; }
-    .stat-val { font-size: 18px; font-weight: 700; color: var(--cyan); line-height: 1; }
-    .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); margin-top: 2px; }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--cyan); line-height: 1; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); margin-top: 2px; }
 
     /* ── MAIN LAYOUT ── */
     .main { display: flex; flex: 1; overflow: hidden; }
@@ -87,11 +87,11 @@
     }
 
     .queue-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-    .queue-title { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+    .queue-title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .filter-pill {
-      padding: 4px 10px; border-radius: 20px; font-size: 11px; cursor: pointer;
+      padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;
       border: 1px solid var(--border); color: var(--text-muted); background: transparent;
       font-family: var(--font); transition: all 0.15s;
     }
@@ -99,13 +99,13 @@
     .filter-pill.active { background: var(--sapphire); border-color: var(--sapphire); color: white; font-weight: 600; }
 
     .sort-row { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-    .sort-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
-    .sort-select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); font-size: 11px; padding: 3px 6px; border-radius: 3px; font-family: var(--font); cursor: pointer; flex: 1; }
+    .sort-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+    .sort-select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; padding: 4px 8px; border-radius: 3px; font-family: var(--font); cursor: pointer; flex: 1; }
 
     .search-input {
       width: 100%; background: var(--surface-2); border: 1px solid transparent;
-      border-bottom: 1px solid var(--border); color: var(--text); font-size: 12px;
-      padding: 8px 16px; font-family: var(--font); outline: none; transition: border-color 0.2s;
+      border-bottom: 1px solid var(--border); color: var(--text); font-size: 13px;
+      padding: 9px 16px; font-family: var(--font); outline: none; transition: border-color 0.2s;
     }
     .search-input:focus { border-color: var(--sapphire); }
     .search-input::placeholder { color: var(--text-dim); }
@@ -122,22 +122,22 @@
     .queue-card.active { background: rgba(38,100,141,0.06); border-left-color: var(--sapphire); }
 
     .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-    .card-company { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.2; }
-    .score-badge { font-size: 14px; font-weight: 700; color: var(--sapphire); flex-shrink: 0; line-height: 1; }
-    .score-badge .max { font-size: 9px; color: var(--text-dim); font-weight: 400; }
-    .card-indication { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.3; }
+    .card-company { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.2; }
+    .score-badge { font-size: 16px; font-weight: 700; color: var(--sapphire); flex-shrink: 0; line-height: 1; }
+    .score-badge .max { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+    .card-indication { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.3; }
     .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .status-tag { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 7px; border-radius: 3px; }
+    .status-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 3px 8px; border-radius: 3px; }
     .status-new      { background: rgba(176,125,0,0.1);  color: #8a6000;          border: 1px solid rgba(176,125,0,0.3); }
     .status-review   { background: rgba(38,100,141,0.1); color: var(--sapphire);  border: 1px solid rgba(38,100,141,0.3); }
     .status-reviewed { background: rgba(83,148,54,0.1);  color: var(--may-green); border: 1px solid rgba(83,148,54,0.3); }
     .status-pass     { background: rgba(216,4,4,0.1);    color: var(--red);        border: 1px solid rgba(216,4,4,0.3); }
 
-    .conf-tag { font-size: 9px; color: var(--text-dim); border: 1px solid var(--border); padding: 2px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .conf-tag { font-size: 11px; color: var(--text-dim); border: 1px solid var(--border); padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
     .score-bar-wrap { width: 100%; height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
     .score-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--indigo), var(--sapphire)); transition: width 0.4s ease; }
-    .queue-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 200px; color: var(--text-dim); font-size: 12px; gap: 8px; }
+    .queue-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 200px; color: var(--text-dim); font-size: 14px; gap: 8px; }
 
     /* ── RIGHT PANEL ── */
     .detail-panel { flex: 1; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
@@ -154,38 +154,38 @@
     .company-header { flex-shrink: 0; padding: 20px 28px 0; background: var(--bg); border-bottom: 1px solid var(--border); }
     .company-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; }
 
-    .detail-company-name { font-size: 26px; font-weight: 700; color: var(--indigo); line-height: 1.1; letter-spacing: -0.02em; }
-    .detail-indication { font-size: 14px; color: var(--sapphire); margin-top: 4px; font-weight: 500; }
+    .detail-company-name { font-size: 30px; font-weight: 700; color: var(--indigo); line-height: 1.1; letter-spacing: -0.02em; }
+    .detail-indication { font-size: 16px; color: var(--sapphire); margin-top: 4px; font-weight: 500; }
     .detail-meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .meta-pill { font-size: 11px; padding: 4px 10px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+    .meta-pill { font-size: 13px; padding: 4px 11px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
     .meta-pill strong { color: var(--text); }
 
     .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
     .total-score-display { text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; }
-    .total-score-num { font-size: 36px; font-weight: 700; color: var(--indigo); line-height: 1; }
-    .total-score-denom { font-size: 16px; color: var(--text-dim); }
-    .total-score-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-top: 4px; }
+    .total-score-num { font-size: 42px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .total-score-denom { font-size: 18px; color: var(--text-dim); }
+    .total-score-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-top: 4px; }
 
     .action-row { display: flex; gap: 8px; }
-    .unsaved-indicator { display: none; font-size: 11px; color: #b07d00; align-items: center; gap: 6px; }
+    .unsaved-indicator { display: none; font-size: 13px; color: #b07d00; align-items: center; gap: 6px; }
     .unsaved-indicator.visible { display: flex; }
-    .unsaved-dot { width: 6px; height: 6px; border-radius: 50%; background: #b07d00; }
+    .unsaved-dot { width: 7px; height: 7px; border-radius: 50%; background: #b07d00; }
 
     /* ── TAB BAR ── */
     .tab-bar { display: flex; padding: 0 28px; background: var(--bg); }
 
     .tab-btn {
-      padding: 10px 20px 9px; font-size: 12px; font-weight: 600;
+      padding: 11px 22px 10px; font-size: 13px; font-weight: 600;
       letter-spacing: 0.05em; text-transform: uppercase;
       color: var(--text-dim); cursor: pointer; border: none; background: transparent;
       font-family: var(--font); transition: color 0.15s;
       border-bottom: 2px solid transparent; margin-bottom: -1px;
-      display: flex; align-items: center; gap: 7px;
+      display: flex; align-items: center; gap: 8px;
     }
     .tab-btn:hover { color: var(--sapphire); }
     .tab-btn.active { color: var(--indigo); border-bottom-color: var(--sapphire); }
 
-    .tab-icon { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.5; }
+    .tab-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.5; }
     .tab-btn.active .tab-icon { opacity: 1; }
 
     /* ── TAB CONTENT ── */
@@ -198,31 +198,31 @@
 
     /* ── SHARED CARD STYLES ── */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
-    .card-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
+    .card-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
     .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
     .section-divider { height: 1px; background: var(--border); margin: 20px 0; }
-    .section-heading { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
+    .section-heading { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
 
     /* ── SUMMARY TAB (original styles) ── */
     .radar-card { display: flex; flex-direction: column; align-items: center; }
     #radarChart { max-height: 240px; }
 
-    .rubric-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(31,61,87,0.6); }
+    .rubric-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(31,61,87,0.6); }
     .rubric-row:last-child { border-bottom: none; }
-    .rubric-name { flex: 1; font-size: 12px; color: var(--text-muted); font-weight: 500; }
-    .rubric-score-input { width: 44px; height: 28px; background: var(--surface-2); border: 1px solid var(--border); color: var(--indigo); font-size: 14px; font-weight: 700; text-align: center; border-radius: 4px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+    .rubric-name { flex: 1; font-size: 14px; color: var(--text-muted); font-weight: 500; }
+    .rubric-score-input { width: 48px; height: 32px; background: var(--surface-2); border: 1px solid var(--border); color: var(--indigo); font-size: 16px; font-weight: 700; text-align: center; border-radius: 4px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
     .rubric-score-input:focus { border-color: var(--sapphire); }
-    .rubric-max { font-size: 10px; color: var(--text-dim); }
+    .rubric-max { font-size: 12px; color: var(--text-dim); }
     .rubric-pip-row { display: flex; gap: 4px; }
-    .pip { width: 8px; height: 8px; border-radius: 2px; background: var(--border); transition: background 0.2s; }
+    .pip { width: 9px; height: 9px; border-radius: 2px; background: var(--border); transition: background 0.2s; }
     .pip.filled { background: var(--sapphire); }
 
     .narrative-card { background: #f7fafd; border: 1px solid #d0dde8; border-left: 4px solid var(--sapphire); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
-    .narrative-body { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+    .narrative-body { font-size: 15px; line-height: 1.7; color: var(--text-muted); }
 
-    .list-items { display: flex; flex-direction: column; gap: 8px; }
-    .list-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.4; }
-    .list-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .list-items { display: flex; flex-direction: column; gap: 9px; }
+    .list-item { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+    .list-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
     .dot-green { background: var(--pistachio); }
     .dot-red   { background: var(--red); }
 
@@ -237,41 +237,41 @@
     .field-row { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
     .field-row:nth-child(even) { padding-left: 12px; padding-right: 0; }
     .field-row.full { grid-column: span 2; padding-left: 0; padding-right: 0; }
-    .field-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dim); }
-    .field-value { font-size: 13px; color: var(--text); line-height: 1.4; }
-    .field-empty { font-size: 12px; color: var(--text-dim); font-style: italic; }
+    .field-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dim); }
+    .field-value { font-size: 15px; color: var(--text); line-height: 1.4; }
+    .field-empty { font-size: 14px; color: var(--text-dim); font-style: italic; }
     .field-value a { color: var(--cyan); text-decoration: none; }
     .field-value a:hover { text-decoration: underline; }
 
-    .stage-tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 4px; background: rgba(38,100,141,0.07); color: var(--sapphire); border: 1px solid rgba(38,100,141,0.2); margin-right: 4px; margin-bottom: 3px; }
-    .indic-tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 4px; background: rgba(25,71,102,0.06); color: var(--indigo); border: 1px solid rgba(25,71,102,0.18); margin-right: 4px; margin-bottom: 3px; }
+    .stage-tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 4px; background: rgba(38,100,141,0.07); color: var(--sapphire); border: 1px solid rgba(38,100,141,0.2); margin-right: 4px; margin-bottom: 3px; }
+    .indic-tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 4px; background: rgba(25,71,102,0.06); color: var(--indigo); border: 1px solid rgba(25,71,102,0.18); margin-right: 4px; margin-bottom: 3px; }
 
     .money-block { }
-    .money-amount { font-size: 22px; font-weight: 700; color: var(--indigo); line-height: 1; }
-    .money-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+    .money-amount { font-size: 26px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .money-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
     .money-row { display: flex; gap: 28px; }
 
-    .description-block { font-size: 13px; line-height: 1.7; color: var(--text-muted); white-space: pre-wrap; }
+    .description-block { font-size: 15px; line-height: 1.7; color: var(--text-muted); white-space: pre-wrap; }
 
     /* ── AI REVIEW TAB ── */
     .rationale-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
     .rationale-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; border-left: 3px solid var(--sapphire); }
     .rationale-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .rationale-dim { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sapphire); }
-    .rationale-score { font-size: 18px; font-weight: 700; color: var(--indigo); line-height: 1; }
-    .rationale-score .denom { font-size: 10px; color: var(--text-dim); font-weight: 400; }
-    .rationale-text { font-size: 12px; line-height: 1.6; color: var(--text-muted); }
+    .rationale-dim { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sapphire); }
+    .rationale-score { font-size: 22px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .rationale-score .denom { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .rationale-text { font-size: 14px; line-height: 1.6; color: var(--text-muted); }
     .rationale-text.empty { color: var(--text-dim); font-style: italic; }
     .rationale-sub { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .sub-chip { font-size: 10px; padding: 2px 8px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+    .sub-chip { font-size: 11px; padding: 3px 9px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
     .sub-chip strong { color: var(--text); }
 
     .market-trio { display: flex; gap: 28px; margin-bottom: 10px; }
-    .market-val { font-size: 22px; font-weight: 700; line-height: 1; }
-    .market-lbl { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+    .market-val { font-size: 26px; font-weight: 700; line-height: 1; }
+    .market-lbl { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
 
     /* ── BUTTONS ── */
-    .btn { padding: 8px 16px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font); border: none; transition: all 0.15s; letter-spacing: 0.04em; }
+    .btn { padding: 9px 18px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font); border: none; transition: all 0.15s; letter-spacing: 0.04em; }
     .btn-primary { background: var(--sapphire); color: white; }
     .btn-primary:hover { background: var(--indigo); }
     .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
@@ -286,10 +286,10 @@
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500; display: none; align-items: center; justify-content: center; }
     .modal-overlay.open { display: flex; }
     .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; width: 480px; max-width: 90vw; }
-    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
     .form-group { margin-bottom: 16px; }
-    .form-label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 6px; }
-    .form-input { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 13px; padding: 9px 12px; border-radius: 5px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 14px; padding: 10px 12px; border-radius: 5px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
     .form-input:focus { border-color: var(--cyan); }
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 
@@ -437,7 +437,7 @@
     <div class="form-group">
       <label class="form-label">Supabase Service Role Key</label>
       <input class="form-input" id="cfgSupabaseKey" type="password" placeholder="eyJ… (service_role key from Project Settings → API)" />
-      <div style="margin-top:6px;font-size:11px;color:var(--text-dim)">⚠ Internal tool only — never expose this key publicly</div>
+      <div style="margin-top:6px;font-size:13px;color:var(--text-dim)">⚠ Internal tool only — never expose this key publicly</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeConfig()">Cancel</button>
@@ -729,9 +729,9 @@ function showNoConnection() {
       </svg>
       <div style="text-align:center">
         <div style="font-weight:600;color:var(--text-muted);margin-bottom:4px">Not connected</div>
-        <div style="font-size:11px;color:var(--text-dim)">Click ⚙ Configure to add your Supabase credentials</div>
+        <div style="font-size:13px;color:var(--text-dim)">Click ⚙ Configure to add your Supabase credentials</div>
       </div>
-      <button class="btn btn-primary" style="font-size:11px;padding:6px 14px" onclick="openConfig()">⚙ Configure</button>
+      <button class="btn btn-primary" style="font-size:13px;padding:8px 16px" onclick="openConfig()">⚙ Configure</button>
     </div>`;
 }
 
@@ -807,7 +807,7 @@ function renderQueue() {
         <div class="card-meta">
           <span class="status-tag ${sCls}">${esc(app.status || 'New')}</span>
           ${app.overall_confidence ? `<span class="conf-tag ${cCls}">${esc(app.overall_confidence)}</span>` : ''}
-          ${dateStr ? `<span style="font-size:10px;color:var(--text-dim);margin-left:auto">${dateStr}</span>` : ''}
+          ${dateStr ? `<span style="font-size:13px;color:var(--text-dim);margin-left:auto">${dateStr}</span>` : ''}
         </div>
         <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>
       </div>`;
@@ -906,11 +906,11 @@ function buildSummaryTab(app) {
     <!-- Status -->
     <div class="status-section">
       <div class="section-heading">Pipeline Status
-        <span style="font-size:10px;color:var(--text-dim);font-weight:400;margin-left:8px">
+        <span style="font-size:13px;color:var(--text-dim);font-weight:400;margin-left:8px">
           Auto-computed: New → deck extracted → scores saved = Reviewed
         </span>
       </div>
-      <span class="status-tag ${statusClass(app.status)}" style="font-size:12px;padding:5px 14px">${esc(app.status)}</span>
+      <span class="status-tag ${statusClass(app.status)}" style="font-size:14px;padding:6px 16px">${esc(app.status)}</span>
     </div>
 
     <div class="section-divider"></div>
@@ -933,11 +933,11 @@ function buildSummaryTab(app) {
       <div class="card-label">Market Sizing — Deck Extracted</div>
       ${tamStr || samStr || somStr ? `
       <div style="display:flex;gap:24px;margin-bottom:${app.market_statement?'12px':'0'}">
-        ${tamStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">TAM</div></div>` : ''}
-        ${samStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--pistachio)">${samStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SAM</div></div>` : ''}
-        ${somStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SOM</div></div>` : ''}
+        ${tamStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;font-size:13px">TAM</div></div>` : ''}
+        ${samStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--pistachio)">${samStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;font-size:13px">SAM</div></div>` : ''}
+        ${somStr ? `<div><div style="font-size:24px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;font-size:13px">SOM</div></div>` : ''}
       </div>` : ''}
-      ${app.market_statement ? `<div class="narrative-body" style="font-size:12px">${esc(app.market_statement)}</div>` : ''}
+      ${app.market_statement ? `<div class="narrative-body" style="font-size:14px">${esc(app.market_statement)}</div>` : ''}
     </div>` : ''}
 
     <!-- Deck Summary -->
@@ -951,11 +951,11 @@ function buildSummaryTab(app) {
     <div class="detail-grid">
       <div class="card">
         <div class="card-label">Problem</div>
-        <div class="narrative-body" style="font-size:13px">${esc(app.problem_statement || '—')}</div>
+        <div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div>
       </div>
       <div class="card">
         <div class="card-label">Solution</div>
-        <div class="narrative-body" style="font-size:13px">${esc(app.solution || '—')}</div>
+        <div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div>
       </div>
     </div>
 
@@ -979,7 +979,7 @@ function buildSummaryTab(app) {
         <div class="list-items">
           ${strengths.map(s => `
             <div class="list-item"><div class="list-dot dot-green"></div><span>${esc(s)}</span></div>
-          `).join('') || '<span style="font-size:12px;color:var(--text-dim)">Not yet screened</span>'}
+          `).join('') || '<span style="font-size:14px;color:var(--text-dim)">Not yet screened</span>'}
         </div>
       </div>
       <div class="card">
@@ -987,7 +987,7 @@ function buildSummaryTab(app) {
         <div class="list-items">
           ${concerns.map(c => `
             <div class="list-item"><div class="list-dot dot-red"></div><span>${esc(c)}</span></div>
-          `).join('') || '<span style="font-size:12px;color:var(--text-dim)">Not yet screened</span>'}
+          `).join('') || '<span style="font-size:14px;color:var(--text-dim)">Not yet screened</span>'}
         </div>
       </div>
     </div>
@@ -996,8 +996,8 @@ function buildSummaryTab(app) {
     <div class="card" style="margin-bottom:28px">
       <div class="card-label">Confidence</div>
       <div style="display:flex;gap:16px;align-items:center">
-        ${app.overall_confidence ? `<span class="conf-tag ${confColor}" style="font-size:13px;padding:5px 14px">${esc(app.overall_confidence)}</span>` : ''}
-        ${app.deck_confidence != null ? `<span style="font-size:12px;color:var(--text-dim)">Deck extraction: ${Math.round(app.deck_confidence * 100)}%</span>` : ''}
+        ${app.overall_confidence ? `<span class="conf-tag ${confColor}" style="font-size:15px;padding:6px 16px">${esc(app.overall_confidence)}</span>` : ''}
+        ${app.deck_confidence != null ? `<span style="font-size:14px;color:var(--text-dim)">Deck extraction: ${Math.round(app.deck_confidence * 100)}%</span>` : ''}
       </div>
     </div>`;
 }
@@ -1106,7 +1106,7 @@ function buildApplicationTab(app) {
 
     <!-- Description (raw) -->
     <div class="card">
-      <div class="card-label">Company Description <span style="font-size:9px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
+      <div class="card-label">Company Description <span style="font-size:12px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
       ${(app.tally_description || app.tally_problem)
         ? `<div class="description-block">${esc(app.tally_description || app.tally_problem)}</div>`
         : `<div class="field-empty">No description provided in submission</div>`}
@@ -1115,13 +1115,13 @@ function buildApplicationTab(app) {
     <!-- Problem / Solution (raw) -->
     <div class="detail-grid" style="margin-bottom:0">
       <div class="card" style="margin-bottom:0">
-        <div class="card-label">Problem <span style="font-size:9px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
+        <div class="card-label">Problem <span style="font-size:12px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
         ${app.tally_problem
           ? `<div class="description-block">${esc(app.tally_problem)}</div>`
           : `<div class="field-empty">Not provided</div>`}
       </div>
       <div class="card" style="margin-bottom:0">
-        <div class="card-label">Solution <span style="font-size:9px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
+        <div class="card-label">Solution <span style="font-size:12px;color:var(--text-dim);font-weight:400;margin-left:4px">As submitted</span></div>
         ${app.tally_solution
           ? `<div class="description-block">${esc(app.tally_solution)}</div>`
           : `<div class="field-empty">Not provided</div>`}
@@ -1186,11 +1186,11 @@ function buildAIReviewTab(app) {
     <div class="detail-grid">
       <div class="card">
         <div class="card-label">Problem</div>
-        <div class="narrative-body" style="font-size:13px">${esc(app.problem_statement || '—')}</div>
+        <div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div>
       </div>
       <div class="card">
         <div class="card-label">Solution</div>
-        <div class="narrative-body" style="font-size:13px">${esc(app.solution || '—')}</div>
+        <div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div>
       </div>
     </div>` : ''}
 
@@ -1198,7 +1198,7 @@ function buildAIReviewTab(app) {
     ${app.how_it_works ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">How It Works — Deck Extracted</div>
-      <div class="narrative-body" style="font-size:13px">${esc(app.how_it_works)}</div>
+      <div class="narrative-body" style="font-size:15px">${esc(app.how_it_works)}</div>
     </div>` : ''}
 
     <!-- Market Sizing -->
@@ -1211,7 +1211,7 @@ function buildAIReviewTab(app) {
         ${samStr ? `<div><div class="market-val" style="color:var(--sapphire)">${samStr}</div><div class="market-lbl">SAM</div></div>` : ''}
         ${somStr ? `<div><div class="market-val" style="color:var(--text-muted)">${somStr}</div><div class="market-lbl">SOM</div></div>` : ''}
       </div>` : ''}
-      ${app.market_statement ? `<div class="narrative-body" style="font-size:12px;margin-top:4px">${esc(app.market_statement)}</div>` : ''}
+      ${app.market_statement ? `<div class="narrative-body" style="font-size:14px;margin-top:4px">${esc(app.market_statement)}</div>` : ''}
     </div>` : ''}
 
     <!-- Differentiators -->
@@ -1231,16 +1231,16 @@ function buildAIReviewTab(app) {
     ${app.missing_sections ? `
     <div class="card" style="border-left:3px solid var(--yellow);background:#fffdf5;margin-bottom:16px">
       <div class="card-label" style="color:#8a6000">Missing Deck Sections</div>
-      <div class="narrative-body" style="font-size:12px;color:#6b4e00">${esc(app.missing_sections)}</div>
+      <div class="narrative-body" style="font-size:14px;color:#6b4e00">${esc(app.missing_sections)}</div>
     </div>` : ''}
 
     <!-- Deck metadata -->
     <div class="card" style="margin-bottom:0">
       <div class="card-label">Deck Metadata</div>
       <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-        ${app.deck_status ? `<div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Status</div><div style="font-size:13px;color:var(--text)">${esc(app.deck_status)}</div></div>` : ''}
-        ${app.deck_confidence != null ? `<div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Extraction Confidence</div><div style="font-size:13px;color:var(--text)">${Math.round(app.deck_confidence * 100)}%</div></div>` : ''}
-        ${app.analyst_name ? `<div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Analyst</div><div style="font-size:13px;color:var(--text)">${esc(app.analyst_name)}</div></div>` : ''}
+        ${app.deck_status ? `<div><div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Status</div><div style="font-size:15px;color:var(--text)">${esc(app.deck_status)}</div></div>` : ''}
+        ${app.deck_confidence != null ? `<div><div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Extraction Confidence</div><div style="font-size:15px;color:var(--text)">${Math.round(app.deck_confidence * 100)}%</div></div>` : ''}
+        ${app.analyst_name ? `<div><div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Analyst</div><div style="font-size:15px;color:var(--text)">${esc(app.analyst_name)}</div></div>` : ''}
         ${app.deck_file_url ? `<a href="${esc(app.deck_file_url)}" target="_blank" class="meta-pill" style="color:var(--cyan);text-decoration:none;margin-left:auto">📄 View Pitch Deck ↗</a>` : ''}
       </div>
     </div>`;
