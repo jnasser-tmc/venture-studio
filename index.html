@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exthymic Venture Screening</title>
+  <title>Venture Studio Applications Review</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Aptos:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Fallback since Aptos is a system font; use similar Google Font -->
@@ -17,15 +17,15 @@
       --pistachio: #9ECE7B;
       --may-green: #539436;
       --red:       #D80404;
-      --yellow:    #F7FF00;
+      --yellow:    #d4a000;
 
-      --bg:        #0e1c27;
-      --surface:   #132435;
-      --surface-2: #1a3148;
-      --border:    #1f3d57;
-      --text:      #e8f4fd;
-      --text-muted:#7aacca;
-      --text-dim:  #3d6a8a;
+      --bg:        #f4f6f9;
+      --surface:   #ffffff;
+      --surface-2: #f0f4f8;
+      --border:    #dde3ec;
+      --text:      #0f1f2e;
+      --text-muted:#4a6580;
+      --text-dim:  #8fa3b8;
 
       --font: 'Segoe UI', 'Aptos', system-ui, sans-serif;
     }
@@ -50,9 +50,10 @@
       padding: 0 24px;
       height: 56px;
       background: var(--indigo);
-      border-bottom: 2px solid var(--cyan);
+      border-bottom: 3px solid var(--cyan);
       flex-shrink: 0;
       position: relative;
+      box-shadow: 0 2px 8px rgba(25,71,102,0.15);
     }
 
     .logo-mark {
@@ -89,9 +90,9 @@
     }
 
     .config-btn {
-      background: rgba(35,190,234,0.15);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: white;
       padding: 6px 14px;
       border-radius: 4px;
       font-size: 12px;
@@ -99,7 +100,7 @@
       font-family: var(--font);
       transition: background 0.2s;
     }
-    .config-btn:hover { background: rgba(35,190,234,0.3); }
+    .config-btn:hover { background: rgba(255,255,255,0.25); }
 
     .pipeline-stats {
       display: flex;
@@ -140,6 +141,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.04);
     }
 
     .queue-header {
@@ -175,7 +177,7 @@
       transition: all 0.15s;
     }
     .filter-pill:hover { border-color: var(--cyan); color: var(--cyan); }
-    .filter-pill.active { background: var(--cyan); border-color: var(--cyan); color: var(--indigo); font-weight: 600; }
+    .filter-pill.active { background: var(--sapphire); border-color: var(--sapphire); color: white; font-weight: 600; }
 
     .sort-row {
       display: flex;
@@ -211,7 +213,7 @@
       outline: none;
       transition: border-color 0.2s;
     }
-    .search-input:focus { border-color: var(--cyan); }
+    .search-input:focus { border-color: var(--sapphire); }
     .search-input::placeholder { color: var(--text-dim); }
 
     .queue-list {
@@ -232,8 +234,8 @@
       border-bottom: 1px solid rgba(31,61,87,0.5);
       position: relative;
     }
-    .queue-card:hover { background: var(--surface-2); border-left-color: var(--sapphire); }
-    .queue-card.active { background: rgba(35,190,234,0.07); border-left-color: var(--cyan); }
+    .queue-card:hover { background: var(--surface-2); border-left-color: var(--cyan); }
+    .queue-card.active { background: rgba(38,100,141,0.06); border-left-color: var(--sapphire); }
 
     .card-top {
       display: flex;
@@ -253,7 +255,7 @@
     .score-badge {
       font-size: 14px;
       font-weight: 700;
-      color: var(--cyan);
+      color: var(--sapphire);
       flex-shrink: 0;
       line-height: 1;
     }
@@ -281,8 +283,8 @@
       padding: 2px 7px;
       border-radius: 3px;
     }
-    .status-new      { background: rgba(247,255,0,0.15); color: var(--yellow); border: 1px solid rgba(247,255,0,0.3); }
-    .status-review   { background: rgba(35,190,234,0.15); color: var(--cyan); border: 1px solid rgba(35,190,234,0.3); }
+    .status-new      { background: rgba(176,125,0,0.1); color: #8a6000; border: 1px solid rgba(176,125,0,0.3); }
+    .status-review   { background: rgba(38,100,141,0.1); color: var(--sapphire); border: 1px solid rgba(38,100,141,0.3); }
     .status-reviewed { background: rgba(158,206,123,0.15); color: var(--pistachio); border: 1px solid rgba(158,206,123,0.3); }
     .status-pass     { background: rgba(216,4,4,0.15); color: var(--red); border: 1px solid rgba(216,4,4,0.3); }
 
@@ -307,7 +309,7 @@
     .score-bar-fill {
       height: 100%;
       border-radius: 2px;
-      background: linear-gradient(90deg, var(--sapphire), var(--cyan));
+      background: linear-gradient(90deg, var(--indigo), var(--sapphire));
       transition: width 0.4s ease;
     }
 
@@ -348,9 +350,9 @@
     .placeholder-hex {
       width: 60px;
       height: 60px;
-      background: var(--surface);
+      background: var(--border);
       clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      opacity: 0.4;
+      opacity: 0.6;
     }
 
     .placeholder-screen p { font-size: 13px; }
@@ -383,9 +385,9 @@
 
     .detail-indication {
       font-size: 14px;
-      color: var(--cyan);
+      color: var(--sapphire);
       margin-top: 4px;
-      font-weight: 400;
+      font-weight: 500;
     }
 
     .detail-meta-pills {
@@ -425,7 +427,7 @@
     .total-score-num {
       font-size: 36px;
       font-weight: 700;
-      color: var(--cyan);
+      color: var(--indigo);
       line-height: 1;
     }
 
@@ -450,10 +452,10 @@
     }
 
     .btn-primary {
-      background: var(--cyan);
-      color: var(--indigo);
+      background: var(--sapphire);
+      color: white;
     }
-    .btn-primary:hover { background: #4dcdf0; }
+    .btn-primary:hover { background: var(--indigo); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-secondary {
@@ -535,7 +537,7 @@
       height: 28px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--cyan);
+      color: var(--indigo);
       font-size: 14px;
       font-weight: 700;
       text-align: center;
@@ -544,7 +546,7 @@
       outline: none;
       transition: border-color 0.2s;
     }
-    .rubric-score-input:focus { border-color: var(--cyan); }
+    .rubric-score-input:focus { border-color: var(--sapphire); }
 
     .rubric-max { font-size: 10px; color: var(--text-dim); }
 
@@ -560,7 +562,7 @@
       background: var(--border);
       transition: background 0.2s;
     }
-    .pip.filled { background: var(--cyan); }
+    .pip.filled { background: var(--sapphire); }
     .pip.filled-2 { background: var(--pistachio); }
     .pip.filled-3 { background: var(--yellow); }
 
@@ -610,8 +612,9 @@
 
     /* ── NARRATIVE ── */
     .narrative-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: #f7fafd;
+      border: 1px solid #d0dde8;
+      border-left: 4px solid var(--sapphire);
       border-radius: 8px;
       padding: 20px;
       margin-bottom: 20px;
@@ -630,9 +633,9 @@
       border-radius: 4px;
       font-size: 12px;
       font-weight: 700;
-      background: rgba(38,100,141,0.3);
+      background: rgba(38,100,141,0.1);
       border: 1px solid var(--sapphire);
-      color: var(--cyan);
+      color: var(--sapphire);
       letter-spacing: 0.05em;
       margin-bottom: 8px;
     }
@@ -747,18 +750,18 @@
 
     /* Confidence colors */
     .conf-high   { color: var(--pistachio); }
-    .conf-medium { color: var(--yellow); }
+    .conf-medium { color: #b07d00; }
     .conf-low    { color: var(--red); }
 
     .unsaved-indicator {
       display: none;
       font-size: 11px;
-      color: var(--yellow);
+      color: #b07d00;
       align-items: center;
       gap: 6px;
     }
     .unsaved-indicator.visible { display: flex; }
-    .unsaved-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); }
+    .unsaved-dot { width: 6px; height: 6px; border-radius: 50%; background: #b07d00; }
 
   </style>
 </head>
@@ -769,8 +772,8 @@
   <div class="logo-mark"></div>
   <div>
     <div class="header-right" style="margin-left:0; flex-direction:column; align-items:flex-start; gap:1px;">
-      <h1>Exthymic Venture Screening</h1>
-      <span class="subtitle">Texas Medical Center · Innovation Pipeline</span>
+      <h1>Venture Studio Applications Review</h1>
+      <span class="subtitle">Texas Medical Center · Exthymic Venture Studio</span>
     </div>
   </div>
 
@@ -1377,7 +1380,7 @@ function buildDetailHTML(app) {
       <div class="rubric-row">
         <span class="rubric-name">${d.label}</span>
         <div class="rubric-pip-row" id="pips-${d.key}">${pips}</div>
-        <input class="rubric-score-input" type="number" min="1" max="4" value="${score}"
+        <input class="rubric-score-input" type="number" min="0" max="4" value="${score}"
                id="score-${d.key}" data-dim="${d.key}" />
         <span class="rubric-max">/4</span>
       </div>`;
@@ -1392,10 +1395,10 @@ function buildDetailHTML(app) {
   const samStr = fmtB(app.sam_usd);
   const somStr = fmtB(app.som_usd);
 
-  // Deck-extracted differentiators list
-  const diffList = Array.isArray(app.differentiators)
-    ? app.differentiators
-    : (app.differentiators ? Object.values(app.differentiators) : []);
+  // Deck-extracted differentiators — stored as comma-separated string in DB
+  const diffList = !app.differentiators ? [] :
+    Array.isArray(app.differentiators) ? app.differentiators :
+    String(app.differentiators).split(',').map(s => s.trim()).filter(Boolean);
 
   return `
     <div class="detail-header">
@@ -1458,7 +1461,7 @@ function buildDetailHTML(app) {
       <div class="card-label">Market Sizing — Deck Extracted</div>
       ${tamStr || samStr || somStr ? `
       <div style="display:flex;gap:24px;margin-bottom:${app.market_statement?'12px':'0'}">
-        ${tamStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--cyan)">${tamStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">TAM</div></div>` : ''}
+        ${tamStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">TAM</div></div>` : ''}
         ${samStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--pistachio)">${samStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SAM</div></div>` : ''}
         ${somStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SOM</div></div>` : ''}
       </div>` : ''}
@@ -1491,7 +1494,7 @@ function buildDetailHTML(app) {
       <div class="list-items">
         ${diffList.map(d => `
           <div class="list-item">
-            <div class="list-dot" style="background:var(--cyan)"></div>
+            <div class="list-dot" style="background:var(--sapphire)"></div>
             <span>${esc(typeof d === 'string' ? d : JSON.stringify(d))}</span>
           </div>`).join('')}
       </div>
@@ -1549,10 +1552,10 @@ function initRadarChart(app) {
       datasets: [{
         label: app.company_name || '',
         data: scores,
-        backgroundColor: 'rgba(35,190,234,0.15)',
-        borderColor: '#23BEEA',
+        backgroundColor: 'rgba(38,100,141,0.12)',
+        borderColor: '#26648D',
         borderWidth: 2,
-        pointBackgroundColor: '#23BEEA',
+        pointBackgroundColor: '#26648D',
         pointRadius: 4,
       }]
     },
@@ -1562,10 +1565,10 @@ function initRadarChart(app) {
         r: {
           min: 0,
           max: 4,
-          ticks: { stepSize: 1, color: '#3d6a8a', font: { size: 10 } },
-          grid: { color: '#1f3d57' },
-          pointLabels: { color: '#7aacca', font: { size: 11 } },
-          angleLines: { color: '#1f3d57' }
+          ticks: { stepSize: 1, color: '#8fa3b8', font: { size: 10 }, backdropColor: 'transparent' },
+          grid: { color: '#dde3ec' },
+          pointLabels: { color: '#4a6580', font: { size: 11 } },
+          angleLines: { color: '#dde3ec' }
         }
       },
       plugins: { legend: { display: false } }
@@ -1590,7 +1593,7 @@ function bindRubricInputs(app) {
     const el = document.getElementById(`score-${d.key}`);
     if (!el) return;
     el.addEventListener('input', () => {
-      const val = Math.min(4, Math.max(1, parseInt(el.value)||1));
+      const val = Math.min(4, Math.max(0, parseInt(el.value)||0));
       el.value = val;
       updatePips(d.key, val);
       updateTotalDisplay();
