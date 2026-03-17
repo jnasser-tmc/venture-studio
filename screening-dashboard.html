@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exthymic Venture Screening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Aptos:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Fallback since Aptos is a system font; use similar Google Font -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --indigo:    #194766;
+      --cyan:      #23BEEA;
+      --sapphire:  #26648D;
+      --pistachio: #9ECE7B;
+      --may-green: #539436;
+      --red:       #D80404;
+      --yellow:    #F7FF00;
+
+      --bg:        #0e1c27;
+      --surface:   #132435;
+      --surface-2: #1a3148;
+      --border:    #1f3d57;
+      --text:      #e8f4fd;
+      --text-muted:#7aacca;
+      --text-dim:  #3d6a8a;
+
+      --font: 'Segoe UI', 'Aptos', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── TOP BAR ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 24px;
+      height: 56px;
+      background: var(--indigo);
+      border-bottom: 2px solid var(--cyan);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--cyan);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: white;
+    }
+
+    header .subtitle {
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      font-weight: 400;
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .config-btn {
+      background: rgba(35,190,234,0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.2s;
+    }
+    .config-btn:hover { background: rgba(35,190,234,0.3); }
+
+    .pipeline-stats {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .stat {
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cyan);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── LEFT PANEL ── */
+    .queue-panel {
+      width: 340px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .queue-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .queue-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: transparent;
+      font-family: var(--font);
+      transition: all 0.15s;
+    }
+    .filter-pill:hover { border-color: var(--cyan); color: var(--cyan); }
+    .filter-pill.active { background: var(--cyan); border-color: var(--cyan); color: var(--indigo); font-weight: 600; }
+
+    .sort-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sort-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .sort-select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 3px;
+      font-family: var(--font);
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 7px 12px;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+    .search-input::placeholder { color: var(--text-dim); }
+
+    .queue-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    .queue-list::-webkit-scrollbar { width: 4px; }
+    .queue-list::-webkit-scrollbar-track { background: transparent; }
+    .queue-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .queue-card {
+      padding: 12px 16px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-bottom: 1px solid rgba(31,61,87,0.5);
+      position: relative;
+    }
+    .queue-card:hover { background: var(--surface-2); border-left-color: var(--sapphire); }
+    .queue-card.active { background: rgba(35,190,234,0.07); border-left-color: var(--cyan); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .card-company {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .score-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cyan);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .score-badge .max { font-size: 9px; color: var(--text-dim); font-weight: 400; }
+
+    .card-indication {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-tag {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .status-new      { background: rgba(247,255,0,0.15); color: var(--yellow); border: 1px solid rgba(247,255,0,0.3); }
+    .status-review   { background: rgba(35,190,234,0.15); color: var(--cyan); border: 1px solid rgba(35,190,234,0.3); }
+    .status-reviewed { background: rgba(158,206,123,0.15); color: var(--pistachio); border: 1px solid rgba(158,206,123,0.3); }
+    .status-pass     { background: rgba(216,4,4,0.15); color: var(--red); border: 1px solid rgba(216,4,4,0.3); }
+
+    .conf-tag {
+      font-size: 9px;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .score-bar-wrap {
+      width: 100%;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--sapphire), var(--cyan));
+      transition: width 0.4s ease;
+    }
+
+    /* ── EMPTY / LOADING ── */
+    .queue-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      color: var(--text-dim);
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .detail-panel {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg);
+      padding: 0;
+    }
+
+    .detail-panel::-webkit-scrollbar { width: 6px; }
+    .detail-panel::-webkit-scrollbar-track { background: transparent; }
+    .detail-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .placeholder-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-dim);
+      gap: 12px;
+    }
+
+    .placeholder-hex {
+      width: 60px;
+      height: 60px;
+      background: var(--surface);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      opacity: 0.4;
+    }
+
+    .placeholder-screen p { font-size: 13px; }
+
+    /* ── DETAIL CONTENT ── */
+    .detail-content {
+      display: none;
+      padding: 28px 32px;
+      max-width: 960px;
+    }
+    .detail-content.visible { display: block; }
+
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-company-name {
+      font-size: 26px;
+      font-weight: 700;
+      color: white;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .detail-indication {
+      font-size: 14px;
+      color: var(--cyan);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    .detail-meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .meta-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .meta-pill strong { color: var(--text); }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .total-score-display {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 20px;
+    }
+
+    .total-score-num {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--cyan);
+      line-height: 1;
+    }
+
+    .total-score-denom { font-size: 16px; color: var(--text-dim); }
+    .total-score-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-top: 4px; }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      border: none;
+      transition: all 0.15s;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--indigo);
+    }
+    .btn-primary:hover { background: #4dcdf0; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(216,4,4,0.4);
+      color: var(--red);
+    }
+    .btn-danger:hover { background: rgba(216,4,4,0.1); }
+
+    /* ── GRID ── */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .detail-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* ── RADAR CHART ── */
+    .radar-card {
+      grid-column: span 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #radarChart { max-height: 240px; }
+
+    /* ── RUBRIC SCORES ── */
+    .rubric-card { grid-column: span 1; }
+
+    .rubric-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(31,61,87,0.6);
+    }
+    .rubric-row:last-child { border-bottom: none; }
+
+    .rubric-name {
+      flex: 1;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .rubric-score-input {
+      width: 44px;
+      height: 28px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 4px;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .rubric-score-input:focus { border-color: var(--cyan); }
+
+    .rubric-max { font-size: 10px; color: var(--text-dim); }
+
+    .rubric-pip-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+    .pip.filled { background: var(--cyan); }
+    .pip.filled-2 { background: var(--pistachio); }
+    .pip.filled-3 { background: var(--yellow); }
+
+    /* ── STATUS CHANGER ── */
+    .status-section {
+      margin-bottom: 20px;
+    }
+
+    .status-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-family: var(--font);
+      cursor: pointer;
+      outline: none;
+      width: 200px;
+    }
+    .status-select:focus { border-color: var(--cyan); }
+
+    /* ── STRENGTHS / CONCERNS ── */
+    .list-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .list-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .dot-green { background: var(--pistachio); }
+    .dot-red   { background: var(--red); }
+
+    /* ── NARRATIVE ── */
+    .narrative-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .narrative-body {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    /* ── REGULATORY ── */
+    .reg-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(38,100,141,0.3);
+      border: 1px solid var(--sapphire);
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    /* ── SAVE TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--may-green);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--red); }
+
+    /* ── CONFIG MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      width: 480px;
+      max-width: 90vw;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 5px;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: var(--cyan); }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* ── LOADING ── */
+    .loading-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(35,190,234,0.3);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    .section-heading {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Confidence colors */
+    .conf-high   { color: var(--pistachio); }
+    .conf-medium { color: var(--yellow); }
+    .conf-low    { color: var(--red); }
+
+    .unsaved-indicator {
+      display: none;
+      font-size: 11px;
+      color: var(--yellow);
+      align-items: center;
+      gap: 6px;
+    }
+    .unsaved-indicator.visible { display: flex; }
+    .unsaved-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); }
+
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo-mark"></div>
+  <div>
+    <div class="header-right" style="margin-left:0; flex-direction:column; align-items:flex-start; gap:1px;">
+      <h1>Exthymic Venture Screening</h1>
+      <span class="subtitle">Texas Medical Center · Innovation Pipeline</span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="pipeline-stats" id="pipelineStats">
+      <div class="stat"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-val" id="statNew" style="color:var(--yellow)">—</div><div class="stat-label">New</div></div>
+      <div class="stat"><div class="stat-val" id="statReview" style="color:var(--cyan)">—</div><div class="stat-label">In Review</div></div>
+      <div class="stat"><div class="stat-val" id="statReviewed" style="color:var(--pistachio)">—</div><div class="stat-label">Reviewed</div></div>
+      <div class="stat"><div class="stat-val" id="statAvg">—</div><div class="stat-label">Avg Score</div></div>
+    </div>
+    <button class="config-btn" onclick="openConfig()">⚙ Configure</button>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- LEFT: QUEUE -->
+  <div class="queue-panel">
+    <div class="queue-header">
+      <div class="queue-title">Application Queue</div>
+      <div class="filter-row">
+        <button class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button class="filter-pill" data-filter="New" onclick="setFilter('New', this)">New</button>
+        <button class="filter-pill" data-filter="In Review" onclick="setFilter('In Review', this)">In Review</button>
+        <button class="filter-pill" data-filter="Reviewed" onclick="setFilter('Reviewed', this)">Reviewed</button>
+        <button class="filter-pill" data-filter="Pass" onclick="setFilter('Pass', this)">Pass</button>
+      </div>
+    </div>
+    <div class="sort-row">
+      <span class="sort-label">Sort</span>
+      <select class="sort-select" id="sortSelect" onchange="renderQueue()">
+        <option value="score-desc">Score ↓</option>
+        <option value="score-asc">Score ↑</option>
+        <option value="date-desc">Newest First</option>
+        <option value="date-asc">Oldest First</option>
+        <option value="name-asc">A → Z</option>
+      </select>
+    </div>
+    <input class="search-input" placeholder="Search company, indication..." id="searchInput" oninput="renderQueue()" />
+    <div class="queue-list" id="queueList">
+      <div class="queue-empty">
+        <div class="loading-spinner"></div>
+        <p>Loading applications…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: DETAIL -->
+  <div class="detail-panel" id="detailPanel">
+    <div class="placeholder-screen" id="placeholderScreen">
+      <div class="placeholder-hex"></div>
+      <p>Select an application to review</p>
+    </div>
+
+    <div class="detail-content" id="detailContent">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── CONFIG MODAL ── -->
+<div class="modal-overlay" id="configModal">
+  <div class="modal">
+    <div class="modal-title">⚙ Configure Data Sources</div>
+    <div class="form-group">
+      <label class="form-label">Supabase URL</label>
+      <input class="form-input" id="cfgSupabaseUrl" type="text" placeholder="https://xxxx.supabase.co" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Supabase Service Role Key</label>
+      <input class="form-input" id="cfgSupabaseKey" type="password" placeholder="eyJ... (service_role key from Project Settings → API)" />
+      <div style="margin-top:6px;font-size:11px;color:var(--text-dim)">⚠ Internal tool only — never expose this key publicly</div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeConfig()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveConfig()">Save & Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────
+// CONFIG & STATE
+// ──────────────────────────────────────────
+let config = {
+  supabaseUrl:  '',
+  supabaseKey:  '',
+  tableName:    'rubric_scores'
+};
+
+let sbClient      = null;
+let allApps       = [];
+let filteredApps  = [];
+let activeFilter  = 'all';
+let activeId      = null;
+let radarChart    = null;
+let unsavedData   = {};
+
+// Maps UI key → actual rubric_scores column name
+const RUBRIC_DIMS = [
+  { key: 'fit',           label: 'Fit',            col: 'fit_for_accelerator_score' },
+  { key: 'tam',           label: 'TAM',            col: 'future_tam_score' },
+  { key: 'time_horizon',  label: 'Time Horizon',   col: 'time_horizon_score' },
+  { key: 'team',          label: 'Team',           col: 'team_score' },
+  { key: 'data',          label: 'Data',           col: 'data_score' },
+  { key: 'differentiator',label: 'Differentiator', col: 'differentiator_score' },
+];
+
+// ──────────────────────────────────────────
+// LOCAL STORAGE CONFIG
+// ──────────────────────────────────────────
+const STORAGE_KEY = 'exthymic_config';
+
+function loadConfig() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) config = { ...config, ...JSON.parse(saved) };
+  } catch(e) {}
+  // Populate modal fields
+  document.getElementById('cfgSupabaseUrl').value = config.supabaseUrl || '';
+  document.getElementById('cfgSupabaseKey').value = config.supabaseKey || '';
+}
+
+function saveConfig() {
+  const url = document.getElementById('cfgSupabaseUrl').value.trim();
+  const key = document.getElementById('cfgSupabaseKey').value.trim();
+
+  if (!url || !key) {
+    showToast('Please enter both a Supabase URL and anon key', true);
+    return;
+  }
+
+  config.supabaseUrl = url;
+  config.supabaseKey = key;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+
+  closeConfig();
+  connectSupabase(); // always create a fresh client on explicit save
+  fetchApplications();
+}
+
+function openConfig() {
+  // Always refresh fields from current config before opening
+  document.getElementById('cfgSupabaseUrl').value = config.supabaseUrl || '';
+  document.getElementById('cfgSupabaseKey').value = config.supabaseKey || '';
+  document.getElementById('configModal').classList.add('open');
+}
+
+function closeConfig() {
+  document.getElementById('configModal').classList.remove('open');
+}
+
+// ──────────────────────────────────────────
+// SUPABASE
+// ──────────────────────────────────────────
+
+// Always creates a fresh client — call only when credentials change
+function connectSupabase() {
+  if (!config.supabaseUrl || !config.supabaseKey) return false;
+  try {
+    sbClient = supabase.createClient(config.supabaseUrl, config.supabaseKey, {
+      auth: {
+        persistSession:     false,
+        autoRefreshToken:   false,
+        detectSessionInUrl: false,
+        storage: {
+          // No-op storage — service role key needs no session management
+          getItem:    () => null,
+          setItem:    () => {},
+          removeItem: () => {},
+        },
+      },
+      db:     { schema: 'public' },
+      global: { fetch: fetch.bind(globalThis) },
+    });
+    return true;
+  } catch(e) {
+    showToast('Supabase connection failed: ' + e.message, true);
+    sbClient = null;
+    return false;
+  }
+}
+
+// Called on page load — only connects if credentials already saved
+function initSupabase() {
+  if (!config.supabaseUrl || !config.supabaseKey) return;
+  connectSupabase();
+}
+
+// Normalize a screening_full view row into the shape the UI expects
+function normalizeRow(row) {
+  return {
+    // Identity
+    submission_id:      row.submission_id,
+    created_at:         row.submitted_created_at || row.deck_created_at,
+
+    // Company
+    company_name:       row.company_name,
+    indication:         row.indications,
+    headquarters:       row.headquarters,
+    ftes:               row.ftes,
+    founded:            row.founded,
+    application_type:   row.application_type,
+    development_stage:  row.development_stage,
+    ip_status:          row.ip_status,
+
+    // Founder
+    founder_name:       row.respondent_name || [row.first_name, row.last_name].filter(Boolean).join(' '),
+    email:              row.email,
+
+    // Deck-extracted content (prefer deck AI extraction over raw tally)
+    problem_statement:  row.problem_one_line  || row.problem,
+    solution:           row.solution_one_line || row.tally_solution,
+    deck_summary:       row.deck_summary,
+    market_statement:   row.market_statement,
+    how_it_works:       row.how_it_works,
+    differentiators:    row.differentiators,
+    missing_sections:   row.missing_sections,
+
+    // Financials
+    raised_to_date:     formatMoney(row.dilutive_funding, row.non_dilutive_funding),
+    next_raise:         row.tally_next_raise || row.rubric_next_raise,
+    dilutive_funding:   row.dilutive_funding,
+    non_dilutive_funding: row.non_dilutive_funding,
+    upcoming_milestones: row.upcoming_milestones,
+
+    // Market sizing from deck
+    tam_usd:            row.tam_usd,
+    sam_usd:            row.sam_usd,
+    som_usd:            row.som_usd,
+    market_size:        row.market_size,
+
+    // Deck metadata
+    deck_id:            row.deck_id,
+    deck_file_url:      row.deck_file_url || row.pitch_deck_url,
+    deck_status:        row.deck_status,
+    deck_confidence:    row.deck_confidence,
+
+    // Rubric scores — map col names to UI keys
+    scores: {
+      fit:           row.fit_for_accelerator_score || 0,
+      tam:           row.future_tam_score          || 0,
+      time_horizon:  row.time_horizon_score        || 0,
+      team:          row.team_score                || 0,
+      data:          row.data_score                || 0,
+      differentiator:row.differentiator_score      || 0,
+      total:         row.overall_score             || 0,
+    },
+
+    // Rubric rationales
+    fit_rationale:           row.fit_for_accelerator_rationale,
+    tam_rationale:           row.future_tam_rationale,
+    tam_value_estimate:      row.future_tam_value_estimate,
+    time_horizon_rationale:  row.time_horizon_rationale,
+    time_horizon_estimate:   row.time_horizon_years_estimate,
+    team_rationale:          row.team_rationale,
+    team_technical:          row.team_technical_strength,
+    team_experience:         row.team_experience_level,
+    data_rationale:          row.data_rationale,
+    data_strength:           row.data_current_strength,
+    data_path:               row.data_path_forward_clarity,
+    differentiator_rationale:row.differentiator_rationale,
+    differentiator_approach: row.differentiator_approach_novelty,
+    differentiator_tech:     row.differentiator_tech_novelty,
+
+    // Strengths / concerns
+    key_strengths:      row.key_strengths  || [],
+    key_concerns:       row.key_concerns   || [],
+    overall_confidence: confidenceLabel(row.deck_confidence),
+    notes_summary:      row.rubric_solution || row.deck_summary,
+
+    // Pipeline status (computed by view)
+    status:             row.pipeline_status || 'New',
+    analyst_name:       row.analyst_name,
+    analysis_date:      row.analysis_date,
+
+    // Keep raw for save operations
+    _raw: row,
+  };
+}
+
+function formatMoney(dilutive, nonDilutive) {
+  const total = (Number(dilutive) || 0) + (Number(nonDilutive) || 0);
+  if (!total) return null;
+  if (total >= 1_000_000) return `$${(total/1_000_000).toFixed(1)}M`;
+  if (total >= 1_000)     return `$${(total/1_000).toFixed(0)}K`;
+  return `$${total}`;
+}
+
+function confidenceLabel(numeric) {
+  if (numeric == null) return null;
+  if (numeric >= 0.7)  return 'High';
+  if (numeric >= 0.4)  return 'Medium';
+  return 'Low';
+}
+
+async function fetchApplications() {
+  if (!sbClient) {
+    loadSampleData();
+    return;
+  }
+  try {
+    const { data, error } = await sbClient
+      .from('screening_full')
+      .select('*')
+      .order('submitted_created_at', { ascending: false });
+
+    if (error) throw error;
+    allApps = (data || []).map(normalizeRow);
+    updateStats();
+    renderQueue();
+  } catch(e) {
+    showToast('Fetch error: ' + e.message, true);
+    loadSampleData();
+  }
+}
+
+async function saveApplication(app) {
+  if (!sbClient) {
+    showToast('No database connected — changes saved locally only', false);
+    const idx = allApps.findIndex(a => a.submission_id === app.submission_id);
+    if (idx >= 0) allApps[idx] = { ...allApps[idx], ...app };
+    updateStats();
+    renderQueue();
+    return;
+  }
+
+  try {
+    // Always write to rubric_scores — never to the view directly
+    const scores = app.scores || {};
+    const payload = {
+      submission_id:              app.submission_id,
+      company_name:               app.company_name,
+      indication:                 app.indication,
+      problem_statement:          app.problem_statement,
+      solution:                   app.solution,
+      raised_to_date:             app.raised_to_date,
+      next_raise:                 app.next_raise,
+
+      fit_for_accelerator_score:  scores.fit           || null,
+      future_tam_score:           scores.tam           || null,
+      time_horizon_score:         scores.time_horizon  || null,
+      team_score:                 scores.team          || null,
+      data_score:                 scores.data          || null,
+      differentiator_score:       scores.differentiator|| null,
+      overall_score:              scores.total         || null,
+
+      key_strengths:              app.key_strengths    || [],
+      key_concerns:               app.key_concerns     || [],
+      updated_at:                 new Date().toISOString(),
+    };
+
+    const { error } = await sbClient
+      .from('rubric_scores')
+      .upsert(payload, { onConflict: 'submission_id' });
+
+    if (error) throw error;
+
+    // Refresh from view so pipeline_status and all fields are in sync
+    await fetchApplications();
+
+    // Re-select to refresh the detail panel
+    if (activeId) selectApp(activeId);
+
+    showToast('✓ Saved to Supabase');
+    unsavedData = {};
+    document.getElementById('unsavedIndicator')?.classList.remove('visible');
+  } catch(e) {
+    showToast('Save error: ' + e.message, true);
+  }
+}
+
+// ──────────────────────────────────────────
+// SAMPLE DATA (fallback)
+// ──────────────────────────────────────────
+function loadSampleData() {
+  allApps = [
+    {
+      id: 1,
+      submission_id: 'SAMPLE-001',
+      company_name: 'Roam Technologies',
+      indication: 'COPD / iPOC Devices',
+      regulatory_pathway: '510(k)',
+      status: 'Reviewed',
+      overall_confidence: 'Medium',
+      raised_to_date: '$2.1M',
+      next_raise: '$5M Series A',
+      problem_statement: 'Portable oxygen concentrators are bulky and limit patient mobility in COPD management.',
+      solution: 'Miniaturized iPOC device with 40% weight reduction and smart dosing algorithms.',
+      notes_summary: 'Roam Technologies is developing a next-generation intelligent portable oxygen concentrator targeting the 16M+ COPD patients requiring supplemental oxygen in the US. The device integrates real-time SpO2 feedback and AI-driven dosing. The team has relevant device engineering depth but limited FDA clearance track record. 510(k) pathway is appropriate but competitive pressure from Inogen and Invacare is significant.',
+      key_strengths: ['Novel miniaturization approach with IP filing pending','$2.1M raised with Mayo Clinic partnership','Clear 510(k) pathway precedent'],
+      key_concerns: ['Crowded market with entrenched players','Reimbursement compression in DME space','Team lacks prior FDA clearance experience'],
+      scores: { fit: 4, tam: 4, time_horizon: 3, team: 2, data: 2, differentiator: 2, total: 17 },
+      created_at: '2024-11-01T00:00:00Z'
+    },
+    {
+      id: 2,
+      submission_id: 'SAMPLE-002',
+      company_name: 'Surf Therapeutics',
+      indication: 'Rheumatoid Arthritis / Neuromodulation',
+      regulatory_pathway: 'De Novo / IDE',
+      status: 'Reviewed',
+      overall_confidence: 'Medium',
+      raised_to_date: '$3.5M',
+      next_raise: '$8M Series A',
+      problem_statement: 'RA patients face systemic immunosuppression side effects from current biologic therapies.',
+      solution: 'Non-invasive splenic ultrasound neuromodulation to modulate the inflammatory reflex without systemic exposure.',
+      notes_summary: 'Surf Therapeutics is pioneering non-invasive splenic ultrasound neuromodulation for rheumatoid arthritis, targeting the cholinergic anti-inflammatory pathway. The mechanism is scientifically validated in preclinical and early human studies. However, the regulatory pathway is complex (De Novo likely) and reimbursement precedent is absent. Team brings strong neuroscience credentials.',
+      key_strengths: ['Novel, patent-protected neuromodulation mechanism','Strong preclinical data package','Bioelectronic medicine is a growing investment thesis'],
+      key_concerns: ['No CMS reimbursement precedent for splenic ultrasound','Complex De Novo pathway adds 2–3 years','Direct competitor SetPoint Medical has significant head start'],
+      scores: { fit: 4, tam: 4, time_horizon: 2, team: 3, data: 3, differentiator: 2, total: 18 },
+      created_at: '2024-11-15T00:00:00Z'
+    },
+    {
+      id: 3,
+      submission_id: 'SAMPLE-003',
+      company_name: 'dEEGtal',
+      indication: 'Epilepsy / AI EEG Diagnostics',
+      regulatory_pathway: '510(k) / SaMD',
+      status: 'Reviewed',
+      overall_confidence: 'Medium',
+      raised_to_date: '$1.2M',
+      next_raise: '$3M Seed Extension',
+      problem_statement: 'EEG interpretation requires scarce fellowship-trained neurophysiologists, creating diagnostic bottlenecks.',
+      solution: 'AI-powered EEG analysis platform that automates seizure detection and classification with interpretable outputs.',
+      notes_summary: 'dEEGtal addresses a genuine clinical workflow problem — the shortage of epileptologists capable of reading long-term EEG. The AI-first approach with interpretable outputs is differentiated from black-box competitors. 510(k) SaMD pathway is well-precedented (FDA cleared Persyst, Natus). Team has strong academic neuroscience credentials but limited commercial scaling experience.',
+      key_strengths: ['Clear 510(k) SaMD pathway with cleared analog precedents','Real clinical bottleneck with payor motivation','Interpretable AI differentiates from black-box approaches'],
+      key_concerns: ['Persyst and Natus already have 510(k) clearances and installed base','Reimbursement for AI-augmented EEG reading is evolving and uncertain','Academic team needs commercial operator to scale'],
+      scores: { fit: 4, tam: 3, time_horizon: 3, team: 2, data: 3, differentiator: 3, total: 18 },
+      created_at: '2024-12-01T00:00:00Z'
+    },
+    {
+      id: 4,
+      submission_id: 'SAMPLE-004',
+      company_name: 'SmartCast',
+      indication: 'Orthopedic Recovery / Wearables',
+      regulatory_pathway: '510(k)',
+      status: 'In Review',
+      overall_confidence: 'Low',
+      raised_to_date: '$500K',
+      next_raise: '$2M Seed',
+      problem_statement: 'Post-fracture recovery compliance is poor, with no objective monitoring of healing progress.',
+      solution: 'Smart orthopedic sleeve with embedded sensors for continuous monitoring of limb movement and healing metrics.',
+      notes_summary: 'SmartCast is developing a sensor-embedded orthopedic sleeve targeting post-fracture recovery monitoring. The market is fragmented and the product sits in a difficult reimbursement zone between DME and digital therapeutics. Team is early-stage with limited clinical validation data. The core differentiator — continuous healing monitoring — requires additional evidence that the sensor outputs are clinically meaningful.',
+      key_strengths: ['Clear unmet need in post-fracture compliance','Hardware + software platform potential','Low regulatory risk via 510(k)'],
+      key_concerns: ['Weak clinical validation data','Uncertain reimbursement pathway','Multiple adjacent competitors (BioIntelliSense, Garmin Health)'],
+      scores: { fit: 3, tam: 2, time_horizon: 3, team: 1, data: 1, differentiator: 2, total: 12 },
+      created_at: '2025-01-10T00:00:00Z'
+    },
+    {
+      id: 5,
+      submission_id: 'SAMPLE-005',
+      company_name: 'Aspira Medical',
+      indication: 'Aspiration Pneumonia Diagnostics',
+      regulatory_pathway: '510(k) / LDT',
+      status: 'New',
+      overall_confidence: 'Low',
+      raised_to_date: '$0',
+      next_raise: 'Pre-seed',
+      problem_statement: 'Aspiration pneumonia diagnosis relies on clinical judgment with no objective point-of-care biomarker.',
+      solution: 'Saliva-based lateral flow assay for rapid aspiration pneumonia risk stratification in dysphagia patients.',
+      notes_summary: 'Aspira Medical is at pre-seed stage developing a saliva-based diagnostic for aspiration pneumonia risk. The clinical need is real — aspiration pneumonia is the leading cause of hospitalization-related death in elderly patients — but the team is nascent and data is limited to concept-stage. The LDT/510(k) pathway has nuance given recent FDA LDT oversight changes. Requires significant development before investment readiness.',
+      key_strengths: ['High unmet clinical need in geriatric and SNF settings','Low-cost lateral flow platform is manufacturable','Large addressable patient population'],
+      key_concerns: ['No prototype or pilot data','Solo founder with no team yet','Recent FDA LDT oversight rule creates regulatory uncertainty'],
+      scores: { fit: 3, tam: 3, time_horizon: 2, team: 1, data: 1, differentiator: 2, total: 12 },
+      created_at: '2025-02-01T00:00:00Z'
+    }
+  ];
+
+  updateStats();
+  renderQueue();
+}
+
+// ──────────────────────────────────────────
+// STATS
+// ──────────────────────────────────────────
+function updateStats() {
+  const total    = allApps.length;
+  const newCount = allApps.filter(a => a.status === 'New').length;
+  const revCount = allApps.filter(a => a.status === 'In Review').length;
+  const doneCount= allApps.filter(a => a.status === 'Reviewed').length;
+  const scores   = allApps.map(a => getTotal(a)).filter(s => s > 0);
+  const avg      = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '—';
+
+  document.getElementById('statTotal').textContent    = total;
+  document.getElementById('statNew').textContent      = newCount;
+  document.getElementById('statReview').textContent   = revCount;
+  document.getElementById('statReviewed').textContent = doneCount;
+  document.getElementById('statAvg').textContent      = avg;
+}
+
+function getTotal(app) {
+  if (!app.scores) return 0;
+  const explicit = app.scores.total;
+  if (explicit) return explicit;
+  return RUBRIC_DIMS.reduce((s, d) => s + (app.scores[d.key] || 0), 0);
+}
+
+// ──────────────────────────────────────────
+// QUEUE RENDERING
+// ──────────────────────────────────────────
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderQueue();
+}
+
+function renderQueue() {
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const sort    = document.getElementById('sortSelect').value;
+
+  let apps = allApps.filter(a => {
+    const matchFilter = activeFilter === 'all' || a.status === activeFilter;
+    const matchSearch = !search ||
+      (a.company_name || '').toLowerCase().includes(search) ||
+      (a.indication   || '').toLowerCase().includes(search);
+    return matchFilter && matchSearch;
+  });
+
+  // Sort
+  apps = [...apps].sort((a, b) => {
+    if (sort === 'score-desc') return getTotal(b) - getTotal(a);
+    if (sort === 'score-asc')  return getTotal(a) - getTotal(b);
+    if (sort === 'date-desc')  return new Date(b.created_at||0) - new Date(a.created_at||0);
+    if (sort === 'date-asc')   return new Date(a.created_at||0) - new Date(b.created_at||0);
+    if (sort === 'name-asc')   return (a.company_name||'').localeCompare(b.company_name||'');
+    return 0;
+  });
+
+  filteredApps = apps;
+  const list = document.getElementById('queueList');
+
+  if (!apps.length) {
+    list.innerHTML = '<div class="queue-empty"><p>No applications match</p></div>';
+    return;
+  }
+
+  list.innerHTML = apps.map(app => {
+    const total    = getTotal(app);
+    const pct      = Math.round((total / 24) * 100);
+    const statusCls = statusClass(app.status);
+    const confCls   = confClass(app.overall_confidence);
+    const isActive  = app.submission_id === activeId ? 'active' : '';
+    const dateStr   = app.created_at ? new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+
+    return `
+      <div class="queue-card ${isActive}" onclick="selectApp('${app.submission_id}')">
+        <div class="card-top">
+          <div class="card-company">${esc(app.company_name || 'Unnamed')}</div>
+          <div class="score-badge">${total}<span class="max">/24</span></div>
+        </div>
+        <div class="card-indication">${esc(app.indication || '—')}</div>
+        <div class="card-meta">
+          <span class="status-tag ${statusCls}">${esc(app.status || 'New')}</span>
+          ${app.overall_confidence ? `<span class="conf-tag ${confCls}">${esc(app.overall_confidence)}</span>` : ''}
+          ${dateStr ? `<span style="font-size:10px;color:var(--text-dim);margin-left:auto">${dateStr}</span>` : ''}
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-fill" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ──────────────────────────────────────────
+// DETAIL VIEW
+// ──────────────────────────────────────────
+function selectApp(submissionId) {
+  activeId = submissionId;
+  renderQueue(); // highlight active
+
+  const app = allApps.find(a => a.submission_id === submissionId);
+  if (!app) return;
+
+  document.getElementById('placeholderScreen').style.display = 'none';
+  const content = document.getElementById('detailContent');
+  content.classList.add('visible');
+
+  unsavedData = { ...app };
+
+  content.innerHTML = buildDetailHTML(app);
+  initRadarChart(app);
+  bindRubricInputs(app);
+  updateTotalDisplay();
+}
+
+function buildDetailHTML(app) {
+  const total = getTotal(app);
+  const strengths = Array.isArray(app.key_strengths) ? app.key_strengths : [];
+  const concerns  = Array.isArray(app.key_concerns)  ? app.key_concerns  : [];
+
+  const rubricRows = RUBRIC_DIMS.map(d => {
+    const score = app.scores?.[d.key] || 0;
+    const pips  = [1,2,3,4].map(i => `<div class="pip ${i<=score?'filled':''}"></div>`).join('');
+    return `
+      <div class="rubric-row">
+        <span class="rubric-name">${d.label}</span>
+        <div class="rubric-pip-row" id="pips-${d.key}">${pips}</div>
+        <input class="rubric-score-input" type="number" min="1" max="4" value="${score}"
+               id="score-${d.key}" data-dim="${d.key}" />
+        <span class="rubric-max">/4</span>
+      </div>`;
+  }).join('');
+
+  const confColor = confClass(app.overall_confidence);
+  const dateStr = app.created_at ? new Date(app.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) : '';
+
+  // Format TAM/SAM/SOM from deck extraction
+  const fmtB = (n) => n ? (n >= 1e9 ? `$${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n/1e6).toFixed(0)}M` : `$${n}`) : null;
+  const tamStr = fmtB(app.tam_usd);
+  const samStr = fmtB(app.sam_usd);
+  const somStr = fmtB(app.som_usd);
+
+  // Deck-extracted differentiators list
+  const diffList = Array.isArray(app.differentiators)
+    ? app.differentiators
+    : (app.differentiators ? Object.values(app.differentiators) : []);
+
+  return `
+    <div class="detail-header">
+      <div>
+        <div class="detail-company-name">${esc(app.company_name || 'Unnamed Company')}</div>
+        <div class="detail-indication">${esc(app.indication || '—')}</div>
+        <div class="detail-meta-pills">
+          ${app.founder_name    ? `<div class="meta-pill">👤 ${esc(app.founder_name)}</div>` : ''}
+          ${app.raised_to_date  ? `<div class="meta-pill"><strong>Raised:</strong> ${esc(app.raised_to_date)}</div>` : ''}
+          ${app.next_raise      ? `<div class="meta-pill"><strong>Next:</strong> ${esc(app.next_raise)}</div>` : ''}
+          ${app.development_stage ? `<div class="meta-pill">${esc(app.development_stage)}</div>` : ''}
+          ${app.headquarters    ? `<div class="meta-pill">📍 ${esc(app.headquarters)}</div>` : ''}
+          ${dateStr             ? `<div class="meta-pill">${dateStr}</div>` : ''}
+          ${app.deck_file_url   ? `<a class="meta-pill" href="${esc(app.deck_file_url)}" target="_blank" style="color:var(--cyan);text-decoration:none">📄 Pitch Deck ↗</a>` : ''}
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="total-score-display">
+          <div><span class="total-score-num" id="totalScoreNum">${total}</span><span class="total-score-denom">/24</span></div>
+          <div class="total-score-label">Total Score</div>
+        </div>
+        <div class="unsaved-indicator" id="unsavedIndicator">
+          <div class="unsaved-dot"></div>
+          <span>Unsaved changes</span>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-secondary" onclick="refreshDetail()">↺ Refresh</button>
+          <button class="btn btn-primary" onclick="commitSave()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS — read-only display (pipeline_status is computed by view) -->
+    <div class="status-section">
+      <div class="section-heading">Pipeline Status
+        <span style="font-size:10px;color:var(--text-dim);font-weight:400;margin-left:8px">
+          Auto-computed: New → deck extracted → scores saved = Reviewed
+        </span>
+      </div>
+      <span class="status-tag ${statusClass(app.status)}" style="font-size:12px;padding:5px 14px">${esc(app.status)}</span>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- SCORES + RADAR -->
+    <div class="detail-grid">
+      <div class="card radar-card">
+        <div class="card-label">Score Radar</div>
+        <canvas id="radarChart"></canvas>
+      </div>
+      <div class="card rubric-card">
+        <div class="card-label">Rubric Scores — edit &amp; save</div>
+        ${rubricRows}
+      </div>
+    </div>
+
+    <!-- MARKET SIZING (from deck AI extraction) -->
+    ${tamStr || app.market_statement ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Market Sizing — Deck Extracted</div>
+      ${tamStr || samStr || somStr ? `
+      <div style="display:flex;gap:24px;margin-bottom:${app.market_statement?'12px':'0'}">
+        ${tamStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--cyan)">${tamStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">TAM</div></div>` : ''}
+        ${samStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--pistachio)">${samStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SAM</div></div>` : ''}
+        ${somStr ? `<div><div style="font-size:20px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">SOM</div></div>` : ''}
+      </div>` : ''}
+      ${app.market_statement ? `<div class="narrative-body" style="font-size:12px">${esc(app.market_statement)}</div>` : ''}
+    </div>` : ''}
+
+    <!-- DECK SUMMARY -->
+    ${app.deck_summary ? `
+    <div class="narrative-card">
+      <div class="card-label" style="margin-bottom:10px">Deck Summary — AI Extracted</div>
+      <div class="narrative-body">${esc(app.deck_summary)}</div>
+    </div>` : ''}
+
+    <!-- PROBLEM / SOLUTION -->
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Problem</div>
+        <div class="narrative-body" style="font-size:13px">${esc(app.problem_statement || '—')}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Solution</div>
+        <div class="narrative-body" style="font-size:13px">${esc(app.solution || '—')}</div>
+      </div>
+    </div>
+
+    <!-- DECK DIFFERENTIATORS -->
+    ${diffList.length ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Differentiators — Deck Extracted</div>
+      <div class="list-items">
+        ${diffList.map(d => `
+          <div class="list-item">
+            <div class="list-dot" style="background:var(--cyan)"></div>
+            <span>${esc(typeof d === 'string' ? d : JSON.stringify(d))}</span>
+          </div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <!-- STRENGTHS / CONCERNS (from rubric) -->
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Key Strengths</div>
+        <div class="list-items">
+          ${strengths.map(s => `
+            <div class="list-item">
+              <div class="list-dot dot-green"></div>
+              <span>${esc(s)}</span>
+            </div>`).join('') || '<span style="font-size:12px;color:var(--text-dim)">Not yet screened</span>'}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Key Concerns</div>
+        <div class="list-items">
+          ${concerns.map(c => `
+            <div class="list-item">
+              <div class="list-dot dot-red"></div>
+              <span>${esc(c)}</span>
+            </div>`).join('') || '<span style="font-size:12px;color:var(--text-dim)">Not yet screened</span>'}
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIDENCE -->
+    <div class="card" style="margin-bottom:28px">
+      <div class="card-label">Confidence</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        ${app.overall_confidence ? `<span class="conf-tag ${confColor}" style="font-size:13px;padding:5px 14px">${esc(app.overall_confidence)}</span>` : ''}
+        ${app.deck_confidence != null ? `<span style="font-size:12px;color:var(--text-dim)">Deck extraction: ${Math.round(app.deck_confidence * 100)}%</span>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ──────────────────────────────────────────
+// RADAR CHART
+// ──────────────────────────────────────────
+function initRadarChart(app) {
+  if (radarChart) { radarChart.destroy(); radarChart = null; }
+  const ctx = document.getElementById('radarChart');
+  if (!ctx) return;
+
+  const scores = RUBRIC_DIMS.map(d => app.scores?.[d.key] || 0);
+
+  radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: RUBRIC_DIMS.map(d => d.label),
+      datasets: [{
+        label: app.company_name || '',
+        data: scores,
+        backgroundColor: 'rgba(35,190,234,0.15)',
+        borderColor: '#23BEEA',
+        borderWidth: 2,
+        pointBackgroundColor: '#23BEEA',
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0,
+          max: 4,
+          ticks: { stepSize: 1, color: '#3d6a8a', font: { size: 10 } },
+          grid: { color: '#1f3d57' },
+          pointLabels: { color: '#7aacca', font: { size: 11 } },
+          angleLines: { color: '#1f3d57' }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function updateRadarChart() {
+  if (!radarChart) return;
+  radarChart.data.datasets[0].data = RUBRIC_DIMS.map(d => {
+    const el = document.getElementById(`score-${d.key}`);
+    return el ? Math.min(4, Math.max(0, parseInt(el.value)||0)) : 0;
+  });
+  radarChart.update();
+}
+
+// ──────────────────────────────────────────
+// RUBRIC INPUT BINDING
+// ──────────────────────────────────────────
+function bindRubricInputs(app) {
+  RUBRIC_DIMS.forEach(d => {
+    const el = document.getElementById(`score-${d.key}`);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const val = Math.min(4, Math.max(1, parseInt(el.value)||1));
+      el.value = val;
+      updatePips(d.key, val);
+      updateTotalDisplay();
+      updateRadarChart();
+      markUnsaved();
+    });
+  });
+}
+
+function updatePips(dim, score) {
+  const container = document.getElementById(`pips-${dim}`);
+  if (!container) return;
+  container.innerHTML = [1,2,3,4].map(i =>
+    `<div class="pip ${i<=score?'filled':''}"></div>`
+  ).join('');
+}
+
+function updateTotalDisplay() {
+  const total = RUBRIC_DIMS.reduce((sum, d) => {
+    const el = document.getElementById(`score-${d.key}`);
+    return sum + (el ? Math.min(4, Math.max(0, parseInt(el.value)||0)) : 0);
+  }, 0);
+  const el = document.getElementById('totalScoreNum');
+  if (el) el.textContent = total;
+}
+
+// ──────────────────────────────────────────
+// SAVE / UNSAVED STATE
+// ──────────────────────────────────────────
+function markUnsaved() {
+  document.getElementById('unsavedIndicator')?.classList.add('visible');
+}
+
+function commitSave() {
+  const app = allApps.find(a => a.submission_id === activeId);
+  if (!app) return;
+
+  const newScores = {};
+  RUBRIC_DIMS.forEach(d => {
+    const el = document.getElementById(`score-${d.key}`);
+    newScores[d.key] = el ? Math.min(4, Math.max(1, parseInt(el.value)||1)) : (app.scores?.[d.key]||1);
+  });
+  // Total = sum of the 6 dimensions
+  newScores.total = RUBRIC_DIMS.reduce((sum, d) => sum + (newScores[d.key] || 0), 0);
+
+  const updated = { ...app, scores: newScores };
+  saveApplication(updated);
+}
+
+function refreshDetail() {
+  if (activeId) selectApp(activeId);
+}
+
+// ──────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────
+function statusClass(s) {
+  if (!s) return 'status-new';
+  if (s === 'New')       return 'status-new';
+  if (s === 'In Review') return 'status-review';
+  if (s === 'Reviewed')  return 'status-reviewed';
+  if (s === 'Pass')      return 'status-pass';
+  return 'status-new';
+}
+
+function confClass(c) {
+  if (!c) return '';
+  if (c.toLowerCase() === 'high')   return 'conf-high';
+  if (c.toLowerCase() === 'medium') return 'conf-medium';
+  if (c.toLowerCase() === 'low')    return 'conf-low';
+  return '';
+}
+
+function esc(str) {
+  if (typeof str !== 'string') return str || '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ──────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadConfig();
+  if (config.supabaseUrl && config.supabaseKey) {
+    initSupabase();
+    fetchApplications();
+  } else {
+    loadSampleData();
+  }
+});
+</script>
+</body>
+</html>
