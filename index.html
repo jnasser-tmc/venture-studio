@@ -926,7 +926,7 @@ function saveConfig() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   closeConfig();
   connectSupabase();
-  fetchApplications();
+  fetchApplications().then(() => renderHomeDashboard());
 }
 
 function openConfig() {
@@ -1153,6 +1153,7 @@ async function saveApplication(app) {
 function showNoConnection() {
   allApps = [];
   ['statTotal','statNew','statReview','statReviewed','statAvg'].forEach(id => document.getElementById(id).textContent = '—');
+  renderHomeDashboard();
   document.getElementById('queueList').innerHTML = `
     <div class="queue-empty" style="height:300px;flex-direction:column;gap:12px">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="1.5">
@@ -1964,6 +1965,10 @@ function switchView(view, filter) {
   document.getElementById('viewReview').classList.toggle('active', view === 'review');
   document.getElementById('navHome').classList.toggle('active', view === 'home');
   document.getElementById('navReview').classList.toggle('active', view === 'review');
+
+  if (view === 'home') {
+    renderHomeDashboard();
+  }
 
   if (view === 'review' && filter) {
     activeFilter = filter;
