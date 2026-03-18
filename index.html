@@ -533,6 +533,167 @@
     .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(35,190,234,0.3); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.7s linear infinite; }
     .loading-spinner.lg { width: 22px; height: 22px; border-width: 3px; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ══════════════════════════════════════════
+       VIEW SWITCHER
+    ══════════════════════════════════════════ */
+    .view { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .view.active { display: flex; }
+
+    .nav-btn {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.7); padding: 6px 16px; border-radius: 4px;
+      font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font);
+      letter-spacing: 0.04em; transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+    }
+    .nav-btn.active { background: var(--cyan); border-color: var(--cyan); color: var(--indigo); }
+    .nav-btn:hover:not(.active) { background: rgba(255,255,255,0.22); color: white; }
+
+    /* ══════════════════════════════════════════
+       HOME DASHBOARD
+    ══════════════════════════════════════════ */
+    .home-view {
+      flex: 1; overflow-y: auto; background: var(--bg); padding: 28px 36px 48px;
+    }
+    .home-view::-webkit-scrollbar { width: 6px; }
+    .home-view::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* KPI strip */
+    .kpi-strip { display: flex; gap: 14px; margin-bottom: 28px; flex-wrap: wrap; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px 22px; flex: 1; min-width: 130px;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: box-shadow 0.15s; cursor: default;
+    }
+    .kpi-card.clickable { cursor: pointer; }
+    .kpi-card.clickable:hover { box-shadow: 0 4px 16px rgba(25,71,102,0.1); border-color: #b8ccd9; }
+    .kpi-card.alert { border-left: 4px solid var(--red); }
+    .kpi-card.warn  { border-left: 4px solid var(--yellow); }
+    .kpi-card.good  { border-left: 4px solid var(--may-green); }
+    .kpi-card.info  { border-left: 4px solid var(--sapphire); }
+    .kpi-num  { font-size: 36px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .kpi-label{ font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); }
+    .kpi-sub  { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    /* Section heading */
+    .home-section-head {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 14px; margin-top: 28px;
+    }
+    .home-section-head:first-of-type { margin-top: 0; }
+    .home-section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .home-section-line  { flex: 1; height: 1px; background: var(--border); }
+
+    /* Pathway cards */
+    .pathway-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 4px; }
+
+    .pathway-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 22px 24px; cursor: pointer; transition: all 0.15s;
+      display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden;
+    }
+    .pathway-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    }
+    .pathway-card.established::before { background: linear-gradient(90deg, var(--indigo), var(--sapphire)); }
+    .pathway-card.early-idea::before  { background: linear-gradient(90deg, var(--may-green), var(--pistachio)); }
+    .pathway-card:hover { box-shadow: 0 6px 24px rgba(25,71,102,0.12); border-color: #b8ccd9; transform: translateY(-1px); }
+
+    .pathway-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .pathway-type-badge {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .badge-established { background: rgba(25,71,102,0.1); color: var(--indigo); border: 1px solid rgba(25,71,102,0.2); }
+    .badge-early       { background: rgba(83,148,54,0.1);  color: var(--may-green); border: 1px solid rgba(83,148,54,0.25); }
+    .pathway-count { font-size: 48px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .pathway-count-label { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+    /* Mini pipeline bar inside pathway card */
+    .mini-pipeline { display: flex; gap: 0; border-radius: 6px; overflow: hidden; height: 8px; }
+    .mini-pip-seg { height: 100%; transition: width 0.4s ease; }
+    .mini-pip-new     { background: #d4a000; }
+    .mini-pip-review  { background: var(--cyan); }
+    .mini-pip-reviewed{ background: var(--may-green); }
+    .mini-pip-empty   { background: var(--border); flex: 1; }
+    .mini-pipeline-labels { display: flex; gap: 14px; margin-top: 8px; }
+    .mini-pip-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-dim); }
+    .mini-pip-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+    /* SLA table */
+    .sla-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
+    .sla-table { width: 100%; border-collapse: collapse; }
+    .sla-table th {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-dim); background: var(--surface-2); padding: 10px 14px;
+      text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .sla-table td { padding: 11px 14px; font-size: 14px; border-bottom: 1px solid rgba(221,227,236,0.6); vertical-align: middle; }
+    .sla-table tr:last-child td { border-bottom: none; }
+    .sla-table tr:hover td { background: var(--surface-2); }
+    .sla-table tr.sla-breached td { background: rgba(216,4,4,0.03); }
+
+    .sla-days-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    }
+    .sla-ok     { background: rgba(83,148,54,0.12);  color: var(--may-green); }
+    .sla-warn   { background: rgba(212,160,0,0.12);  color: var(--yellow);    border: 1px solid rgba(212,160,0,0.3); }
+    .sla-breach { background: rgba(216,4,4,0.1);      color: var(--red);       border: 1px solid rgba(216,4,4,0.25); }
+    .sla-done   { background: rgba(38,100,141,0.08); color: var(--sapphire);  }
+
+    .reply-toggle {
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+      background: none; border: none; font-family: var(--font); font-size: 13px;
+      color: var(--text-muted); padding: 4px 8px; border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .reply-toggle:hover { background: var(--surface-2); }
+    .toggle-box {
+      width: 32px; height: 18px; border-radius: 9px; background: var(--border);
+      position: relative; transition: background 0.2s; flex-shrink: 0;
+    }
+    .toggle-box::after {
+      content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%;
+      background: white; top: 2px; left: 2px; transition: left 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle-box.on { background: var(--may-green); }
+    .toggle-box.on::after { left: 16px; }
+
+    /* Recent submissions */
+    .recent-list { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .recent-item {
+      display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+      border-bottom: 1px solid rgba(221,227,236,0.7); cursor: pointer; transition: background 0.15s;
+    }
+    .recent-item:last-child { border-bottom: none; }
+    .recent-item:hover { background: var(--surface-2); }
+    .recent-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .recent-company { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; }
+    .recent-indication { font-size: 13px; color: var(--text-muted); flex: 1.2; }
+    .recent-meta { display: flex; gap: 8px; align-items: center; }
+    .recent-date { font-size: 12px; color: var(--text-dim); }
+
+    /* Indication breakdown */
+    .indic-bar-list { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .indic-bar-row { display: flex; align-items: center; gap: 12px; }
+    .indic-bar-label { font-size: 13px; color: var(--text-muted); width: 160px; flex-shrink: 0; }
+    .indic-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .indic-bar-fill  { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--sapphire)); border-radius: 4px; transition: width 0.5s ease; }
+    .indic-bar-count { font-size: 13px; font-weight: 700; color: var(--indigo); width: 20px; text-align: right; flex-shrink: 0; }
+
+    /* Notes inline editor */
+    .notes-input {
+      width: 100%; background: transparent; border: none; font-family: var(--font);
+      font-size: 13px; color: var(--text-muted); outline: none; resize: none;
+      padding: 0; min-height: 20px; max-height: 80px; overflow-y: auto;
+    }
+    .notes-input::placeholder { color: var(--text-dim); font-style: italic; }
+    .notes-input:focus { color: var(--text); }
+
+    .home-two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+
   </style>
 </head>
 <body>
@@ -547,6 +708,22 @@
     </div>
   </div>
   <div class="header-right">
+    <!-- Nav -->
+    <div style="display:flex;gap:6px;margin-right:8px">
+      <button class="nav-btn active" id="navHome" onclick="switchView('home')">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M1.5 7L8 1.5 14.5 7V14H10V10H6V14H1.5V7Z"/>
+        </svg>
+        Dashboard
+      </button>
+      <button class="nav-btn" id="navReview" onclick="switchView('review')">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="2" y="1" width="12" height="14" rx="1.5"/>
+          <line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="11" y2="8"/><line x1="5" y1="11" x2="8.5" y2="11"/>
+        </svg>
+        Applications
+      </button>
+    </div>
     <div class="pipeline-stats">
       <div class="stat"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Total</div></div>
       <div class="stat"><div class="stat-val" id="statNew" style="color:var(--yellow)">—</div><div class="stat-label">New</div></div>
@@ -558,6 +735,18 @@
   </div>
 </header>
 
+<!-- ── HOME VIEW ── -->
+<div class="view active" id="viewHome">
+  <div class="home-view" id="homeContent">
+    <div style="display:flex;align-items:center;justify-content:center;height:200px;gap:12px;color:var(--text-dim)">
+      <div class="loading-spinner lg"></div>
+      <span>Loading dashboard…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── REVIEW VIEW ── -->
+<div class="view" id="viewReview">
 <!-- ── MAIN ── -->
 <div class="main">
 
@@ -669,6 +858,7 @@
     </div>
   </div>
 </div>
+</div><!-- /viewReview -->
 
 <div class="toast" id="toast"></div>
 
@@ -1762,6 +1952,340 @@ function showToast(msg, isError = false) {
   setTimeout(() => t.classList.remove('show'), 3500);
 }
 
+
+// ──────────────────────────────────────────
+// VIEW SWITCHER
+// ──────────────────────────────────────────
+let currentView = 'home';
+
+function switchView(view, filter) {
+  currentView = view;
+  document.getElementById('viewHome').classList.toggle('active', view === 'home');
+  document.getElementById('viewReview').classList.toggle('active', view === 'review');
+  document.getElementById('navHome').classList.toggle('active', view === 'home');
+  document.getElementById('navReview').classList.toggle('active', view === 'review');
+
+  if (view === 'review' && filter) {
+    activeFilter = filter;
+    document.querySelectorAll('.filter-pill').forEach(p => {
+      p.classList.toggle('active', p.textContent.trim() === filter || (filter === 'all' && p.textContent.trim() === 'All'));
+    });
+    renderQueue();
+  }
+}
+
+// ──────────────────────────────────────────
+// HOME DASHBOARD DATA
+// ──────────────────────────────────────────
+let trackerData = [];
+
+async function fetchTrackerData() {
+  if (!sbClient) return [];
+  try {
+    const { data, error } = await sbClient
+      .from('submission_tracker_sla')
+      .select('*')
+      .order('submitted_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  } catch(e) {
+    console.warn('Tracker fetch error:', e.message);
+    return [];
+  }
+}
+
+async function renderHomeDashboard() {
+  if (!sbClient) {
+    document.getElementById('homeContent').innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:14px;color:var(--text-dim)">
+        <div style="font-size:16px;font-weight:600;color:var(--text-muted)">Not connected</div>
+        <div style="font-size:14px">Click ⚙ Configure to add your Supabase credentials</div>
+        <button class="btn btn-primary" onclick="openConfig()">⚙ Configure</button>
+      </div>`;
+    return;
+  }
+
+  // Fetch both in parallel
+  const [tracker] = await Promise.all([fetchTrackerData()]);
+  trackerData = tracker;
+
+  // Derive stats from allApps (already loaded)
+  const apps = allApps;
+  const total          = apps.length;
+  const established    = apps.filter(a => a.application_type === 'Established Company');
+  const earlyIdea      = apps.filter(a => a.application_type === 'Early Idea');
+  const unscreened     = apps.filter(a => !getTotal(a));
+  const screened       = apps.filter(a => getTotal(a) > 0);
+  const avgScore       = screened.length ? (screened.reduce((s,a) => s + getTotal(a), 0) / screened.length).toFixed(1) : '—';
+
+  // SLA stats
+  const pending        = trackerData.filter(t => !t.replied);
+  const slaBreached    = trackerData.filter(t => t.sla_breached);
+  const slaWarning     = trackerData.filter(t => !t.replied && !t.sla_breached && (t.days_until_sla <= 5));
+
+  // Top indications
+  const indicMap = {};
+  apps.forEach(a => {
+    if (!a.indication) return;
+    a.indication.split(',').map(s => s.trim()).filter(Boolean).forEach(ind => {
+      indicMap[ind] = (indicMap[ind] || 0) + 1;
+    });
+  });
+  const topIndics = Object.entries(indicMap).sort((a,b) => b[1]-a[1]);
+  const maxIndic  = topIndics[0]?.[1] || 1;
+
+  // Pipeline breakdown per type
+  const pipelineFor = (arr) => ({
+    new:      arr.filter(a => a.status === 'New').length,
+    review:   arr.filter(a => a.status === 'In Review').length,
+    reviewed: arr.filter(a => a.status === 'Reviewed').length,
+  });
+  const estPipe  = pipelineFor(established);
+  const earlyPipe= pipelineFor(earlyIdea);
+
+  const miniBar = (pipe, total) => {
+    if (!total) return `<div class="mini-pipeline"><div class="mini-pip-seg mini-pip-empty" style="width:100%"></div></div>`;
+    const pNew = Math.round((pipe.new/total)*100);
+    const pRev = Math.round((pipe.review/total)*100);
+    const pDone= 100 - pNew - pRev;
+    return `
+      <div class="mini-pipeline">
+        ${pipe.new      ? `<div class="mini-pip-seg mini-pip-new"      style="width:${pNew}%"></div>` : ''}
+        ${pipe.review   ? `<div class="mini-pip-seg mini-pip-review"   style="width:${pRev}%"></div>` : ''}
+        ${pipe.reviewed ? `<div class="mini-pip-seg mini-pip-reviewed" style="width:${pDone}%"></div>` : ''}
+      </div>
+      <div class="mini-pipeline-labels">
+        ${pipe.new      ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:#d4a000"></div>${pipe.new} New</span>` : ''}
+        ${pipe.review   ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:var(--cyan)"></div>${pipe.review} In Review</span>` : ''}
+        ${pipe.reviewed ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:var(--may-green)"></div>${pipe.reviewed} Reviewed</span>` : ''}
+      </div>`;
+  };
+
+  // SLA status chip
+  const slaChip = (t) => {
+    if (t.replied)       return `<span class="sla-days-chip sla-done">✓ Replied</span>`;
+    if (t.sla_breached)  return `<span class="sla-days-chip sla-breach">⚠ ${Math.abs(t.days_until_sla || 0)}d overdue</span>`;
+    if (t.days_until_sla <= 5) return `<span class="sla-days-chip sla-warn">⏳ ${t.days_until_sla}d left</span>`;
+    return `<span class="sla-days-chip sla-ok">${t.days_until_sla}d left</span>`;
+  };
+
+  // Recent submissions (all, last 5)
+  const recent = [...apps].sort((a,b) => new Date(b.created_at||0) - new Date(a.created_at||0)).slice(0,5);
+  const dotColor = s => s === 'Reviewed' ? 'var(--may-green)' : s === 'In Review' ? 'var(--cyan)' : '#d4a000';
+
+  document.getElementById('homeContent').innerHTML = `
+
+    <!-- ── KPI STRIP ── -->
+    <div class="kpi-strip">
+      <div class="kpi-card info">
+        <div class="kpi-num">${total}</div>
+        <div class="kpi-label">Total Applications</div>
+      </div>
+      <div class="kpi-card clickable info" onclick="switchView('review','all');setTimeout(()=>{document.querySelector('.filter-pill').click()},50)">
+        <div class="kpi-num">${established.length}</div>
+        <div class="kpi-label">Established Companies</div>
+      </div>
+      <div class="kpi-card clickable good" onclick="switchView('review')">
+        <div class="kpi-num">${earlyIdea.length}</div>
+        <div class="kpi-label">Early Ideas</div>
+      </div>
+      <div class="kpi-card ${unscreened.length ? 'warn' : 'good'} clickable" onclick="switchView('review')">
+        <div class="kpi-num">${unscreened.length}</div>
+        <div class="kpi-label">Unscreened Backlog</div>
+        <div class="kpi-sub">${screened.length} screened · avg ${avgScore}/24</div>
+      </div>
+      <div class="kpi-card ${slaBreached.length ? 'alert' : slaWarning.length ? 'warn' : 'good'}">
+        <div class="kpi-num" style="${slaBreached.length ? 'color:var(--red)' : ''}">${slaBreached.length}</div>
+        <div class="kpi-label">SLA Breached</div>
+        <div class="kpi-sub">${pending.length} pending reply · 14-day window</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-num">${topIndics[0]?.[0]?.split(',')[0] || '—'}</div>
+        <div class="kpi-label">Top Indication</div>
+        <div class="kpi-sub">${topIndics[0] ? `${topIndics[0][1]} application${topIndics[0][1]>1?'s':''}` : ''}</div>
+      </div>
+    </div>
+
+    <!-- ── PATHWAY CARDS ── -->
+    <div class="home-section-head">
+      <span class="home-section-title">Application Pathways</span>
+      <div class="home-section-line"></div>
+    </div>
+    <div class="pathway-grid">
+      <div class="pathway-card established" onclick="switchView('review')">
+        <div class="pathway-header">
+          <span class="pathway-type-badge badge-established">Established Company</span>
+        </div>
+        <div>
+          <div class="pathway-count">${established.length}</div>
+          <div class="pathway-count-label">applications</div>
+        </div>
+        ${miniBar(estPipe, established.length)}
+      </div>
+      <div class="pathway-card early-idea" onclick="switchView('review')">
+        <div class="pathway-header">
+          <span class="pathway-type-badge badge-early">Early Idea</span>
+        </div>
+        <div>
+          <div class="pathway-count" style="color:var(--may-green)">${earlyIdea.length}</div>
+          <div class="pathway-count-label">applications</div>
+        </div>
+        ${miniBar(earlyPipe, earlyIdea.length)}
+      </div>
+    </div>
+
+    <!-- ── BOTTOM TWO-COL ── -->
+    <div class="home-two-col" style="margin-top:28px">
+
+      <!-- LEFT: SLA TRACKER + RECENT -->
+      <div>
+        <!-- SLA Tracker -->
+        <div class="home-section-head">
+          <span class="home-section-title">2-Week Reply SLA</span>
+          <div class="home-section-line"></div>
+          ${slaBreached.length ? `<span style="font-size:12px;font-weight:700;color:var(--red);white-space:nowrap">${slaBreached.length} breached</span>` : ''}
+        </div>
+        <div class="sla-table-wrap" style="margin-bottom:24px">
+          <table class="sla-table">
+            <thead>
+              <tr>
+                <th>Company / Idea</th>
+                <th>Type</th>
+                <th>Submitted</th>
+                <th>SLA Status</th>
+                <th>Replied</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="slaTableBody">
+              ${trackerData.map(t => {
+                const app = apps.find(a => a.submission_id === t.submission_id);
+                const name = t.company_name || app?.company_name || t.submission_id;
+                const dateStr = t.submitted_at ? new Date(t.submitted_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—';
+                const type = t.application_type || '';
+                const typeBadge = type === 'Established Company'
+                  ? `<span class="pathway-type-badge badge-established" style="font-size:10px">Est.</span>`
+                  : type === 'Early Idea'
+                  ? `<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>`
+                  : '';
+                return `<tr class="${t.sla_breached ? 'sla-breached' : ''}">
+                  <td style="font-weight:600;cursor:pointer" onclick="switchView('review');setTimeout(()=>selectApp('${t.submission_id}'),100)">${esc(name)}</td>
+                  <td>${typeBadge}</td>
+                  <td style="color:var(--text-dim)">${dateStr}</td>
+                  <td>${slaChip(t)}</td>
+                  <td>
+                    <button class="reply-toggle" onclick="toggleReplied('${t.submission_id}', ${!t.replied})">
+                      <div class="toggle-box ${t.replied ? 'on' : ''}"></div>
+                      <span>${t.replied ? 'Yes' : 'No'}</span>
+                    </button>
+                  </td>
+                  <td>
+                    <textarea class="notes-input" rows="1"
+                      placeholder="Add note…"
+                      onblur="saveTrackerNote('${t.submission_id}', this.value)"
+                    >${esc(t.notes || '')}</textarea>
+                  </td>
+                </tr>`;
+              }).join('') || `<tr><td colspan="6" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Recent Submissions -->
+        <div class="home-section-head">
+          <span class="home-section-title">Recent Submissions</span>
+          <div class="home-section-line"></div>
+        </div>
+        <div class="recent-list">
+          ${recent.map(app => {
+            const dateStr = app.created_at ? new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+            const typeBadge = app.application_type === 'Established Company'
+              ? `<span class="pathway-type-badge badge-established" style="font-size:10px">Est.</span>`
+              : `<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>`;
+            return `<div class="recent-item" onclick="switchView('review');setTimeout(()=>selectApp('${app.submission_id}'),100)">
+              <div class="recent-dot" style="background:${dotColor(app.status)}"></div>
+              <div class="recent-company">${esc(app.company_name || '(unnamed)')}</div>
+              <div class="recent-indication">${esc(app.indication || '—')}</div>
+              <div class="recent-meta">
+                ${typeBadge}
+                <span class="status-tag ${statusClass(app.status)}">${esc(app.status)}</span>
+                <span class="recent-date">${dateStr}</span>
+              </div>
+            </div>`;
+          }).join('') || `<div style="padding:24px;text-align:center;color:var(--text-dim)">No submissions yet</div>`}
+        </div>
+      </div>
+
+      <!-- RIGHT: Indication Breakdown + Confidence -->
+      <div>
+        <div class="home-section-head">
+          <span class="home-section-title">Indication Breakdown</span>
+          <div class="home-section-line"></div>
+        </div>
+        <div class="indic-bar-list" style="margin-bottom:24px">
+          ${topIndics.length ? topIndics.map(([ind, cnt]) => `
+            <div class="indic-bar-row">
+              <div class="indic-bar-label">${esc(ind)}</div>
+              <div class="indic-bar-track"><div class="indic-bar-fill" style="width:${Math.round((cnt/maxIndic)*100)}%"></div></div>
+              <div class="indic-bar-count">${cnt}</div>
+            </div>`).join('')
+          : `<div style="color:var(--text-dim);font-size:14px;text-align:center;padding:16px">No data</div>`}
+        </div>
+
+        <div class="home-section-head">
+          <span class="home-section-title">Screened Confidence</span>
+          <div class="home-section-line"></div>
+        </div>
+        <div class="indic-bar-list">
+          ${[['High','var(--may-green)'],['Medium','#d4a000'],['Low','var(--red)']].map(([level, color]) => {
+            const cnt = apps.filter(a => a.overall_confidence === level).length;
+            const pct = screened.length ? Math.round((cnt/screened.length)*100) : 0;
+            return `<div class="indic-bar-row">
+              <div class="indic-bar-label" style="display:flex;align-items:center;gap:7px">
+                <div style="width:9px;height:9px;border-radius:2px;background:${color};flex-shrink:0"></div>
+                ${level}
+              </div>
+              <div class="indic-bar-track"><div class="indic-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+              <div class="indic-bar-count" style="color:${color}">${cnt}</div>
+            </div>`;
+          }).join('')}
+          ${!screened.length ? `<div style="color:var(--text-dim);font-size:13px;font-style:italic">No screened applications yet</div>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ──────────────────────────────────────────
+// TRACKER ACTIONS
+// ──────────────────────────────────────────
+async function toggleReplied(submissionId, newReplied) {
+  if (!sbClient) { showToast('Not connected', true); return; }
+  try {
+    const { error } = await sbClient
+      .from('submission_tracker')
+      .update({ replied: newReplied, updated_at: new Date().toISOString() })
+      .eq('submission_id', submissionId);
+    if (error) throw error;
+    showToast(newReplied ? '✓ Marked as replied' : 'Marked as not replied');
+    await renderHomeDashboard();
+  } catch(e) {
+    showToast('Error: ' + e.message, true);
+  }
+}
+
+async function saveTrackerNote(submissionId, notes) {
+  if (!sbClient) return;
+  try {
+    await sbClient
+      .from('submission_tracker')
+      .update({ notes, updated_at: new Date().toISOString() })
+      .eq('submission_id', submissionId);
+  } catch(e) {
+    console.warn('Note save error:', e.message);
+  }
+}
+
 // ──────────────────────────────────────────
 // INIT
 // ──────────────────────────────────────────
@@ -1769,9 +2293,10 @@ document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
   if (config.supabaseUrl && config.supabaseKey) {
     initSupabase();
-    fetchApplications();
+    fetchApplications().then(() => renderHomeDashboard());
   } else {
     showNoConnection();
+    renderHomeDashboard();
   }
 });
 </script>
