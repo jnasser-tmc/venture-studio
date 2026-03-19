@@ -1039,8 +1039,8 @@ function normalizeRow(row) {
     dilutive_funding:     row.dilutive_funding,
     non_dilutive_funding: row.non_dilutive_funding,
     upcoming_milestones:  row.upcoming_milestones,
-    problem_statement:    row.problem_one_line  || row.problem,
-    solution:             row.solution_one_line || row.tally_solution,
+    problem_statement:    row.rubric_problem_statement || row.problem_one_line || row.problem,
+    solution:             row.rubric_solution          || row.solution_one_line || row.tally_solution,
     deck_summary:         row.deck_summary,
     market_statement:     row.market_statement,
     how_it_works:         row.how_it_works,
@@ -1545,11 +1545,11 @@ function buildSummaryTab(app) {
 
     <div class="detail-grid">
       <div class="card">
-        <div class="card-label">Problem</div>
+        <div class="card-label">Problem ${app._raw?.rubric_problem_statement ? '<span style="font-size:11px;font-weight:400;color:var(--text-dim);margin-left:4px">Claude Screening</span>' : app._raw?.problem_one_line ? '<span style="font-size:11px;font-weight:400;color:var(--text-dim);margin-left:4px">Deck Extracted</span>' : ''}</div>
         <div class="narrative-body" style="font-size:15px">${esc(app.problem_statement || '—')}</div>
       </div>
       <div class="card">
-        <div class="card-label">Solution</div>
+        <div class="card-label">Solution ${app._raw?.rubric_solution ? '<span style="font-size:11px;font-weight:400;color:var(--text-dim);margin-left:4px">Claude Screening</span>' : app._raw?.solution_one_line ? '<span style="font-size:11px;font-weight:400;color:var(--text-dim);margin-left:4px">Deck Extracted</span>' : ''}</div>
         <div class="narrative-body" style="font-size:15px">${esc(app.solution || '—')}</div>
       </div>
     </div>
@@ -1751,6 +1751,13 @@ function buildAIReviewTab(app) {
     <div class="section-heading">Investment Summary</div>
     <div class="narrative-card" style="margin-bottom:20px">
       <div class="narrative-body">${esc(app.overall_summary)}</div>
+    </div>` : ''}
+
+    <!-- Analyst Notes -->
+    ${app.notes_summary ? `
+    <div class="section-heading">Analyst Notes</div>
+    <div class="card" style="margin-bottom:20px;border-left:3px solid var(--sapphire)">
+      <div class="narrative-body" style="font-size:14px;color:var(--text-muted)">${esc(app.notes_summary)}</div>
     </div>` : ''}
 
     <!-- Rubric Rationale -->
