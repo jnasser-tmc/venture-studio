@@ -2152,7 +2152,7 @@ async function renderHomeDashboard() {
       </div>
       <div class="kpi-card ${slaBreached.length ? 'alert' : slaWarning.length ? 'warn' : 'good'}">
         <div class="kpi-num" style="${slaBreached.length ? 'color:var(--red)' : ''}">${slaBreached.length}</div>
-        <div class="kpi-label">SLA Breached</div>
+        <div class="kpi-label">Overdue Replies</div>
         <div class="kpi-sub">${pending.length} pending reply · 14-day window</div>
       </div>
       <div class="kpi-card info">
@@ -2197,7 +2197,7 @@ async function renderHomeDashboard() {
       <div>
         <!-- SLA Tracker -->
         <div class="home-section-head">
-          <span class="home-section-title">2-Week Reply SLA</span>
+          <span class="home-section-title">14-Day Reply Tracker</span>
           <div class="home-section-line"></div>
           ${slaBreached.length ? `<span style="font-size:12px;font-weight:700;color:var(--red);white-space:nowrap">${slaBreached.length} breached</span>` : ''}
         </div>
@@ -2208,7 +2208,7 @@ async function renderHomeDashboard() {
                 <th>Company / Idea</th>
                 <th>Type</th>
                 <th>Submitted</th>
-                <th>SLA Status</th>
+                <th>Reply Status</th>
                 <th>Replied</th>
                 <th>Notes</th>
               </tr>
@@ -2216,7 +2216,7 @@ async function renderHomeDashboard() {
             <tbody id="slaTableBody">
               ${trackerData.map(t => {
                 const app = apps.find(a => a.submission_id === t.submission_id);
-                const name = t.company_name || app?.company_name || t.submission_id;
+                const name = t.company_name || app?.company_name || [t.first_name, t.last_name].filter(Boolean).join(' ') || app?.founder_name || t.submission_id;
                 const dateStr = t.submitted_at ? new Date(t.submitted_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—';
                 const type = t.application_type || '';
                 const typeBadge = type === 'Established Company'
