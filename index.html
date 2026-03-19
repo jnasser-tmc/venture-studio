@@ -127,10 +127,16 @@
     .card-indication { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.3; }
     .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .status-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 3px 8px; border-radius: 3px; }
-    .status-new      { background: rgba(176,125,0,0.1);  color: #8a6000;          border: 1px solid rgba(176,125,0,0.3); }
-    .status-review   { background: rgba(38,100,141,0.1); color: var(--sapphire);  border: 1px solid rgba(38,100,141,0.3); }
-    .status-reviewed { background: rgba(83,148,54,0.1);  color: var(--may-green); border: 1px solid rgba(83,148,54,0.3); }
-    .status-pass     { background: rgba(216,4,4,0.1);    color: var(--red);        border: 1px solid rgba(216,4,4,0.3); }
+    .status-new       { background: rgba(247,255,0,0.08);  color: #8a7e00;          border: 1px solid rgba(247,255,0,0.25); }
+    .status-review    { background: rgba(35,190,234,0.1);  color: var(--cyan);      border: 1px solid rgba(35,190,234,0.3); }
+    .status-pass      { background: rgba(216,4,4,0.1);     color: var(--red);       border: 1px solid rgba(216,4,4,0.3); }
+    /* Diligence sub-stage badges */
+    .diligence-badge        { font-size: 10px; font-weight: 700; text-transform: uppercase;
+                              letter-spacing: 0.08em; padding: 2px 7px; border-radius: 4px;
+                              background: rgba(25,71,102,0.25); color: var(--cyan);
+                              border: 1px solid rgba(35,190,234,0.3); white-space: nowrap; }
+    .diligence-badge.active-diligence { background: rgba(158,206,123,0.15); color: #5a8a30; border-color: rgba(158,206,123,0.35); }
+    .diligence-badge.deep-diligence   { background: rgba(83,148,54,0.15);  color: var(--may-green); border-color: rgba(83,148,54,0.35); }
     .conf-tag { font-size: 11px; color: var(--text-dim); border: 1px solid var(--border); padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
     .score-bar-wrap { width: 100%; height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
     .score-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--indigo), var(--sapphire)); transition: width 0.4s ease; }
@@ -622,9 +628,9 @@
     /* Mini pipeline bar inside pathway card */
     .mini-pipeline { display: flex; gap: 0; border-radius: 6px; overflow: hidden; height: 8px; }
     .mini-pip-seg { height: 100%; transition: width 0.4s ease; }
-    .mini-pip-new     { background: #d4a000; }
-    .mini-pip-review  { background: var(--cyan); }
-    .mini-pip-reviewed{ background: var(--may-green); }
+    .mini-pip-new    { background: #c8b800; }
+    .mini-pip-review { background: var(--cyan); }
+    .mini-pip-pass   { background: var(--red); }
     .mini-pip-empty   { background: var(--border); flex: 1; }
     .mini-pipeline-labels { display: flex; gap: 14px; margin-top: 8px; }
     .mini-pip-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-dim); }
@@ -739,9 +745,9 @@
     </div>
     <div class="pipeline-stats">
       <div class="stat"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Total</div></div>
-      <div class="stat"><div class="stat-val" id="statNew" style="color:var(--yellow)">—</div><div class="stat-label">New</div></div>
+      <div class="stat"><div class="stat-val" id="statNew" style="color:#c8b800">—</div><div class="stat-label">New</div></div>
       <div class="stat"><div class="stat-val" id="statReview" style="color:var(--cyan)">—</div><div class="stat-label">In Review</div></div>
-      <div class="stat"><div class="stat-val" id="statReviewed" style="color:var(--pistachio)">—</div><div class="stat-label">Reviewed</div></div>
+      <div class="stat"><div class="stat-val" id="statDiligence" style="color:var(--pistachio)">—</div><div class="stat-label">In Diligence</div></div>
       <div class="stat"><div class="stat-val" id="statAvg">—</div><div class="stat-label">Avg Score</div></div>
     </div>
     <button class="config-btn" onclick="openConfig()">⚙ Configure</button>
@@ -771,8 +777,8 @@
         <button class="filter-pill active" onclick="setFilter('all',this)">All</button>
         <button class="filter-pill" onclick="setFilter('New',this)">New</button>
         <button class="filter-pill" onclick="setFilter('In Review',this)">In Review</button>
-        <button class="filter-pill" onclick="setFilter('Reviewed',this)">Reviewed</button>
         <button class="filter-pill" onclick="setFilter('Pass',this)">Pass</button>
+        <button class="filter-pill" onclick="setFilter('__diligence__',this)">In Diligence</button>
       </div>
     </div>
     <div class="sort-row">
@@ -1086,6 +1092,7 @@ function normalizeRow(row) {
     commercial_risks:        row.commercial_risks  || [],
 
     status:                  row.pipeline_status || 'New',
+    diligence_stage:         row.diligence_stage || null,
     analyst_name:            row.analyst_name,
     analysis_date:           row.analysis_date,
     _raw: row,
@@ -1180,7 +1187,7 @@ async function saveApplication(app) {
 // ──────────────────────────────────────────
 function showNoConnection() {
   allApps = [];
-  ['statTotal','statNew','statReview','statReviewed','statAvg'].forEach(id => document.getElementById(id).textContent = '—');
+  ['statTotal','statNew','statReview','statDiligence','statAvg'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = '—'; });
   document.getElementById('queueList').innerHTML = `
     <div class="queue-empty" style="height:300px;flex-direction:column;gap:12px">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="1.5">
@@ -1199,15 +1206,15 @@ function showNoConnection() {
 // ──────────────────────────────────────────
 function updateStats() {
   const total     = allApps.length;
-  const newCount  = allApps.filter(a => a.status === 'New').length;
-  const revCount  = allApps.filter(a => a.status === 'In Review').length;
-  const doneCount = allApps.filter(a => a.status === 'Reviewed').length;
+  const newCount   = allApps.filter(a => a.status === 'New').length;
+  const revCount   = allApps.filter(a => a.status === 'In Review').length;
+  const diligCount = allApps.filter(a => a.diligence_stage).length;
   const scores    = allApps.map(a => getTotal(a)).filter(s => s > 0);
   const avg       = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '—';
   document.getElementById('statTotal').textContent    = total;
-  document.getElementById('statNew').textContent      = newCount;
-  document.getElementById('statReview').textContent   = revCount;
-  document.getElementById('statReviewed').textContent = doneCount;
+  document.getElementById('statNew').textContent       = newCount;
+  document.getElementById('statReview').textContent    = revCount;
+  document.getElementById('statDiligence').textContent = diligCount;
   document.getElementById('statAvg').textContent      = avg;
 }
 
@@ -1222,6 +1229,13 @@ function getTotal(app) {
 // QUEUE
 // ──────────────────────────────────────────
 function setFilter(f, el) {
+  // __diligence__ = any app with a diligence_stage set
+  if (f === '__diligence__') {
+    currentFilter = '__diligence__';
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderQueue(); return;
+  }
   activeFilter = f;
   document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
@@ -1232,7 +1246,7 @@ function renderQueue() {
   const search = document.getElementById('searchInput').value.toLowerCase();
   const sort   = document.getElementById('sortSelect').value;
   let apps = allApps.filter(a => {
-    const mf = activeFilter === 'all' || a.status === activeFilter;
+    const mf = activeFilter === 'all' || (activeFilter === '__diligence__' ? !!a.diligence_stage : a.status === activeFilter);
     const ms = !search ||
       (a.company_name || '').toLowerCase().includes(search) ||
       (a.indication   || '').toLowerCase().includes(search);
@@ -1265,6 +1279,7 @@ function renderQueue() {
         <div class="card-indication">${esc(app.indication || '—')}</div>
         <div class="card-meta">
           <span class="status-tag ${sCls}">${esc(app.status || 'New')}</span>
+          ${app.diligence_stage ? `<span class="diligence-badge ${app.diligence_stage==='Active Diligence'?'active-diligence':app.diligence_stage==='Deep Diligence'?'deep-diligence':''}">${esc(app.diligence_stage)}</span>` : ''}
           ${app.overall_confidence ? `<span class="conf-tag ${cCls}">${esc(app.overall_confidence)}</span>` : ''}
           ${dateStr ? `<span style="font-size:13px;color:var(--text-dim);margin-left:auto">${dateStr}</span>` : ''}
         </div>
@@ -1514,6 +1529,7 @@ function buildSummaryTab(app) {
     <div class="status-section">
       <div class="section-heading">Pipeline Status</div>
       <span class="status-tag ${statusClass(app.status)}" style="font-size:14px;padding:6px 16px">${esc(app.status)}</span>
+      ${app.diligence_stage ? `<span class="diligence-badge ${app.diligence_stage==='Active Diligence'?'active-diligence':app.diligence_stage==='Deep Diligence'?'deep-diligence':''}" style="font-size:12px;padding:5px 12px">${esc(app.diligence_stage)}</span>` : ''}
     </div>
     <div class="section-divider"></div>
 
@@ -1951,10 +1967,9 @@ function refreshDetail() {
 // HELPERS
 // ──────────────────────────────────────────
 function statusClass(s) {
-  if (!s || s === 'New')  return 'status-new';
-  if (s === 'In Review')  return 'status-review';
-  if (s === 'Reviewed')   return 'status-reviewed';
-  if (s === 'Pass')       return 'status-pass';
+  if (!s || s === 'New') return 'status-new';
+  if (s === 'In Review') return 'status-review';
+  if (s === 'Pass')      return 'status-pass';
   return 'status-new';
 }
 
@@ -2074,9 +2089,8 @@ async function renderHomeDashboard() {
 
   // Pipeline breakdown per type
   const pipelineFor = (arr) => ({
-    new:      arr.filter(a => a.status === 'New').length,
-    review:   arr.filter(a => a.status === 'In Review').length,
-    reviewed: arr.filter(a => a.status === 'Reviewed').length,
+    new:    arr.filter(a => a.status === 'New').length,
+    review: arr.filter(a => a.status === 'In Review').length,
   });
   const estPipe  = pipelineFor(established);
   const earlyPipe= pipelineFor(earlyIdea);
@@ -2084,18 +2098,15 @@ async function renderHomeDashboard() {
   const miniBar = (pipe, total) => {
     if (!total) return `<div class="mini-pipeline"><div class="mini-pip-seg mini-pip-empty" style="width:100%"></div></div>`;
     const pNew = Math.round((pipe.new/total)*100);
-    const pRev = Math.round((pipe.review/total)*100);
-    const pDone= 100 - pNew - pRev;
+    const pRev = 100 - pNew;
     return `
       <div class="mini-pipeline">
-        ${pipe.new      ? `<div class="mini-pip-seg mini-pip-new"      style="width:${pNew}%"></div>` : ''}
-        ${pipe.review   ? `<div class="mini-pip-seg mini-pip-review"   style="width:${pRev}%"></div>` : ''}
-        ${pipe.reviewed ? `<div class="mini-pip-seg mini-pip-reviewed" style="width:${pDone}%"></div>` : ''}
+        ${pipe.new    ? `<div class="mini-pip-seg mini-pip-new"    style="width:${pNew}%"></div>` : ''}
+        ${pipe.review ? `<div class="mini-pip-seg mini-pip-review" style="width:${pRev}%"></div>` : ''}
       </div>
       <div class="mini-pipeline-labels">
-        ${pipe.new      ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:#d4a000"></div>${pipe.new} New</span>` : ''}
-        ${pipe.review   ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:var(--cyan)"></div>${pipe.review} In Review</span>` : ''}
-        ${pipe.reviewed ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:var(--may-green)"></div>${pipe.reviewed} Reviewed</span>` : ''}
+        ${pipe.new    ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:#c8b800"></div>${pipe.new} New</span>` : ''}
+        ${pipe.review ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:var(--cyan)"></div>${pipe.review} In Review</span>` : ''}
       </div>`;
   };
 
@@ -2109,7 +2120,7 @@ async function renderHomeDashboard() {
 
   // Recent submissions (all, last 5)
   const recent = [...apps].sort((a,b) => new Date(b.created_at||0) - new Date(a.created_at||0)).slice(0,5);
-  const dotColor = s => s === 'Reviewed' ? 'var(--may-green)' : s === 'In Review' ? 'var(--cyan)' : '#d4a000';
+  const dotColor = s => s === 'Pass' ? 'var(--red)' : s === 'In Review' ? 'var(--cyan)' : '#c8b800';
 
   document.getElementById('homeContent').innerHTML = `
 
