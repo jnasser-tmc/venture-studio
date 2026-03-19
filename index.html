@@ -127,7 +127,7 @@
     .card-indication { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.3; }
     .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .status-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 3px 8px; border-radius: 3px; }
-    .status-new       { background: rgba(247,255,0,0.08);  color: #8a7e00;          border: 1px solid rgba(247,255,0,0.25); }
+    .status-new       { background: rgba(25,71,102,0.12);  color: var(--indigo);    border: 1px solid rgba(25,71,102,0.35); }
     .status-review    { background: rgba(35,190,234,0.1);  color: var(--cyan);      border: 1px solid rgba(35,190,234,0.3); }
     .status-pass      { background: rgba(216,4,4,0.1);     color: var(--red);       border: 1px solid rgba(216,4,4,0.3); }
     /* Diligence sub-stage badges */
@@ -628,7 +628,7 @@
     /* Mini pipeline bar inside pathway card */
     .mini-pipeline { display: flex; gap: 0; border-radius: 6px; overflow: hidden; height: 8px; }
     .mini-pip-seg { height: 100%; transition: width 0.4s ease; }
-    .mini-pip-new    { background: #c8b800; }
+    .mini-pip-new    { background: var(--indigo); }
     .mini-pip-review { background: var(--cyan); }
     .mini-pip-pass   { background: var(--red); }
     .mini-pip-empty   { background: var(--border); flex: 1; }
@@ -745,7 +745,7 @@
     </div>
     <div class="pipeline-stats">
       <div class="stat"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Total</div></div>
-      <div class="stat"><div class="stat-val" id="statNew" style="color:#c8b800">—</div><div class="stat-label">New</div></div>
+      <div class="stat"><div class="stat-val" id="statNew" style="color:var(--indigo)">—</div><div class="stat-label">New</div></div>
       <div class="stat"><div class="stat-val" id="statReview" style="color:var(--cyan)">—</div><div class="stat-label">In Review</div></div>
       <div class="stat"><div class="stat-val" id="statDiligence" style="color:var(--pistachio)">—</div><div class="stat-label">In Diligence</div></div>
       <div class="stat"><div class="stat-val" id="statAvg">—</div><div class="stat-label">Avg Score</div></div>
@@ -1273,7 +1273,7 @@ function renderQueue() {
     return `
       <div class="queue-card ${isActive}" onclick="selectApp('${app.submission_id}')">
         <div class="card-top">
-          <div class="card-company">${esc(app.company_name || 'Unnamed')}</div>
+          <div class="card-company">${esc(app.company_name || app.founder_name || 'Unnamed')}</div>
           <div class="score-badge">${total}<span class="max">/24</span></div>
         </div>
         <div class="card-indication">${esc(app.indication || '—')}</div>
@@ -2112,7 +2112,7 @@ async function renderHomeDashboard() {
         ${pipe.review ? `<div class="mini-pip-seg mini-pip-review" style="width:${pRev}%"></div>` : ''}
       </div>
       <div class="mini-pipeline-labels">
-        ${pipe.new    ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:#c8b800"></div>${pipe.new} New</span>` : ''}
+        ${pipe.new    ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:var(--indigo)"></div>${pipe.new} New</span>` : ''}
         ${pipe.review ? `<span class="mini-pip-label"><div class="mini-pip-dot" style="background:var(--cyan)"></div>${pipe.review} In Review</span>` : ''}
       </div>`;
   };
@@ -2127,7 +2127,7 @@ async function renderHomeDashboard() {
 
   // Recent submissions (all, last 5)
   const recent = [...apps].sort((a,b) => new Date(b.created_at||0) - new Date(a.created_at||0)).slice(0,5);
-  const dotColor = s => s === 'Pass' ? 'var(--red)' : s === 'In Review' ? 'var(--cyan)' : '#c8b800';
+  const dotColor = s => s === 'Pass' ? 'var(--red)' : s === 'In Review' ? 'var(--cyan)' : 'var(--indigo)';
 
   document.getElementById('homeContent').innerHTML = `
 
@@ -2220,7 +2220,7 @@ async function renderHomeDashboard() {
                 const dateStr = t.submitted_at ? new Date(t.submitted_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—';
                 const type = t.application_type || '';
                 const typeBadge = type === 'Established Company'
-                  ? `<span class="pathway-type-badge badge-established" style="font-size:10px">Est.</span>`
+                  ? `<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>`
                   : type === 'Early Idea'
                   ? `<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>`
                   : '';
@@ -2256,11 +2256,11 @@ async function renderHomeDashboard() {
           ${recent.map(app => {
             const dateStr = app.created_at ? new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
             const typeBadge = app.application_type === 'Established Company'
-              ? `<span class="pathway-type-badge badge-established" style="font-size:10px">Est.</span>`
+              ? `<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>`
               : `<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>`;
             return `<div class="recent-item" onclick="switchView('review');setTimeout(()=>selectApp('${app.submission_id}'),100)">
               <div class="recent-dot" style="background:${dotColor(app.status)}"></div>
-              <div class="recent-company">${esc(app.company_name || '(unnamed)')}</div>
+              <div class="recent-company">${esc(app.company_name || app.founder_name || '(unnamed)')}</div>
               <div class="recent-indication">${esc(app.indication || '—')}</div>
               <div class="recent-meta">
                 ${typeBadge}
