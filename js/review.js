@@ -355,7 +355,7 @@ function buildAIReviewTab(app) {
     </div>` : ''}
 
     ${regRisks.length||comRisks.length?`
-    <div class="section-heading" style="margin-top:8px">Risk Register</div>
+    <div class="section-heading" style="margin-top:8px">Risks</div>
     <div class="detail-grid">
       <div class="card">
         <div class="card-label" style="color:#b07d00">Regulatory Risks</div>
