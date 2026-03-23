@@ -113,7 +113,7 @@ function buildLandscapeTab(rows, app) {
 
   if (assessment?.assessment_text) {
     parts.push(`
-      <div class="section-card navy-block">
+      <div class="summary-hero">
         <div class="assessment-label">Competitive Assessment</div>
         <div class="assessment-text">${esc(assessment.assessment_text)}</div>
       </div>
