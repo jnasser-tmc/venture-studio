@@ -340,7 +340,7 @@ function buildAIReviewTab(app) {
 function initRadarChart(app) {
   if (state.radarChart) { state.radarChart.destroy(); state.radarChart=null; }
   const ctx=document.getElementById('state.radarChart'); if (!ctx) return;
-  state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:4}]},options:{responsive:true,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:10},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:11}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
+  state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:true,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:9},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:10}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
 }
 
 
