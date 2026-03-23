@@ -1276,6 +1276,12 @@ function buildSummaryTab(app) {
   const tamStr=fmtB(app.tam_usd), samStr=fmtB(app.sam_usd), somStr=fmtB(app.som_usd);
 
   return `
+    ${app.deck_summary ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Summary</div>
+      <div class="narrative-body" style="margin-top:4px">${esc(app.deck_summary)}</div>
+    </div>` : ''}
+
     <div class="detail-grid">
       <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
       <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.deck_solution_one_line||app.solution||'—')}</div></div>
