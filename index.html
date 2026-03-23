@@ -495,6 +495,18 @@
     .ds-select:focus, .ds-input:focus { border-color: var(--cyan); }
     .ds-select { cursor: pointer; }
     .ds-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+    /* Owner multi-select */
+    .ds-owner-wrap { position: relative; }
+    .ds-owner-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 13px; padding: 5px 10px; border-radius: 4px; font-family: var(--font); cursor: pointer; min-width: 100px; display: flex; align-items: center; gap: 5px; white-space: nowrap; transition: border-color 0.2s; user-select: none; }
+    .ds-owner-btn:hover { border-color: var(--cyan); }
+    .ds-owner-chip { background: var(--sapphire); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+    .ds-owner-dropdown { display: none; position: absolute; top: calc(100% + 4px); left: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgba(25,71,102,0.12); z-index: 200; min-width: 120px; padding: 4px 0; }
+    .ds-owner-dropdown.open { display: block; }
+    .ds-owner-option { display: flex; align-items: center; gap: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px; color: var(--text); transition: background 0.12s; }
+    .ds-owner-option:hover { background: var(--surface-2); }
+    .ds-owner-check { width: 14px; height: 14px; border: 2px solid var(--border); border-radius: 3px; flex-shrink: 0; transition: all 0.12s; display: flex; align-items: center; justify-content: center; }
+    .ds-owner-check.checked { background: var(--sapphire); border-color: var(--sapphire); }
+    .ds-owner-check.checked::after { content: '✓'; font-size: 9px; color: #fff; font-weight: 700; }
     .ds-last { font-size: 12px; color: var(--text-dim); }
 
     /* ── WORKFLOW TAB ── */
@@ -672,7 +684,18 @@
           </select>
           <div class="ds-sep"></div>
           <span class="ds-label">Owner</span>
-          <input class="ds-input" id="ds-owner" type="text" placeholder="Assign…" style="width:120px" />
+          <div class="ds-owner-wrap" id="ds-owner-wrap">
+            <div class="ds-owner-btn" id="ds-owner-btn" onclick="toggleOwnerDropdown()">
+              <span id="ds-owner-display" style="color:var(--text-dim)">Assign…</span>
+            </div>
+            <div class="ds-owner-dropdown" id="ds-owner-dropdown">
+              ${['ER','GG','KJ','JS','JN','MN'].map(name=>`
+              <div class="ds-owner-option" onclick="toggleOwner('${name}')">
+                <div class="ds-owner-check" id="ds-owner-check-${name}"></div>
+                <span>${name}</span>
+              </div>`).join('')}
+            </div>
+          </div>
           <div class="ds-sep"></div>
           <span class="ds-label">Next Step</span>
           <input class="ds-input" id="ds-next-step" type="text" placeholder="Enter next step…" style="width:260px" />
@@ -871,7 +894,8 @@ function populateDecisionStrip(submissionId) {
   const status = wf.status || app?.status || 'New';
   const sel = document.getElementById('ds-status');
   if (sel) { sel.value = status; sel.style.color = STATUS_COLORS[status] || 'var(--text)'; sel.style.fontWeight = status !== 'New' ? '600' : '400'; }
-  const own = document.getElementById('ds-owner');     if (own) own.value = wf.owner || '';
+  const own = document.getElementById('ds-owner-btn');
+  setOwnerSelection(wf.owner || '');
   const ns  = document.getElementById('ds-next-step'); if (ns)  ns.value  = wf.next_step || '';
   const dd  = document.getElementById('ds-due-date');  if (dd)  dd.value  = wf.due_date  || '';
   const ld  = document.getElementById('ds-last-discussed');
@@ -885,10 +909,58 @@ function onDsStatusChange(val) {
   if (sel) { sel.style.color = STATUS_COLORS[val] || 'var(--text)'; sel.style.fontWeight = val !== 'New' ? '600' : '400'; }
 }
 
+// ── Owner multi-select ──
+const TEAM_MEMBERS = ['ER','GG','KJ','JS','JN','MN'];
+let selectedOwners = [];
+
+function toggleOwnerDropdown() {
+  const dd = document.getElementById('ds-owner-dropdown');
+  if (dd) dd.classList.toggle('open');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('ds-owner-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    const dd = document.getElementById('ds-owner-dropdown');
+    if (dd) dd.classList.remove('open');
+  }
+});
+
+function toggleOwner(name) {
+  const idx = selectedOwners.indexOf(name);
+  if (idx >= 0) selectedOwners.splice(idx, 1);
+  else selectedOwners.push(name);
+  renderOwnerDisplay();
+}
+
+function renderOwnerDisplay() {
+  const display = document.getElementById('ds-owner-display');
+  if (!display) return;
+  if (selectedOwners.length === 0) {
+    display.innerHTML = '<span style="color:var(--text-dim)">Assign…</span>';
+  } else {
+    display.innerHTML = selectedOwners.map(n => `<span class="ds-owner-chip">${n}</span>`).join('');
+  }
+  // Update checkboxes
+  TEAM_MEMBERS.forEach(n => {
+    const el = document.getElementById('ds-owner-check-' + n);
+    if (el) el.classList.toggle('checked', selectedOwners.includes(n));
+  });
+}
+
+function setOwnerSelection(val) {
+  // val can be comma-separated string or array
+  if (!val) { selectedOwners = []; }
+  else if (Array.isArray(val)) { selectedOwners = val.filter(Boolean); }
+  else { selectedOwners = String(val).split(',').map(s=>s.trim()).filter(Boolean); }
+  renderOwnerDisplay();
+}
+
 function commitWorkflowSave() {
   if (!activeId) return;
   const status    = document.getElementById('ds-status')?.value    || 'New';
-  const owner     = document.getElementById('ds-owner')?.value?.trim()     || '';
+  const owner     = selectedOwners.join(', ');
   const next_step = document.getElementById('ds-next-step')?.value?.trim() || '';
   const due_date  = document.getElementById('ds-due-date')?.value          || null;
   const last_discussed = new Date().toISOString();
@@ -1825,7 +1897,7 @@ function commitMtgWorkflowSave() {
   const app = mtgApps[mtgIdx];
   const sid = app.submission_id;
   const status    = document.getElementById('mtg-ds-status')?.value    || 'New';
-  const owner     = document.getElementById('mtg-ds-owner')?.value?.trim()     || '';
+  const owner     = selectedOwners.join(', ');
   const next_step = document.getElementById('mtg-ds-next-step')?.value?.trim() || '';
   const due_date  = document.getElementById('mtg-ds-due-date')?.value          || null;
   const last_discussed = new Date().toISOString();
