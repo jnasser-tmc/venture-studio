@@ -660,34 +660,26 @@
           </div>
         </div>
         <div class="decision-strip" id="decisionStrip">
-          <div class="ds-group">
-            <span class="ds-label">Status</span>
-            <select class="ds-select" id="ds-status" onchange="onDsStatusChange(this.value)" style="min-width:140px">
-              <option value="New">New</option>
-              <option value="In Review">In Review</option>
-              <option value="Initial Call">Initial Call</option>
-              <option value="Active Diligence">Active Diligence</option>
-              <option value="Deep Diligence">Deep Diligence</option>
-              <option value="Selected">Selected</option>
-              <option value="Pass">Pass</option>
-            </select>
-          </div>
+          <span class="ds-label">Status</span>
+          <select class="ds-select" id="ds-status" onchange="onDsStatusChange(this.value)" style="min-width:130px">
+            <option value="New">New</option>
+            <option value="In Review">In Review</option>
+            <option value="Initial Call">Initial Call</option>
+            <option value="Active Diligence">Active Diligence</option>
+            <option value="Deep Diligence">Deep Diligence</option>
+            <option value="Selected">Selected</option>
+            <option value="Pass">Pass</option>
+          </select>
           <div class="ds-sep"></div>
-          <div class="ds-group">
-            <span class="ds-label">Owner</span>
-            <input class="ds-input" id="ds-owner" type="text" placeholder="Assign…" style="width:120px" />
-          </div>
+          <span class="ds-label">Owner</span>
+          <input class="ds-input" id="ds-owner" type="text" placeholder="Assign…" style="width:120px" />
           <div class="ds-sep"></div>
-          <div class="ds-group">
-            <span class="ds-label">Next Step</span>
-            <input class="ds-input" id="ds-next-step" type="text" placeholder="Enter next step…" style="width:240px" />
-          </div>
-          <div class="ds-group">
-            <span class="ds-label">Due</span>
-            <input class="ds-input" id="ds-due-date" type="date" style="width:140px" />
-          </div>
-          <span class="ds-last" id="ds-last-discussed"></span>
-          <button class="btn btn-primary" style="margin-left:auto;padding:6px 16px;font-size:12px" onclick="commitWorkflowSave()">Save</button>
+          <span class="ds-label">Next Step</span>
+          <input class="ds-input" id="ds-next-step" type="text" placeholder="Enter next step…" style="width:260px" />
+          <div class="ds-sep"></div>
+          <span class="ds-label">Due</span>
+          <input class="ds-input" id="ds-due-date" type="date" style="width:145px" />
+          <button class="btn btn-primary" style="margin-left:auto;padding:6px 18px;font-size:13px" onclick="commitWorkflowSave()">Save</button>
         </div>
         <div class="tab-bar">
           <button class="tab-btn active" id="tabBtnSummary" onclick="switchTab('summary')">
@@ -1289,11 +1281,6 @@ function buildSummaryTab(app) {
       <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
     </div>
 
-    ${app.indication ? `<div class="card" style="margin-bottom:16px">
-      <div class="card-label">Indication</div>
-      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:6px">${app.indication.split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="indic-tag">${esc(s)}</span>`).join('')}</div>
-    </div>` : ''}
-
     <div class="detail-grid">
       <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
       <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
@@ -1609,19 +1596,46 @@ async function renderHomeDashboard() {
     + '<div class="action-card ac-warn"><div class="ac-num" style="'+(staleApps.length?'color:var(--yellow)':'')+'">'+staleApps.length+'</div><div class="ac-label">Stale</div><div class="ac-sub">No update 14+ days</div></div>'
     + '</div>';
 
-  const trackerRows = trackerData.map(t=>{
-    const app=apps.find(a=>a.submission_id===t.submission_id);
-    const name=t.company_name||app?.company_name||[t.first_name,t.last_name].filter(Boolean).join(' ')||app?.founder_name||t.submission_id;
-    const dateStr=t.submitted_at?new Date(t.submitted_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—';
-    const type=t.application_type||'';
-    const typeBadge=type==='Established Company'?'<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>':type==='Early Idea'?'<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>':'';
+  // Build tracker rows from ALL apps, merging in tracker data where it exists
+  // Show unreplied first (sorted by submitted date), then replied
+  const trackerMap = {};
+  trackerData.forEach(t => { trackerMap[t.submission_id] = t; });
+
+  const unrepliedApps = apps.filter(a => {
+    const t = trackerMap[a.submission_id];
+    return !t || !t.replied;
+  });
+  const repliedApps = apps.filter(a => trackerMap[a.submission_id]?.replied);
+  const trackerApps = [...unrepliedApps, ...repliedApps];
+
+  const trackerRows = trackerApps.map(app => {
+    const t = trackerMap[app.submission_id] || {};
+    const name = app.company_name || app.founder_name || app.submission_id;
+    const dateStr = (t.submitted_at || app.created_at)
+      ? new Date(t.submitted_at || app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+      : '—';
+    const type = app.application_type || '';
+    const typeBadge = type==='Established Company'
+      ? '<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>'
+      : type==='Early Idea'
+      ? '<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>' : '';
+    const chip = t.replied
+      ? '<span class="sla-days-chip sla-done">&#10003; Replied</span>'
+      : t.sla_breached
+      ? '<span class="sla-days-chip sla-breach">&#9888; '+Math.abs(t.days_until_sla||0)+'d overdue</span>'
+      : t.days_until_sla != null && t.days_until_sla <= 5
+      ? '<span class="sla-days-chip sla-warn">'+t.days_until_sla+'d left</span>'
+      : t.days_until_sla != null
+      ? '<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>'
+      : '<span class="sla-days-chip sla-ok">Pending</span>';
+    const replied = !!t.replied;
     return '<tr class="'+(t.sla_breached?'sla-breached':'')+'">'
-      +'<td style="font-weight:600;cursor:pointer" onclick="'+goToApp(t.submission_id)+'">'+esc(name)+'</td>'
+      +'<td style="font-weight:600;cursor:pointer" onclick="'+goToApp(app.submission_id)+'">'+esc(name)+'</td>'
       +'<td>'+typeBadge+'</td>'
       +'<td style="color:var(--text-dim)">'+dateStr+'</td>'
-      +'<td>'+slaChip(t)+'</td>'
-      +'<td><button class="reply-toggle" onclick="toggleReplied(\''+t.submission_id+'\','+(!t.replied)+')"><div class="toggle-box '+(t.replied?'on':'')+'"></div><span>'+(t.replied?'Yes':'No')+'</span></button></td>'
-      +'<td><textarea class="notes-input" rows="1" placeholder="Add note..." onblur="saveTrackerNote(\''+t.submission_id+'\',this.value)">'+esc(t.notes||'')+'</textarea></td>'
+      +'<td>'+chip+'</td>'
+      +'<td><button class="reply-toggle" onclick="toggleReplied(\''+app.submission_id+'\','+(!replied)+')"><div class="toggle-box '+(replied?'on':'')+'"></div><span>'+(replied?'Yes':'No')+'</span></button></td>'
+      +'<td><textarea class="notes-input" rows="1" placeholder="Add note..." onblur="saveTrackerNote(\''+app.submission_id+'\',this.value)">'+esc(t.notes||'')+'</textarea></td>'
       +'</tr>';
   }).join('') || '<tr><td colspan="6" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
 
