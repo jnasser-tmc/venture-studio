@@ -246,12 +246,12 @@ function buildSummaryTab(app) {
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Market Sizing</div>
       ${tamStr||samStr||somStr ? `<div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:${app.market_statement?'12px':'0'}">
-        ${tamStr?`<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">TAM — Deck</div></div>`:''}
-        ${samStr?`<div><div style="font-size:24px;font-weight:700;color:var(--sapphire)">${samStr}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SAM</div></div>`:''}
-        ${somStr?`<div><div style="font-size:22px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SOM</div></div>`:''}
-        ${app.tam_value_estimate?`<div style="margin-left:auto;text-align:right"><div style="font-size:14px;font-weight:600;color:var(--sapphire)">${esc(app.tam_value_estimate)}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Validated — Analyst</div></div>`:''}
-      </div>` : app.tam_value_estimate?`<div style="font-size:14px;font-weight:600;color:var(--sapphire);margin-bottom:8px">${esc(app.tam_value_estimate)}</div>`:''}
-      ${app.market_statement?`<div style="font-size:14px;line-height:1.6;color:var(--text-muted)">${esc(app.market_statement)}</div>`:''}
+        ${tamStr?`<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:16px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">TAM — Deck</div></div>`:''}
+        ${samStr?`<div><div style="font-size:24px;font-weight:700;color:var(--sapphire)">${samStr}</div><div style="font-size:16px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SAM</div></div>`:''}
+        ${somStr?`<div><div style="font-size:22px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:16px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SOM</div></div>`:''}
+        ${app.tam_value_estimate?`<div style="margin-left:auto;text-align:right"><div style="font-size:16px;font-weight:600;color:var(--sapphire)">${esc(app.tam_value_estimate)}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Validated — Analyst</div></div>`:''}
+      </div>` : app.tam_value_estimate?`<div style="font-size:16px;font-weight:600;color:var(--sapphire);margin-bottom:8px">${esc(app.tam_value_estimate)}</div>`:''}
+      ${app.market_statement?`<div style="font-size:16px;line-height:1.6;color:var(--text-muted)">${esc(app.market_statement)}</div>`:''}
     </div>` : ''}
 
     <div class="detail-grid" style="margin-bottom:0">
@@ -393,7 +393,7 @@ function buildAIReviewTab(app) {
     ${app.notes_summary?`
     <div class="section-heading" style="margin-top:8px">Analyst Notes</div>
     <div class="card" style="margin-bottom:20px">
-      <div class="narrative-body" style="font-size:14px">${esc(app.notes_summary)}</div>
+      <div class="narrative-body" style="font-size:16px">${esc(app.notes_summary)}</div>
     </div>` : ''}
 
     ${regRisks.length||comRisks.length?`
@@ -410,10 +410,11 @@ function buildAIReviewTab(app) {
     </div>` : ''}
 
     ${app.recommendation ? `
-    <div class="section-heading">Recommendation</div>
-    <div class="narrative-card" style="margin-bottom:20px">
-      <div class="narrative-body">${esc(app.recommendation)}</div>
-    </div>` : ''}
+      <div class="recommendation-card">
+        <div class="card-label">Recommendation</div>
+        <div class="narrative-body">${esc(app.recommendation)}</div>
+      </div>
+    ` : ''}
 
     ${app.analyst_name||app.analysis_date?`
     <div class="analyst-footer">
