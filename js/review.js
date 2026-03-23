@@ -234,7 +234,14 @@ function buildSummaryTab(app) {
         </div>
       </div>
     </div>
+
+    <div class="detail-grid">
+      <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
+      <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
+    </div>
     
+  return 
+
     ${tamStr||samStr||somStr||app.tam_value_estimate||app.market_statement ? `
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Market Sizing</div>
