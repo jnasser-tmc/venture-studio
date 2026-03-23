@@ -1014,6 +1014,8 @@ function normalizeRow(row) {
     deck_problem_one_line: row.problem_one_line,
     deck_solution_one_line:row.solution_one_line,
     deck_how_it_works:     row.how_it_works,
+    problem_summary:       row.problem_summary,
+    solution_summary:      row.solution_summary,
     scores: {
       fit:           row.fit_for_accelerator_score || 0,
       tam:           row.future_tam_score          || 0,
@@ -1283,9 +1285,14 @@ function buildSummaryTab(app) {
     </div>` : ''}
 
     <div class="detail-grid">
-      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
-      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.deck_solution_one_line||app.solution||'—')}</div></div>
+      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
+      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
     </div>
+
+    ${app.indication ? `<div class="card" style="margin-bottom:16px">
+      <div class="card-label">Indication</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:6px">${app.indication.split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="indic-tag">${esc(s)}</span>`).join('')}</div>
+    </div>` : ''}
 
     <div class="detail-grid">
       <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
@@ -1643,7 +1650,7 @@ async function renderHomeDashboard() {
       +'</div>';
   }).join('') + (!screened.length?'<div style="color:var(--text-dim);font-size:13px;font-style:italic">No screened applications yet</div>':'');
 
-  document.getElementById('homeContent').innerHTML = kpiHtml + actionHtml
+  document.getElementById('homeContent').innerHTML = kpiHtml
     + '<div class="home-two-col">'
     +   '<div>'
     +     sh('14-Day Reply Tracker', slaBreached.length?'<span style="font-size:12px;font-weight:700;color:var(--red);white-space:nowrap">'+slaBreached.length+' breached</span>':'')
