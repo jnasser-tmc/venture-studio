@@ -402,8 +402,8 @@ function initRadarChart(app) {
         grid: { color: '#dde3ec' },
         pointLabels: {
           color: '#4a6580',
-          font: { size: 10 },
-          padding: 8
+          font: { size: 13 },
+          padding: 10
         },
         angleLines: { color: '#dde3ec' }
       }
