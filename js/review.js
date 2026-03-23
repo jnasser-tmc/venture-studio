@@ -45,7 +45,7 @@ function renderQueue() {
         <span class="status-tag ${sCls}">${esc(app.status||'New')}</span>
         ${app.diligence_stage?`<span class="diligence-badge ${app.diligence_stage==='Active Diligence'?'active-diligence':app.diligence_stage==='Deep Diligence'?'deep-diligence':''}">${esc(app.diligence_stage)}</span>`:''}
         ${app.overall_confidence?`<span class="conf-tag ${cCls}">${esc(app.overall_confidence)}</span>`:''}
-        ${dateStr?`<span style="font-size:13px;color:var(--text-dim);margin-left:auto">${dateStr}</span>`:''}
+        ${dateStr?`<span style="font-size:14px;color:var(--text-dim);margin-left:auto">${dateStr}</span>`:''}
       </div>
       <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>
     </div>`;
@@ -102,7 +102,7 @@ function activateTab(tab) {
 
 
 function buildLandscapeTab(rows, app) {
-  if (!rows||!rows.length) return `<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:13px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div></div>`;
+  if (!rows||!rows.length) return `<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:14px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div></div>`;
   const soc=rows.find(r=>r.entry_type==='standard_of_care');
   const directs=rows.filter(r=>r.entry_type==='direct');
   const indirects=rows.filter(r=>r.entry_type==='indirect');
@@ -163,8 +163,8 @@ function buildSummaryTab(app) {
     </div>` : ''}
 
     <div class="detail-grid">
-      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
-      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
+      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:20px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
+      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:20px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
     </div>
 
     <div class="detail-grid">
@@ -176,10 +176,10 @@ function buildSummaryTab(app) {
     <div class="card" style="margin-bottom:16px">
       <div class="card-label">Market Sizing</div>
       ${tamStr||samStr||somStr ? `<div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:${app.market_statement?'12px':'0'}">
-        ${tamStr?`<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">TAM — Deck</div></div>`:''}
-        ${samStr?`<div><div style="font-size:24px;font-weight:700;color:var(--sapphire)">${samStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SAM</div></div>`:''}
-        ${somStr?`<div><div style="font-size:22px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SOM</div></div>`:''}
-        ${app.tam_value_estimate?`<div style="margin-left:auto;text-align:right"><div style="font-size:14px;font-weight:600;color:var(--sapphire)">${esc(app.tam_value_estimate)}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Validated — Analyst</div></div>`:''}
+        ${tamStr?`<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">TAM — Deck</div></div>`:''}
+        ${samStr?`<div><div style="font-size:24px;font-weight:700;color:var(--sapphire)">${samStr}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SAM</div></div>`:''}
+        ${somStr?`<div><div style="font-size:22px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SOM</div></div>`:''}
+        ${app.tam_value_estimate?`<div style="margin-left:auto;text-align:right"><div style="font-size:14px;font-weight:600;color:var(--sapphire)">${esc(app.tam_value_estimate)}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Validated — Analyst</div></div>`:''}
       </div>` : app.tam_value_estimate?`<div style="font-size:14px;font-weight:600;color:var(--sapphire);margin-bottom:8px">${esc(app.tam_value_estimate)}</div>`:''}
       ${app.market_statement?`<div style="font-size:14px;line-height:1.6;color:var(--text-muted)">${esc(app.market_statement)}</div>`:''}
     </div>` : ''}
@@ -298,13 +298,13 @@ function buildAIReviewTab(app) {
     ${app.tmc_ecosystem_assessment?`
     <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
     <div class="card" style="margin-bottom:16px;border-left:3px solid var(--cyan)">
-      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
+      <div class="narrative-body" style="font-size:20px">${esc(app.tmc_ecosystem_assessment)}</div>
     </div>`:''}
 
     ${app.regulatory_pathway?`
     <div class="section-heading">Regulatory Pathway</div>
     <div class="card" style="margin-bottom:16px">
-      <div class="narrative-body" style="font-size:15px">${esc(app.regulatory_pathway)}</div>
+      <div class="narrative-body" style="font-size:20px">${esc(app.regulatory_pathway)}</div>
     </div>`:''}
 
     ${regRisks.length||comRisks.length?`
@@ -322,16 +322,16 @@ function buildAIReviewTab(app) {
     ${app.notes_summary?`
     <div class="section-heading">Analyst Notes</div>
     <div class="card" style="margin-bottom:16px;border-left:3px solid var(--border)">
-      <div class="narrative-body" style="font-size:14px">${esc(app.notes_summary)}</div>
+      <div class="narrative-body" style="font-size:20px">${esc(app.notes_summary)}</div>
     </div>`:''}
 
     ${app.overall_confidence?`
     <div class="card" style="margin-bottom:20px">
       <div class="card-label">Overall Confidence</div>
       <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <span class="conf-tag ${confColor}" style="font-size:15px;padding:6px 16px">${esc(app.overall_confidence)}</span>
+        <span class="conf-tag ${confColor}" style="font-size:18px;padding:6px 16px">${esc(app.overall_confidence)}</span>
         ${app.analyst_name?`<span style="font-size:14px;color:var(--text-dim)">Analyst: ${esc(app.analyst_name)}</span>`:''}
-        ${app.analysis_date?`<span style="font-size:13px;color:var(--text-dim)">${esc(app.analysis_date)}</span>`:''}
+        ${app.analysis_date?`<span style="font-size:14px;color:var(--text-dim)">${esc(app.analysis_date)}</span>`:''}
       </div>
     </div>`:''}`;
 }

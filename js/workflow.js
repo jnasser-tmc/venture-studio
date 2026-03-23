@@ -147,14 +147,14 @@ function buildWorkflowTab(app) {
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
           <span style="font-size:20px;font-weight:700;color:${statusColor}">${esc(status)}</span>
           ${owner?`<div style="font-size:14px;color:var(--text-muted)">Owner: <strong>${esc(owner)}</strong></div>`:''}
-          ${ld?`<div style="font-size:13px;color:var(--text-dim)">Last discussed: ${ld}</div>`:''}
+          ${ld?`<div style="font-size:14px;color:var(--text-dim)">Last discussed: ${ld}</div>`:''}
         </div>
       </div>
       <div class="card">
         <div class="card-label">Next Step</div>
         <div style="margin-top:4px">
-          ${next_step?`<div style="font-size:15px;color:var(--text);line-height:1.5;margin-bottom:8px">${esc(next_step)}</div>`:'<div style="font-size:14px;color:var(--text-dim);font-style:italic">No next step set</div>'}
-          ${dueFmt?`<div style="font-size:13px;color:var(--text-dim)">Due: <strong style="color:var(--text)">${dueFmt}</strong></div>`:''}
+          ${next_step?`<div style="font-size:18px;color:var(--text);line-height:1.5;margin-bottom:8px">${esc(next_step)}</div>`:'<div style="font-size:14px;color:var(--text-dim);font-style:italic">No next step set</div>'}
+          ${dueFmt?`<div style="font-size:14px;color:var(--text-dim)">Due: <strong style="color:var(--text)">${dueFmt}</strong></div>`:''}
         </div>
       </div>
     </div>
@@ -169,7 +169,7 @@ function buildWorkflowTab(app) {
       >${esc(wf.notes||'')}</textarea>
       <div class="workflow-meta">
         <span class="workflow-meta-left">${ld?`Last saved ${ld}`:'Not yet saved'}</span>
-        <button class="btn btn-secondary" style="padding:5px 14px;font-size:12px" onclick="saveWorkflowNotes();showToast('Notes saved')">Save Notes</button>
+        <button class="btn btn-secondary" style="padding:5px 14px;font-size:14px" onclick="saveWorkflowNotes();showToast('Notes saved')">Save Notes</button>
       </div>
     </div>`;
 }

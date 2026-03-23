@@ -4,7 +4,7 @@
 
 async function renderHomeDashboard() {
   if (!state.sbClient&&state.config.supabaseUrl&&state.config.supabaseKey){connectSupabase();if(state.sbClient&&!state.allApps.length)await fetchApplications();}
-  if (!state.sbClient){document.getElementById('homeContent').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:14px;color:var(--text-dim)"><div style="font-size:16px;font-weight:600;color:var(--text-muted)">Not connected</div><div style="font-size:14px">Click ⚙ Configure to add your Supabase credentials</div><button class="btn btn-primary" onclick="openConfig()">⚙ Configure</button></div>';return;}
+  if (!state.sbClient){document.getElementById('homeContent').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:14px;color:var(--text-dim)"><div style="font-size:18px;font-weight:600;color:var(--text-muted)">Not connected</div><div style="font-size:14px">Click ⚙ Configure to add your Supabase credentials</div><button class="btn btn-primary" onclick="openConfig()">⚙ Configure</button></div>';return;}
   const [tracker, workflows] = await Promise.all([fetchTrackerData(), fetchAllWorkflows()]);
   state.trackerData = tracker; state.allWorkflows = workflows;
   workflows.forEach(wf => { state.workflowCache[wf.submission_id]=wf; const a=state.allApps.find(x=>x.submission_id===wf.submission_id); if(a&&wf.status)a.status=wf.status; });
@@ -68,9 +68,9 @@ async function renderHomeDashboard() {
       : '—';
     const type = app.application_type || '';
     const typeBadge = type==='Established Company'
-      ? '<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>'
+      ? '<span class="pathway-type-badge badge-established" style="font-size:14px">Company</span>'
       : type==='Early Idea'
-      ? '<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>' : '';
+      ? '<span class="pathway-type-badge badge-early" style="font-size:14px">Idea</span>' : '';
     const chip = t.replied
       ? '<span class="sla-days-chip sla-done">&#10003; Replied</span>'
       : t.sla_breached
@@ -93,7 +93,7 @@ async function renderHomeDashboard() {
 
   const recentHtml = recent.map(app=>{
     const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
-    const typeBadge=app.application_type==='Established Company'?'<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>':'<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>';
+    const typeBadge=app.application_type==='Established Company'?'<span class="pathway-type-badge badge-established" style="font-size:14px">Company</span>':'<span class="pathway-type-badge badge-early" style="font-size:14px">Idea</span>';
     return '<div class="recent-item" onclick="'+goToApp(app.submission_id)+'">'
       +'<div class="recent-dot" style="background:'+dotColor(app.status)+'"></div>'
       +'<div class="recent-company">'+esc(app.company_name||app.founder_name||'(unnamed)')+'</div>'
@@ -114,12 +114,12 @@ async function renderHomeDashboard() {
       +'<div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
       +'<div class="indic-bar-count" style="color:'+color+'">'+cnt+'</div>'
       +'</div>';
-  }).join('') + (!screened.length?'<div style="color:var(--text-dim);font-size:13px;font-style:italic">No screened applications yet</div>':'');
+  }).join('') + (!screened.length?'<div style="color:var(--text-dim);font-size:14px;font-style:italic">No screened applications yet</div>':'');
 
   document.getElementById('homeContent').innerHTML = kpiHtml
     + '<div class="home-two-col">'
     +   '<div>'
-    +     sh('14-Day Reply Tracker', slaBreached.length?'<span style="font-size:12px;font-weight:700;color:var(--red);white-space:nowrap">'+slaBreached.length+' breached</span>':'')
+    +     sh('14-Day Reply Tracker', slaBreached.length?'<span style="font-size:14px;font-weight:700;color:var(--red);white-space:nowrap">'+slaBreached.length+' breached</span>':'')
     +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr><th>Company / Idea</th><th>Type</th><th>Submitted</th><th>Reply Status</th><th>Replied</th><th>Notes</th></tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
     +     sh('Recent Submissions')
     +     '<div class="recent-list">'+recentHtml+'</div>'

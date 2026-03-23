@@ -79,7 +79,7 @@ async function renderMtgContent(){
   else{
     const sid=app.submission_id;
     if(state.meeting.landscapeCache[sid]){el.innerHTML=buildMtgLandscapeTab(state.meeting.landscapeCache[sid],app);return;}
-    el.innerHTML='<div class="landscape-loading"><div class="loading-spinner lg"></div><span style="font-size:15px">Loading landscape…</span></div>';
+    el.innerHTML='<div class="landscape-loading"><div class="loading-spinner lg"></div><span style="font-size:18px">Loading landscape…</span></div>';
     const rows=await fetchLandscapeData(sid);state.meeting.landscapeCache[sid]=rows;el.innerHTML=buildMtgLandscapeTab(rows,app);
   }
 }
@@ -100,15 +100,15 @@ function buildMtgSummaryTab(app){
   const tmc = app.tmc_ecosystem_assessment || '';
 
   const sR = strengths.map(s=>`<div class="mtg-bullet-row"><span class="mtg-bico mtg-bico-g">▶</span><span class="mtg-btext">${esc(s)}</span></div>`).join('')
-    || '<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
+    || '<div style="font-size:18px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
   const cR = concerns.map(s=>`<div class="mtg-bullet-row"><span class="mtg-bico mtg-bico-r">▶</span><span class="mtg-btext">${esc(s)}</span></div>`).join('')
-    || '<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
+    || '<div style="font-size:18px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
 
   return `
     ${app.deck_summary ? `
     <div class="section-card" style="margin-bottom:20px">
       <div class="sc-label">Summary</div>
-      <div class="sc-text" style="font-size:16px">${esc(app.deck_summary)}</div>
+      <div class="sc-text" style="font-size:18px">${esc(app.deck_summary)}</div>
     </div>` : ''}
 
     ${app.overall_summary ? `
@@ -120,11 +120,11 @@ function buildMtgSummaryTab(app){
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
       <div class="section-card">
         <div class="sc-label">Problem</div>
-        <div class="sc-text" style="font-size:15px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div>
+        <div class="sc-text" style="font-size:18px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div>
       </div>
       <div class="section-card">
         <div class="sc-label">Solution</div>
-        <div class="sc-text" style="font-size:15px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div>
+        <div class="sc-text" style="font-size:18px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div>
       </div>
     </div>
 
@@ -134,14 +134,14 @@ function buildMtgSummaryTab(app){
         <div class="section-card"><div class="sc-label">Key Concerns</div>${cR}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:16px">
-        ${tmc?`<div class="section-card" style="border-left:3px solid var(--cyan)"><div class="sc-label" style="color:var(--sapphire)">TMC Ecosystem Connection</div><div class="sc-text" style="font-size:15px">${esc(tmc)}</div></div>`:''}
+        ${tmc?`<div class="section-card" style="border-left:3px solid var(--cyan)"><div class="sc-label" style="color:var(--sapphire)">TMC Ecosystem Connection</div><div class="sc-text" style="font-size:18px">${esc(tmc)}</div></div>`:''}
         ${app.regulatory_pathway?`<div class="section-card"><div class="sc-label">Regulatory Pathway</div><div class="sc-text" style="font-size:14px">${esc(app.regulatory_pathway)}</div></div>`:''}
       </div>
     </div>`;
 }
 function buildMtgApplicationTab(app){
   const milestones=app.upcoming_milestones?(typeof app.upcoming_milestones==='string'?app.upcoming_milestones.split('\n').filter(Boolean):Array.isArray(app.upcoming_milestones)?app.upcoming_milestones:[]):[];
-  const mItems=milestones.length?milestones.map(m=>`<div class="mtg-ms-item"><div class="mtg-ms-dot"></div><div class="mtg-ms-text">${esc(m.trim())}</div></div>`).join(''):'<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not provided</div>';
+  const mItems=milestones.length?milestones.map(m=>`<div class="mtg-ms-item"><div class="mtg-ms-dot"></div><div class="mtg-ms-text">${esc(m.trim())}</div></div>`).join(''):'<div style="font-size:18px;color:var(--text-dim);font-style:italic">Not provided</div>';
   const supportArr=app._raw?.support?(Array.isArray(app._raw.support)?app._raw.support:[app._raw.support]):[];
   const sTags=supportArr.length?supportArr.map(s=>`<span class="mtg-sup-tag">${esc(s)}</span>`).join(''):'<span style="color:var(--text-dim);font-size:14px;font-style:italic">Not specified</span>';
   const clinicians=app._raw?.clinicians||app._raw?.clincian_engagement||'';
@@ -151,8 +151,8 @@ function buildMtgApplicationTab(app){
   const nStr=nA?`$${Number(nA)>=1e6?(Number(nA)/1e6).toFixed(1)+'M':Number(nA)>=1e3?(Number(nA)/1e3).toFixed(0)+'K':nA} non-dilutive`:'';
   const rStr=[dStr,nStr].filter(Boolean).join(' + ')||app.raised_to_date||'—';
   return`<div class="mtg-app-grid">
-    <div class="section-card"><div class="sc-label">Problem</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_problem||app.problem_statement||'—')}"</div></div>
-    <div class="section-card"><div class="sc-label">Solution</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_solution||app.solution||'—')}"</div></div>
+    <div class="section-card"><div class="sc-label">Problem — In Their Words</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_problem||app.problem_statement||'—')}"</div></div>
+    <div class="section-card"><div class="sc-label">Solution — In Their Words</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_solution||app.solution||'—')}"</div></div>
     <div class="section-card"><div class="sc-label">Company Details</div>
       <div class="mtg-kv-row"><span class="mtg-kv-key">Type</span>${fv(app.application_type)}</div>
       <div class="mtg-kv-row"><span class="mtg-kv-key">Stage</span>${fv(app.development_stage)}</div>
@@ -177,7 +177,7 @@ function buildMtgAIReviewTab(app){
     const tags=hasSubs?d.subs.filter(s=>app[s.k]).map(s=>`<span class="mtg-rc-tag"><strong style="color:var(--text)">${s.l}:</strong> ${esc(app[s.k])}</span>`).join(''):'';
     return`<div class="mtg-rubric-card" data-s="${score}">
       <div class="mtg-rc-head"><div class="mtg-rc-dim">${dimLabels[d.key]||d.key}</div>
-        <span class="mtg-rc-score ${mtgScoreColorClass(score)}">${score}<span style="font-size:13px;font-weight:400;color:var(--text-dim)">/4</span></span></div>
+        <span class="mtg-rc-score ${mtgScoreColorClass(score)}">${score}<span style="font-size:14px;font-weight:400;color:var(--text-dim)">/4</span></span></div>
       ${tags?`<div class="mtg-rc-tags">${tags}</div>`:''}
       <div class="mtg-rc-text ${ratText?'':'empty'}">${ratText?esc(ratText):'<em style="color:var(--text-dim)">No rationale recorded yet</em>'}</div>
     </div>`;
@@ -195,8 +195,8 @@ function buildMtgAIReviewTab(app){
         ${comRisks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-com">Commercial</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join('')||'<div style="font-size:14px;color:var(--text-dim)">None identified</div>'}
       </div>
     </div>`:''}
-    ${app.notes_summary?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Analyst Notes</div><div class="sc-text" style="font-size:15px">${esc(app.notes_summary)}</div></div>`:''}
-    ${app.analyst_name||app.analysis_date?`<div style="font-size:13px;color:var(--text-dim);padding:8px 0">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>`:''}`;
+    ${app.notes_summary?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Analyst Notes</div><div class="sc-text" style="font-size:18px">${esc(app.notes_summary)}</div></div>`:''}
+    ${app.analyst_name||app.analysis_date?`<div style="font-size:14px;color:var(--text-dim);padding:8px 0">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>`:''}`;
 }
 
 function buildMtgLandscapeTab(rows,app){
