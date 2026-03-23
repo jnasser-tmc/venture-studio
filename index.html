@@ -1277,8 +1277,8 @@ function buildSummaryTab(app) {
 
   return `
     <div class="detail-grid">
-      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.problem_statement||'—')}</div></div>
-      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution||'—')}</div></div>
+      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
+      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.deck_solution_one_line||app.solution||'—')}</div></div>
     </div>
 
     <div class="detail-grid">
@@ -1310,18 +1310,9 @@ function buildSummaryTab(app) {
 
 function buildApplicationTab(app) {
   const toArr = v => !v ? [] : Array.isArray(v) ? v : String(v).split(',').map(s=>s.trim()).filter(Boolean);
-  const stageArr = toArr(app.development_stage), indArr = toArr(app.indication);
+  const stageArr = toArr(app.development_stage), indArr = toArr(app.indication), investArr = toArr(app.investment_stage);
   const dil = formatMoneyRaw(app.dilutive_funding), non = formatMoneyRaw(app.non_dilutive_funding);
   const nxt = app.next_raise ? String(app.next_raise) : null;
-  const raiseStr = [dil ? dil + ' dilutive' : '', non ? non + ' non-dilutive' : ''].filter(Boolean).join(' + ') || null;
-
-  const kv = (label, val) => {
-    if (!val) return '';
-    return `<div style="display:flex;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--border)">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-dim);width:110px;flex-shrink:0;padding-top:2px">${label}</div>
-      <div style="font-size:15px;color:var(--text);line-height:1.45;flex:1">${val}</div>
-    </div>`;
-  };
 
   const milestones = app.upcoming_milestones
     ? (Array.isArray(app.upcoming_milestones)
@@ -1334,60 +1325,64 @@ function buildApplicationTab(app) {
     : [];
 
   return `
-    ${(app.tally_description || app.tally_problem) ? `
-    <div class="card" style="margin-bottom:16px">
+    ${(app.tally_description) ? `
+    <div class="card">
       <div class="card-label">Company Description</div>
-      <div class="description-block" style="margin-top:6px">${esc(app.tally_description || app.tally_problem)}</div>
+      <div class="narrative-body" style="margin-top:4px">${esc(app.tally_description)}</div>
     </div>` : ''}
 
-    <div class="detail-grid" style="margin-bottom:16px">
+    <div class="detail-grid">
       <div class="card">
         <div class="card-label">Problem — In Their Words</div>
-        <div class="description-block" style="margin-top:6px">${esc(app.tally_problem || app.problem_statement || '—')}</div>
+        <div class="narrative-body" style="margin-top:4px">${esc(app.tally_problem || '—')}</div>
       </div>
       <div class="card">
         <div class="card-label">Solution — In Their Words</div>
-        <div class="description-block" style="margin-top:6px">${esc(app.tally_solution || app.solution || '—')}</div>
+        <div class="narrative-body" style="margin-top:4px">${esc(app.tally_solution || '—')}</div>
       </div>
     </div>
 
-    <div class="detail-grid" style="margin-bottom:0">
+    <div class="detail-grid">
       <div class="card">
-        <div class="card-label" style="margin-bottom:4px">Company Details</div>
-        ${kv('Type',        esc(app.application_type))}
-        ${kv('Stage',       stageArr.map(s=>`<span class="stage-tag" style="font-size:12px;padding:2px 8px">${esc(s)}</span>`).join('') || null)}
-        ${kv('Indication',  indArr.map(s=>`<span class="indic-tag" style="font-size:12px;padding:2px 8px">${esc(s)}</span>`).join('') || null)}
-        ${kv('HQ',          esc(app.headquarters))}
-        ${kv('Founded',     esc(app.founded))}
-        ${kv('FTEs',        app.ftes ? esc(String(app.ftes)) : null)}
-        ${kv('IP Status',   esc(app.ip_status))}
-        ${kv('Last Raise',  raiseStr ? esc(raiseStr) : null)}
-        ${kv('Next Raise',  nxt ? `<strong style="color:var(--indigo)">${esc(nxt)}</strong>` : null)}
-        ${app.email ? kv('Email', `<a href="mailto:${esc(app.email)}" style="color:var(--cyan)">${esc(app.email)}</a>`) : ''}
+        <div class="card-label">Company Details</div>
+        <div class="field-grid">
+          <div class="field-row"><div class="field-label">Type</div><div class="field-value">${esc(app.application_type)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">HQ</div><div class="field-value">${esc(app.headquarters)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">FTEs</div><div class="field-value">${app.ftes?esc(String(app.ftes)):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">Founded</div><div class="field-value">${esc(app.founded)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">IP Status</div><div class="field-value">${esc(app.ip_status)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">Email</div><div class="field-value">${app.email?`<a href="mailto:${esc(app.email)}" style="color:var(--cyan)">${esc(app.email)}</a>`:'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Dev Stage</div><div class="field-value">${stageArr.length?stageArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Inv Stage</div><div class="field-value">${investArr.length?investArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Indication</div><div class="field-value">${indArr.length?indArr.map(s=>`<span class="indic-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+        </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-label">Funding</div>
+          ${dil||non||nxt ? `<div class="money-row" style="margin-top:6px">
+            ${dil?`<div><div class="money-amount">${dil}</div><div class="money-label">Dilutive</div></div>`:''}
+            ${non?`<div><div class="money-amount">${non}</div><div class="money-label">Non-Dilutive</div></div>`:''}
+            ${nxt?`<div><div class="money-amount" style="color:var(--sapphire)">${esc(nxt)}</div><div class="money-label">Upcoming Raise</div></div>`:''}
+          </div>` : '<div class="field-empty">No funding data</div>'}
+        </div>
         ${supportArr.length ? `
         <div class="card">
-          <div class="card-label" style="margin-bottom:12px">Support Requested from TMC</div>
-          <div style="display:flex;flex-wrap:wrap;gap:7px">
-            ${supportArr.map(s=>`<span style="background:rgba(38,100,141,0.08);color:var(--sapphire);border:1px solid rgba(38,100,141,0.2);font-size:13px;font-weight:500;padding:4px 12px;border-radius:20px">${esc(s)}</span>`).join('')}
+          <div class="card-label">Support Requested from TMC</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">
+            ${supportArr.map(s=>`<span class="indic-tag">${esc(s)}</span>`).join('')}
           </div>
         </div>` : ''}
         ${milestones.length ? `
         <div class="card">
-          <div class="card-label" style="margin-bottom:8px">Upcoming Milestones</div>
-          ${milestones.map(m=>`
-          <div style="display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)">
-            <div style="width:8px;height:8px;border-radius:50%;background:var(--cyan);flex-shrink:0;margin-top:5px"></div>
-            <div style="font-size:14px;color:var(--text);line-height:1.5">${esc(m)}</div>
-          </div>`).join('')}
+          <div class="card-label">Upcoming Milestones</div>
+          <div class="list-items" style="margin-top:8px">
+            ${milestones.map(m=>`<div class="list-item"><div class="list-dot" style="background:var(--cyan)"></div><span>${esc(m)}</span></div>`).join('')}
+          </div>
         </div>` : ''}
-        ${!supportArr.length && !milestones.length ? `
-        <div class="card"><div class="card-label">Additional Info</div><div class="field-empty">No additional data provided</div></div>` : ''}
       </div>
     </div>`;
 }
-
 // ══════════════════════════════════════════
 // AI REVIEW TAB — notes_summary + analysis_date + estimate chips
 // ══════════════════════════════════════════
