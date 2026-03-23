@@ -157,17 +157,17 @@ function buildSummaryTab(app) {
 
   return `
     <div class="detail-grid">
-      <div class="card">
+      <div class="card summary-card">
         <div class="card-label">Summary</div>
         <div class="narrative-body" style="margin-top:4px">
           ${esc(app.deck_summary || '—')}
         </div>
       </div>
 
-      <div class="card">
+      <div class="card indication-card">
         <div class="card-label">Indication</div>
         <div class="narrative-body" style="margin-top:4px">
-          ${esc(app.rubric_indication || '—')}
+          ${esc(app.rubric_indication || app.indication || '—')}
         </div>
       </div>
     </div>

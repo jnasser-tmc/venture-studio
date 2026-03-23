@@ -133,7 +133,18 @@
     .section-heading { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
 
     /* ── SUMMARY TAB ── */
-   .radar-card {
+   /* ── SUMMARY HIERARCHY ── */
+
+   .summary-card .narrative-body {
+   font-size: 18px;
+   }
+
+   .indication-card .narrative-body {
+   font-size: 14px;
+   color: var(--text-dim);
+   }
+   
+    .radar-card {
    height: 340px;
    display: flex;
    flex-direction: column;
