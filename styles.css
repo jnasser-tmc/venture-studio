@@ -530,3 +530,27 @@
       font-size: 17px;
       line-height: 1.7;
       }
+
+    .summary-hero {
+      background: var(--indigo);
+      color: #fff;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      }
+
+      .summary-hero .card-label {
+      color: rgba(255,255,255,0.7);
+      }
+
+      .summary-hero .narrative-body {
+      color: #fff;
+      font-size: 18px;
+      line-height: 1.7;
+      }
+   
+    .summary-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      }
