@@ -151,8 +151,8 @@ function buildMtgApplicationTab(app){
   const nStr=nA?`$${Number(nA)>=1e6?(Number(nA)/1e6).toFixed(1)+'M':Number(nA)>=1e3?(Number(nA)/1e3).toFixed(0)+'K':nA} non-dilutive`:'';
   const rStr=[dStr,nStr].filter(Boolean).join(' + ')||app.raised_to_date||'—';
   return`<div class="mtg-app-grid">
-    <div class="section-card"><div class="sc-label">Problem — In Their Words</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_problem||app.problem_statement||'—')}"</div></div>
-    <div class="section-card"><div class="sc-label">Solution — In Their Words</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_solution||app.solution||'—')}"</div></div>
+    <div class="section-card"><div class="sc-label">Problem</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_problem||app.problem_statement||'—')}"</div></div>
+    <div class="section-card"><div class="sc-label">Solution</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_solution||app.solution||'—')}"</div></div>
     <div class="section-card"><div class="sc-label">Company Details</div>
       <div class="mtg-kv-row"><span class="mtg-kv-key">Type</span>${fv(app.application_type)}</div>
       <div class="mtg-kv-row"><span class="mtg-kv-key">Stage</span>${fv(app.development_stage)}</div>
