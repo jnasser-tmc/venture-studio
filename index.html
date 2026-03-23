@@ -146,11 +146,12 @@
           </div>
           <div class="ds-sep"></div>
           <span class="ds-label">Next Step</span>
-          <input class="ds-input" id="ds-next-step" type="text" placeholder="Enter next step…" style="width:260px" />
+          <input class="ds-input" id="ds-next-step" type="text" placeholder="Add a next step…" style="flex:1;min-width:160px" />
           <div class="ds-sep"></div>
           <span class="ds-label">Due</span>
-          <input class="ds-input" id="ds-due-date" type="date" style="width:145px" />
-          <button class="btn btn-primary" style="margin-left:auto;padding:6px 18px;font-size:13px" onclick="commitWorkflowSave()">Save</button>
+          <input class="ds-input" id="ds-due-date" type="date" />
+          <div class="ds-sep"></div>
+          <button class="btn btn-primary" style="padding:6px 14px;font-size:13px" onclick="commitWorkflowSave()">Save</button>
         </div>
         <div class="tab-bar">
           <button class="tab-btn active" id="tabBtnSummary" onclick="switchTab('summary')">
@@ -197,8 +198,77 @@
 </div>
 </div>
 
+<!-- ── MEETING VIEW ── -->
+<div class="view" id="viewMeeting">
+  <div id="mtg-sidebar">
+    <div class="mtg-sb-head">Cohort</div>
+    <div class="mtg-sb-item active" id="mtg-sb--1" onclick="mtgGoTo(-1)">
+      <div class="mtg-sb-name">Overview</div><div class="mtg-sb-ind">All Companies</div>
+    </div>
+    <div class="mtg-sb-divider"></div>
+    <div class="mtg-sb-head">Applications</div>
+  </div>
+  <div id="mtg-main">
+    <div id="mtg-co-header" style="display:none">
+      <div class="mtg-co-top">
+        <div style="flex:1;min-width:0">
+          <div class="mtg-co-name"    id="mtg-co-name"></div>
+          <div class="mtg-co-product" id="mtg-co-product"></div>
+          <div class="mtg-co-badges"  id="mtg-co-badges"></div>
+        </div>
+        <div style="text-align:center">
+          <div class="mtg-score-card">
+            <div><span class="mtg-score-num" id="mtg-score-num">—</span><span class="mtg-score-denom">/24</span></div>
+            <div class="mtg-score-lbl">Total Score</div>
+            <div class="mtg-conf-badge" id="mtg-conf-badge"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Meeting decision strip -->
+      <div class="decision-strip" id="mtg-decision-strip" style="display:none">
+        <span class="ds-label">Status</span>
+        <select class="ds-select" id="mtg-ds-status" onchange="onMtgDsStatusChange(this.value)" style="min-width:130px">
+          <option value="New">New</option>
+          <option value="In Review">In Review</option>
+          <option value="Initial Call">Initial Call</option>
+          <option value="Active Diligence">Active Diligence</option>
+          <option value="Deep Diligence">Deep Diligence</option>
+          <option value="Selected">Selected</option>
+          <option value="Pass">Pass</option>
+        </select>
+        <div class="ds-sep"></div>
+        <span class="ds-label">Next Step</span>
+        <input class="ds-input" id="mtg-ds-next-step" type="text" placeholder="Add a next step…" style="flex:1;min-width:140px" />
+        <div class="ds-sep"></div>
+        <span class="ds-label">Due</span>
+        <input class="ds-input" id="mtg-ds-due-date" type="date" />
+        <div class="ds-sep"></div>
+        <button class="btn btn-primary" style="padding:6px 14px;font-size:13px" onclick="commitMtgWorkflowSave()">Save</button>
+      </div>
+      <div id="mtg-tabs">
+        <button class="mtg-tab active" id="mtg-tab-0" onclick="setMtgTab(0)"><span class="mtg-tab-num">1</span> Summary</button>
+        <button class="mtg-tab"        id="mtg-tab-1" onclick="setMtgTab(1)"><span class="mtg-tab-num">2</span> Application</button>
+        <button class="mtg-tab"        id="mtg-tab-2" onclick="setMtgTab(2)"><span class="mtg-tab-num">3</span> AI Review</button>
+        <button class="mtg-tab"        id="mtg-tab-3" onclick="setMtgTab(3)"><span class="mtg-tab-num">4</span> Landscape</button>
+      </div>
+    </div>
+    <div id="mtg-tab-content"></div>
+  </div>
+</div>
+
+<div id="mtg-footer">
+  <button class="mtg-fn-btn" id="mtg-prev" onclick="mtgNavPrev()">← Back</button>
+  <div class="mtg-fn-center">
+    <div class="mtg-fn-dots" id="mtg-dots"></div>
+    <span class="mtg-fn-pos" id="mtg-pos"></span>
+    <div class="mtg-fn-tab-dots" id="mtg-tab-dots"></div>
+  </div>
+  <button class="mtg-fn-btn primary" id="mtg-next" onclick="mtgNavNext()">Next →</button>
+</div>
+
 <div class="toast" id="toast"></div>
 
+<!-- ── CONFIG MODAL (FIX: added cfgLogoUrl field) ── -->
 <div class="modal-overlay" id="configModal">
   <div class="modal">
     <div class="modal-title">⚙ Configure Data Sources</div>
@@ -211,17 +281,26 @@
       <input class="form-input" id="cfgSupabaseKey" type="password" placeholder="eyJ… (service_role key from Project Settings → API)" />
       <div style="margin-top:6px;font-size:13px;color:var(--text-dim)">⚠ Internal tool only — never expose this key publicly</div>
     </div>
+    <div style="border-top:1px solid var(--border);margin:16px 0;"></div>
+    <div class="form-group">
+      <label class="form-label">Logo URL <span style="font-weight:400;color:var(--text-dim)">(optional)</span></label>
+      <input class="form-input" id="cfgLogoUrl" type="text" placeholder="https://…/logo.png or logo.svg" />
+      <div style="margin-top:6px;font-size:13px;color:var(--text-dim)">Displays in the top-left header. Transparent PNG or SVG recommended.</div>
+    </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeConfig()">Cancel</button>
       <button class="btn btn-primary"   onclick="saveConfig()">Save &amp; Connect</button>
     </div>
   </div>
 </div>
+
 <script src="js/state.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/data.js"></script>
 <script src="js/review.js"></script>
 <script src="js/workflow.js"></script>
 <script src="js/dashboard.js"></script>
+<script src="js/meeting.js"></script>
 <script src="js/app.js"></script>
+</body>
 </html>

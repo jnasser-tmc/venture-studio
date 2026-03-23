@@ -163,8 +163,26 @@ function buildSummaryTab(app) {
     </div>` : ''}
 
     <div class="detail-grid">
-      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:18px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
-      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:18px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
+      <div class="card">
+        <div class="card-label">Problem Summary</div>
+        <div class="narrative-body" style="font-size:18px">
+          ${esc(app.problem_summary || '—')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Solution Summary</div>
+        <div class="narrative-body" style="font-size:18px">
+          ${esc(app.solution_summary || '—')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Recommendation</div>
+      <div class="narrative-body" style="font-size:18px">
+        ${esc(app.recommendation || '—')}
+      </div>
     </div>
 
     <div class="detail-grid">
@@ -211,6 +229,8 @@ function buildApplicationTab(app) {
     ? (Array.isArray(app._raw.support) ? app._raw.support : String(app._raw.support).split(',').map(s=>s.trim()).filter(Boolean))
     : [];
 
+  const fv = v => v ? `<div class="field-value">${esc(String(v))}</div>` : `<div class="field-value"><span class="field-empty">—</span></div>`;
+
   return `
     ${(app.tally_description) ? `
     <div class="card">
@@ -220,11 +240,11 @@ function buildApplicationTab(app) {
 
     <div class="detail-grid">
       <div class="card">
-        <div class="card-label">Problem — In Their Words</div>
+        <div class="card-label">Problem</div>
         <div class="narrative-body" style="margin-top:4px">${esc(app.tally_problem || '—')}</div>
       </div>
       <div class="card">
-        <div class="card-label">Solution — In Their Words</div>
+        <div class="card-label">Solution</div>
         <div class="narrative-body" style="margin-top:4px">${esc(app.tally_solution || '—')}</div>
       </div>
     </div>
@@ -233,11 +253,11 @@ function buildApplicationTab(app) {
       <div class="card">
         <div class="card-label">Company Details</div>
         <div class="field-grid">
-          <div class="field-row"><div class="field-label">Type</div><div class="field-value">${esc(app.application_type)||'<span class="field-empty">—</span>'}</div></div>
-          <div class="field-row"><div class="field-label">HQ</div><div class="field-value">${esc(app.headquarters)||'<span class="field-empty">—</span>'}</div></div>
-          <div class="field-row"><div class="field-label">FTEs</div><div class="field-value">${app.ftes?esc(String(app.ftes)):'<span class="field-empty">—</span>'}</div></div>
-          <div class="field-row"><div class="field-label">Founded</div><div class="field-value">${esc(app.founded)||'<span class="field-empty">—</span>'}</div></div>
-          <div class="field-row"><div class="field-label">IP Status</div><div class="field-value">${esc(app.ip_status)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">Type</div>${fv(app.application_type)}</div>
+          <div class="field-row"><div class="field-label">HQ</div>${fv(app.headquarters)}</div>
+          <div class="field-row"><div class="field-label">FTEs</div>${fv(app.ftes)}</div>
+          <div class="field-row"><div class="field-label">Founded</div>${fv(app.founded)}</div>
+          <div class="field-row"><div class="field-label">IP Status</div>${fv(app.ip_status)}</div>
           <div class="field-row"><div class="field-label">Email</div><div class="field-value">${app.email?`<a href="mailto:${esc(app.email)}" style="color:var(--cyan)">${esc(app.email)}</a>`:'<span class="field-empty">—</span>'}</div></div>
           <div class="field-row full"><div class="field-label">Dev Stage</div><div class="field-value">${stageArr.length?stageArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
           <div class="field-row full"><div class="field-label">Inv Stage</div><div class="field-value">${investArr.length?investArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
@@ -247,7 +267,8 @@ function buildApplicationTab(app) {
       <div style="display:flex;flex-direction:column;gap:16px">
         <div class="card">
           <div class="card-label">Funding</div>
-          ${dil||non||nxt ? `<div class="money-row" style="margin-top:6px">
+          ${dil||non||nxt ?
+          `<div class="money-row" style="margin-top:6px">
             ${dil?`<div><div class="money-amount">${dil}</div><div class="money-label">Dilutive</div></div>`:''}
             ${non?`<div><div class="money-amount">${non}</div><div class="money-label">Non-Dilutive</div></div>`:''}
             ${nxt?`<div><div class="money-amount" style="color:var(--sapphire)">${esc(nxt)}</div><div class="money-label">Upcoming Raise</div></div>`:''}
@@ -283,7 +304,6 @@ function buildAIReviewTab(app) {
   }).join('');
 
   const hasRationale = RUBRIC_DIMS.some(d=>app[d.rationale]);
-  const confColor = confClass(app.overall_confidence);
   const regRisks = Array.isArray(app.regulatory_risks)?app.regulatory_risks:[];
   const comRisks = Array.isArray(app.commercial_risks) ?app.commercial_risks :[];
 
@@ -297,43 +317,33 @@ function buildAIReviewTab(app) {
 
     ${app.tmc_ecosystem_assessment?`
     <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
-    <div class="card" style="margin-bottom:16px;border-left:3px solid var(--cyan)">
-      <div class="narrative-body" style="font-size:18px">${esc(app.tmc_ecosystem_assessment)}</div>
-    </div>`:''}
+    <div class="card" style="margin-bottom:20px;border-left:3px solid var(--cyan)">
+      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
+    </div>` : ''}
 
-    ${app.regulatory_pathway?`
-    <div class="section-heading">Regulatory Pathway</div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="narrative-body" style="font-size:18px">${esc(app.regulatory_pathway)}</div>
-    </div>`:''}
+    ${app.notes_summary?`
+    <div class="section-heading" style="margin-top:8px">Analyst Notes</div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="narrative-body" style="font-size:14px">${esc(app.notes_summary)}</div>
+    </div>` : ''}
 
     ${regRisks.length||comRisks.length?`
-    <div class="detail-grid" style="margin-bottom:16px">
+    <div class="section-heading" style="margin-top:8px">Risk Register</div>
+    <div class="detail-grid">
       <div class="card">
         <div class="card-label" style="color:#b07d00">Regulatory Risks</div>
-        <div class="list-items">${regRisks.map(r=>`<div class="list-item"><div class="list-dot dot-yellow"></div><span>${esc(r)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}</div>
+        <div class="list-items">${regRisks.map(r=>`<div class="list-item"><div class="list-dot dot-yellow"></div><span>${esc(r)}</span></div>`).join('')}</div>
       </div>
       <div class="card">
         <div class="card-label" style="color:var(--red)">Commercial Risks</div>
-        <div class="list-items">${comRisks.map(r=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(r)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}</div>
+        <div class="list-items">${comRisks.map(r=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(r)}</span></div>`).join('')}</div>
       </div>
-    </div>`:''}
+    </div>` : ''}
 
-    ${app.notes_summary?`
-    <div class="section-heading">Analyst Notes</div>
-    <div class="card" style="margin-bottom:16px;border-left:3px solid var(--border)">
-      <div class="narrative-body" style="font-size:18px">${esc(app.notes_summary)}</div>
-    </div>`:''}
-
-    ${app.overall_confidence?`
-    <div class="card" style="margin-bottom:20px">
-      <div class="card-label">Overall Confidence</div>
-      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <span class="conf-tag ${confColor}" style="font-size:18px;padding:6px 16px">${esc(app.overall_confidence)}</span>
-        ${app.analyst_name?`<span style="font-size:14px;color:var(--text-dim)">Analyst: ${esc(app.analyst_name)}</span>`:''}
-        ${app.analysis_date?`<span style="font-size:14px;color:var(--text-dim)">${esc(app.analysis_date)}</span>`:''}
-      </div>
-    </div>`:''}`;
+    ${app.analyst_name||app.analysis_date?`
+    <div class="analyst-footer">
+      <div style="font-size:13px;color:var(--text-dim)">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>
+    </div>` : ''}`;
 }
 
 
@@ -378,7 +388,8 @@ function updateTotalDisplay() {
 function commitSave() {
   const app=state.allApps.find(a=>a.submission_id===state.activeId); if (!app) return;
   const ns={};
-  RUBRIC_DIMS.forEach(d=>{const el=document.getElementById(`score-${d.key}`);ns[d.key]=el?Math.min(4,Math.max(1,parseInt(el.value)||1)):(app.scores?.[d.key]||1);});
+  // FIX: was Math.max(1,...)||1 — now consistent with input handler (min 0, not 1)
+  RUBRIC_DIMS.forEach(d=>{const el=document.getElementById(`score-${d.key}`);ns[d.key]=el?Math.min(4,Math.max(0,parseInt(el.value)||0)):(app.scores?.[d.key]||0);});
   ns.total=RUBRIC_DIMS.reduce((sum,d)=>sum+(ns[d.key]||0),0);
   saveApplication({...app,scores:ns});
 }

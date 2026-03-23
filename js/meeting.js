@@ -5,8 +5,9 @@
 // MEETING MODE
 // ─────────────────────────────────────────────────────────────
 function getMtgApps(){
-  const inAgenda  = [...allApps].filter(a => state.agendaSet.has(a.submission_id));
-  const notAgenda = [...allApps].filter(a => !state.agendaSet.has(a.submission_id)).sort((a,b)=>getTotal(b)-getTotal(a));
+  // FIX: was [...allApps] — bare allApps is undefined after state refactor
+  const inAgenda  = [...state.allApps].filter(a => state.agendaSet.has(a.submission_id));
+  const notAgenda = [...state.allApps].filter(a => !state.agendaSet.has(a.submission_id)).sort((a,b)=>getTotal(b)-getTotal(a));
   return [...inAgenda, ...notAgenda];
 }
 function buildMtgSidebar(){
@@ -204,14 +205,16 @@ function buildMtgLandscapeTab(rows,app){
   const soc=rows.find(r=>r.entry_type==='standard_of_care');
   const all=[...rows.filter(r=>r.entry_type==='direct'),...rows.filter(r=>r.entry_type==='indirect')];
   const assessment=rows.find(r=>r.entry_type==='competitive_assessment');
-  const compRows=all.map(c=>{const tl=c.entry_type==='direct'?'Direct':'Indirect',tc=c.entry_type==='direct'?'mtg-ct-direct':'mtg-ct-indirect';return`<tr><td><div class="mtg-comp-name">${esc(c.competitor_name||'—')}</div><span class="mtg-comp-type ${tc}">${tl}</span></td><td>${esc(c.funding_raised||'—')}</td><td>${esc(c.development_stage||'—')}</td><td>${esc(c.notes||c.mechanism_approach||'—')}</td></tr>`;}).join('');
-  const regRisks=Array.isArray(app.regulatory_risks)?app.regulatory_risks:[],comRisks=Array.isArray(app.commercial_risks)?app.commercial_risks:[];
-  const rI=regRisks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-reg">Reg</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join('')||'<div style="font-size:14px;color:var(--text-dim)">None identified</div>';
-  const cI=comRisks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-com">Commercial</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join('')||'<div style="font-size:14px;color:var(--text-dim)">None identified</div>';
-  return`
-    ${soc?`<div class="section-card" style="margin-bottom:20px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--indigo),var(--sapphire))"></div><div style="padding-left:8px"><div class="sc-label">Standard of Care Today</div><div class="sc-text">${esc(soc.soc_description||soc.notes||'—')}</div></div></div>`:''}
-    ${all.length?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Competitive Landscape</div><table class="mtg-comp-table"><thead><tr><th>Company</th><th>Funding</th><th>Stage</th><th>Context</th></tr></thead><tbody>${compRows}</tbody></table></div>`:''}
-    ${assessment?.assessment_text?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Competitive Assessment</div><div class="sc-text">${esc(assessment.assessment_text)}</div></div>`:''}
+  const compRows=all.map(c=>{
+    const tl=c.entry_type==='direct'?'Direct':'Indirect';
+    const tc=c.entry_type==='direct'?'var(--red)':'var(--sapphire)';
+    return`<div class="mtg-comp-row"><div class="mtg-comp-top"><div style="font-weight:700;font-size:18px">${esc(c.company_name||'Unknown')}</div><span style="font-size:14px;font-weight:700;color:${tc};background:${tc}1a;padding:3px 10px;border-radius:4px">${tl}</span></div>${c.mechanism_approach?`<div style="font-size:17px;color:var(--text-muted);margin-top:6px">${esc(c.mechanism_approach)}</div>`:''}</div>`;
+  }).join('');
+  const rI=Array.isArray(app.regulatory_risks)&&app.regulatory_risks.length?app.regulatory_risks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-reg">Reg</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join(''):'<div style="font-size:14px;color:var(--text-dim)">None identified</div>';
+  const cI=Array.isArray(app.commercial_risks)&&app.commercial_risks.length?app.commercial_risks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-com">Commercial</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join(''):'<div style="font-size:14px;color:var(--text-dim)">None identified</div>';
+  return`${soc?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Standard of Care</div><div class="sc-text" style="font-size:18px">${esc(soc.company_name||soc.mechanism_approach||'—')}</div>${soc.notes?`<div class="sc-text" style="margin-top:8px">${esc(soc.notes)}</div>`:''}</div>`:''}
+    ${all.length?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Competitive Landscape (${all.length})</div>${compRows}</div>`:''}
+    ${assessment?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Competitive Assessment</div><div class="sc-text">${esc(assessment.assessment_text)}</div></div>`:''}
     <div class="mtg-landscape-grid">
       <div class="section-card"><div class="sc-label">Regulatory Pathway</div>${app.regulatory_pathway?`<div class="sc-text" style="margin-bottom:16px">${esc(app.regulatory_pathway)}</div>`:''}<div class="sc-label" style="margin-top:4px">Regulatory Risks</div>${rI}</div>
       <div class="section-card"><div class="sc-label">Commercial Risks</div>${cI}</div>

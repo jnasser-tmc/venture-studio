@@ -100,6 +100,7 @@ function normalizeRow(row) {
     deck_how_it_works:     row.how_it_works,
     problem_summary:       row.problem_summary,
     solution_summary:      row.solution_summary,
+    recommendation:        row.recommendation,
     scores: {
       fit:           row.fit_for_accelerator_score || 0,
       tam:           row.future_tam_score          || 0,
