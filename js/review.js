@@ -374,50 +374,6 @@ function buildAIReviewTab(app) {
 }
 
 
-  const hasRationale = RUBRIC_DIMS.some(d=>app[d.rationale]);
-  const regRisks = Array.isArray(app.regulatory_risks)?app.regulatory_risks:[];
-  const comRisks = Array.isArray(app.commercial_risks) ?app.commercial_risks :[];
-
-  return `
-    ${app.overall_summary?`<div class="section-heading">Investment Summary</div><div class="narrative-card" style="margin-bottom:20px"><div class="narrative-body">${esc(app.overall_summary)}</div></div>`:''}
-
-    <div class="section-heading">Rubric Rationale</div>
-    ${hasRationale
-      ?`<div class="rationale-grid">${rationaleCards}</div>`
-      :`<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale recorded yet.</div></div>`}
-
-    ${app.tmc_ecosystem_assessment?`
-    <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
-    <div class="card" style="margin-bottom:20px;border-left:3px solid var(--cyan)">
-      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
-    </div>` : ''}
-
-    ${app.notes_summary?`
-    <div class="section-heading" style="margin-top:8px">Analyst Notes</div>
-    <div class="card" style="margin-bottom:20px">
-      <div class="narrative-body" style="font-size:14px">${esc(app.notes_summary)}</div>
-    </div>` : ''}
-
-    ${regRisks.length||comRisks.length?`
-    <div class="section-heading" style="margin-top:8px">Risk Register</div>
-    <div class="detail-grid">
-      <div class="card">
-        <div class="card-label" style="color:#b07d00">Regulatory Risks</div>
-        <div class="list-items">${regRisks.map(r=>`<div class="list-item"><div class="list-dot dot-yellow"></div><span>${esc(r)}</span></div>`).join('')}</div>
-      </div>
-      <div class="card">
-        <div class="card-label" style="color:var(--red)">Commercial Risks</div>
-        <div class="list-items">${comRisks.map(r=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(r)}</span></div>`).join('')}</div>
-      </div>
-    </div>` : ''}
-
-    ${app.analyst_name||app.analysis_date?`
-    <div class="analyst-footer">
-      <div style="font-size:13px;color:var(--text-dim)">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>
-    </div>` : ''}`;
-}
-
-
 function initRadarChart(app) {
   if (state.radarChart) { state.radarChart.destroy(); state.radarChart=null; }
   const ctx=document.getElementById('radarChart'); if (!ctx) return;
