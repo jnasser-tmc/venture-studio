@@ -134,7 +134,7 @@
 
     /* ── SUMMARY TAB ── */
    .radar-card {
-   height: 320px;
+   height: 340px;
    display: flex;
    flex-direction: column;
    }

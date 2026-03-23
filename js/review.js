@@ -305,13 +305,74 @@ function buildApplicationTab(app) {
 
 function buildAIReviewTab(app) {
   const rationaleCards = RUBRIC_DIMS.map(d => {
-    const score=app.scores?.[d.key]||0, ratText=app[d.rationale], hasSubs=d.subs.some(s=>app[s.k]);
-    return `<div class="rationale-card">
-      <div class="rationale-header"><span class="rationale-dim">${d.label}</span><span class="rationale-score">${score}<span class="denom">/4</span></span></div>
-      <div class="rationale-text ${ratText?'':'empty'}">${ratText?esc(ratText):'No rationale recorded yet'}</div>
-      ${hasSubs?`<div class="rationale-sub">${d.subs.filter(s=>app[s.k]).map(s=>`<span class="sub-chip"><strong>${s.l}:</strong> ${esc(app[s.k])}</span>`).join('')}</div>`:''}
+    const score = app.scores?.[d.key] || 0;
+    const ratText = app[d.rationale] || '';
+    const hasSubs = d.subs.some(s => app[s.k]);
+
+    const tags = hasSubs
+      ? d.subs
+          .filter(s => app[s.k])
+          .map(s => `<span class="mtg-rc-tag"><strong style="color:var(--text)">${s.l}:</strong> ${esc(app[s.k])}</span>`)
+          .join('')
+      : '';
+
+    return `<div class="mtg-rubric-card" data-s="${score}">
+      <div class="mtg-rc-head">
+        <div class="mtg-rc-dim">${d.label}</div>
+        <span class="mtg-rc-score ${mtgScoreColorClass(score)}">
+          ${score}<span style="font-size:14px;font-weight:400;color:var(--text-dim)">/4</span>
+        </span>
+      </div>
+      ${tags ? `<div class="mtg-rc-tags">${tags}</div>` : ''}
+      <div class="mtg-rc-text ${ratText ? '' : 'empty'}">
+        ${ratText ? esc(ratText) : '<em style="color:var(--text-dim)">No rationale recorded yet</em>'}
+      </div>
     </div>`;
   }).join('');
+
+  const hasRationale = RUBRIC_DIMS.some(d=>app[d.rationale]);
+  const regRisks = Array.isArray(app.regulatory_risks)?app.regulatory_risks:[];
+  const comRisks = Array.isArray(app.commercial_risks) ?app.commercial_risks :[];
+
+  return `
+    ${app.overall_summary?`<div class="section-heading">Investment Summary</div><div class="narrative-card" style="margin-bottom:20px"><div class="narrative-body">${esc(app.overall_summary)}</div></div>`:''}
+
+    <div class="section-heading">Rubric Rationale</div>
+    ${hasRationale
+      ?`<div class="mtg-rubric-grid">${rationaleCards}</div>`
+      :`<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale recorded yet.</div></div>`}
+
+    ${app.tmc_ecosystem_assessment?`
+    <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
+    <div class="card" style="margin-bottom:20px;border-left:3px solid var(--cyan)">
+      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
+    </div>` : ''}
+
+    ${app.notes_summary?`
+    <div class="section-heading" style="margin-top:8px">Analyst Notes</div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="narrative-body" style="font-size:14px">${esc(app.notes_summary)}</div>
+    </div>` : ''}
+
+    ${regRisks.length||comRisks.length?`
+    <div class="section-heading" style="margin-top:8px">Risk Register</div>
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label" style="color:#b07d00">Regulatory Risks</div>
+        <div class="list-items">${regRisks.map(r=>`<div class="list-item"><div class="list-dot dot-yellow"></div><span>${esc(r)}</span></div>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--red)">Commercial Risks</div>
+        <div class="list-items">${comRisks.map(r=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(r)}</span></div>`).join('')}</div>
+      </div>
+    </div>` : ''}
+
+    ${app.analyst_name||app.analysis_date?`
+    <div class="analyst-footer">
+      <div style="font-size:13px;color:var(--text-dim)">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>
+    </div>` : ''}`;
+}
+
 
   const hasRationale = RUBRIC_DIMS.some(d=>app[d.rationale]);
   const regRisks = Array.isArray(app.regulatory_risks)?app.regulatory_risks:[];
@@ -360,9 +421,43 @@ function buildAIReviewTab(app) {
 function initRadarChart(app) {
   if (state.radarChart) { state.radarChart.destroy(); state.radarChart=null; }
   const ctx=document.getElementById('radarChart'); if (!ctx) return;
-  state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:9},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:10}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
+  state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:3}]},
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: {
+      padding: {
+        top: 10,
+        right: 20,
+        bottom: 28,
+        left: 20
+      }
+    },
+    scales: {
+      r: {
+        min: 0,
+        max: 4,
+        ticks: {
+          stepSize: 1,
+          color: '#8fa3b8',
+          font: { size: 9 },
+          backdropColor: 'transparent'
+        },
+        grid: { color: '#dde3ec' },
+        pointLabels: {
+          color: '#4a6580',
+          font: { size: 10 },
+          padding: 8
+        },
+        angleLines: { color: '#dde3ec' }
+      }
+    },
+    plugins: {
+      legend: { display: false }
+    }
+  }
+  });
 }
-
 
 function updateRadarChart() {
   if (!state.radarChart) return;
