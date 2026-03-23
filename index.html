@@ -689,11 +689,12 @@
               <span id="ds-owner-display" style="color:var(--text-dim)">Assign…</span>
             </div>
             <div class="ds-owner-dropdown" id="ds-owner-dropdown">
-              ${['ER','GG','KJ','JS','JN','MN'].map(name=>`
-              <div class="ds-owner-option" onclick="toggleOwner('${name}')">
-                <div class="ds-owner-check" id="ds-owner-check-${name}"></div>
-                <span>${name}</span>
-              </div>`).join('')}
+              <div class="ds-owner-option" onclick="toggleOwner('ER')"><div class="ds-owner-check" id="ds-owner-check-ER"></div><span>ER</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('GG')"><div class="ds-owner-check" id="ds-owner-check-GG"></div><span>GG</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('KJ')"><div class="ds-owner-check" id="ds-owner-check-KJ"></div><span>KJ</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('JS')"><div class="ds-owner-check" id="ds-owner-check-JS"></div><span>JS</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('JN')"><div class="ds-owner-check" id="ds-owner-check-JN"></div><span>JN</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('MN')"><div class="ds-owner-check" id="ds-owner-check-MN"></div><span>MN</span></div>
             </div>
           </div>
           <div class="ds-sep"></div>
