@@ -205,42 +205,40 @@ function buildSummaryTab(app) {
   const tamStr=fmtB(app.tam_usd), samStr=fmtB(app.sam_usd), somStr=fmtB(app.som_usd);
 
   return `
-    <!-- ROW 1: FULL WIDTH SUMMARY -->
-    ${app.deck_summary ? `
-      <div class="summary-hero">
-        <div class="card-label">Summary</div>
-        <div class="narrative-body">${esc(app.deck_summary)}</div>
-      </div>
-    ` : ''}
+  ${app.deck_summary ? `
+    <div class="summary-hero">
+      <div class="card-label">Summary</div>
+      <div class="narrative-body">${esc(app.deck_summary)}</div>
+    </div>
+  ` : ''}
 
-    <!-- ROW 2: 3-COLUMN GRID -->
-    <div class="summary-grid-3">
-      <div class="card">
-        <div class="card-label">Indication</div>
-        <div class="narrative-body">${esc(app.rubric_indication || app.indication || '—')}</div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Problem</div>
-        <div class="narrative-body">
-          ${esc(app.problem_summary || app.deck_problem_one_line || app.problem_statement || '—')}
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Solution</div>
-        <div class="narrative-body">
-          ${esc(app.solution_summary || app.deck_solution_one_line || app.solution || '—')}
-        </div>
+  <div class="summary-grid-3">
+    <div class="card">
+      <div class="card-label">Indication</div>
+      <div class="narrative-body">
+        ${esc(app.rubric_indication || app.indication || '—')}
       </div>
     </div>
 
-    <div class="detail-grid">
-      <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
-      <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
+    <div class="card">
+      <div class="card-label">Problem</div>
+      <div class="narrative-body">
+        ${esc(app.problem_summary || app.deck_problem_one_line || app.problem_statement || '—')}
+      </div>
     </div>
-    
-  return 
+
+    <div class="card">
+      <div class="card-label">Solution</div>
+      <div class="narrative-body">
+        ${esc(app.solution_summary || app.deck_solution_one_line || app.solution || '—')}
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
+    <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
+  </div>
 
     ${tamStr||samStr||somStr||app.tam_value_estimate||app.market_statement ? `
     <div class="card" style="margin-bottom:16px">

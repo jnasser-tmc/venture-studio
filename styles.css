@@ -539,18 +539,29 @@
       margin-bottom: 16px;
       }
 
-      .summary-hero .card-label {
+    .summary-hero .card-label {
       color: rgba(255,255,255,0.7);
       }
 
-      .summary-hero .narrative-body {
+    .summary-hero .narrative-body {
       color: #fff;
       font-size: 18px;
       line-height: 1.7;
       }
-   
+
     .summary-grid-3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 16px;
+      margin-bottom: 16px;
+      }
+
+    .summary-grid-3 .card:first-child .narrative-body {
+      font-size: 15px;
+      color: var(--text-muted);
+      }
+
+    .summary-grid-3 .card:nth-child(2) .narrative-body,
+    .summary-grid-3 .card:nth-child(3) .narrative-body {
+      font-size: 16px;
       }
