@@ -1,0 +1,286 @@
+// =============================================================
+// data.js — Supabase connection, fetch, normalize, save
+// =============================================================
+
+
+function loadConfig() {
+  try { const s = localStorage.getItem(STORAGE_KEY); if (s) config = {...config,...JSON.parse(s)}; } catch(e) {}
+  document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
+  document.getElementById('cfgSupabaseKey').value = state.config.supabaseKey || '';
+  if (state.config.logoUrl) applyLogo(state.config.logoUrl);
+}
+
+
+function applyLogo(url) {
+  const img = document.getElementById('logoImg'), mark = document.getElementById('logoMark');
+  if (!img || !url) return;
+  img.src = url; img.style.display = 'block'; mark.classList.remove('hex-fallback');
+}
+
+
+function saveConfig() {
+  const url = document.getElementById('cfgSupabaseUrl').value.trim();
+  const key = document.getElementById('cfgSupabaseKey').value.trim();
+  const logoUrl = document.getElementById('cfgLogoUrl')?.value.trim() || '';
+  if (!url || !key) { showToast('Please enter both a Supabase URL and key', true); return; }
+  state.config.supabaseUrl = url; state.config.supabaseKey = key;
+  if (logoUrl) state.config.logoUrl = logoUrl;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  if (logoUrl) applyLogo(logoUrl);
+  closeConfig(); connectSupabase();
+  fetchApplications().then(() => renderHomeDashboard());
+}
+
+
+function openConfig() {
+  document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
+  document.getElementById('cfgSupabaseKey').value = state.config.supabaseKey || '';
+  const logoEl = document.getElementById('cfgLogoUrl'); if (logoEl) logoEl.value = state.config.logoUrl || '';
+  document.getElementById('configModal').classList.add('open');
+}
+
+
+function closeConfig() { document.getElementById('configModal').classList.remove('open'); }
+
+
+function connectSupabase() {
+  if (!state.config.supabaseUrl || !state.config.supabaseKey) return false;
+  try {
+    state.sbClient = supabase.createClient(state.config.supabaseUrl, state.config.supabaseKey, {
+      auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false,
+              storage:{ getItem:()=>null, setItem:()=>{}, removeItem:()=>{} } },
+      db: { schema:'public' }, global: { fetch: fetch.bind(globalThis) },
+    });
+    return true;
+  } catch(e) { showToast('Supabase connection failed: '+e.message, true); state.sbClient=null; return false; }
+}
+
+
+function normalizeRow(row) {
+  return {
+    submission_id:         row.submission_id,
+    created_at:            row.submitted_created_at || row.deck_created_at,
+    company_name:          row.company_name,
+    indication:            row.indications,
+    headquarters:          row.headquarters,
+    ftes:                  row.ftes,
+    founded:               row.founded,
+    application_type:      row.application_type,
+    development_stage:     row.development_stage,
+    ip_status:             row.ip_status,
+    investment_stage:      row.investment_stage,
+    founder_name:          row.respondent_name || [row.first_name, row.last_name].filter(Boolean).join(' '),
+    email:                 row.email,
+    tally_description:     row.description || row.tally_description,
+    tally_problem:         row.problem,
+    tally_solution:        row.tally_solution,
+    dilutive_funding:      row.dilutive_funding,
+    non_dilutive_funding:  row.non_dilutive_funding,
+    upcoming_milestones:   row.upcoming_milestones,
+    problem_statement:     row.rubric_problem_statement || row.problem_one_line || row.problem,
+    solution:              row.rubric_solution          || row.solution_one_line || row.tally_solution,
+    deck_summary:          row.deck_summary,
+    market_statement:      row.market_statement,
+    how_it_works:          row.how_it_works,
+    differentiators:       row.differentiators,
+    missing_sections:      row.missing_sections,
+    raised_to_date:        formatMoney(row.dilutive_funding, row.non_dilutive_funding),
+    next_raise:            row.tally_next_raise || row.rubric_next_raise,
+    tam_usd:               row.tam_usd,
+    sam_usd:               row.sam_usd,
+    som_usd:               row.som_usd,
+    market_size:           row.market_size,
+    deck_id:               row.deck_id,
+    deck_file_url:         row.deck_file_url || row.pitch_deck_url,
+    deck_status:           row.deck_status,
+    deck_confidence:       row.deck_confidence,
+    deck_area:             row.area,
+    deck_problem_one_line: row.problem_one_line,
+    deck_solution_one_line:row.solution_one_line,
+    deck_how_it_works:     row.how_it_works,
+    problem_summary:       row.problem_summary,
+    solution_summary:      row.solution_summary,
+    scores: {
+      fit:           row.fit_for_accelerator_score || 0,
+      tam:           row.future_tam_score          || 0,
+      time_horizon:  row.time_horizon_score        || 0,
+      team:          row.team_score                || 0,
+      data:          row.data_score                || 0,
+      differentiator:row.differentiator_score      || 0,
+      total:         row.overall_score             || 0,
+    },
+    fit_rationale:            row.fit_for_accelerator_rationale,
+    tam_rationale:            row.future_tam_rationale,
+    tam_value_estimate:       row.future_tam_value_estimate,
+    time_horizon_rationale:   row.time_horizon_rationale,
+    time_horizon_estimate:    row.time_horizon_years_estimate,
+    team_rationale:           row.team_rationale,
+    team_technical:           row.team_technical_strength,
+    team_experience:          row.team_experience_level,
+    data_rationale:           row.data_rationale,
+    data_strength:            row.data_current_strength,
+    data_path:                row.data_path_forward_clarity,
+    differentiator_rationale: row.differentiator_rationale,
+    differentiator_approach:  row.differentiator_approach_novelty,
+    differentiator_tech:      row.differentiator_tech_novelty,
+    key_strengths:            row.key_strengths  || [],
+    key_concerns:             row.key_concerns   || [],
+    overall_confidence:       row.overall_confidence || confidenceLabel(row.deck_confidence),
+    overall_summary:          row.overall_summary,
+    notes_summary:            row.notes_summary,
+    tmc_ecosystem_assessment: row.tmc_ecosystem_assessment,
+    regulatory_pathway:       row.regulatory_pathway,
+    regulatory_risks:         row.regulatory_risks || [],
+    commercial_risks:         row.commercial_risks || [],
+    status:                   row.pipeline_status || 'New',
+    diligence_stage:          row.diligence_stage || null,
+    analyst_name:             row.analyst_name,
+    analysis_date:            row.analysis_date,
+    _raw: row,
+  };
+}
+
+
+async function fetchApplications() {
+  if (!state.sbClient) { showNoConnection(); return; }
+  try {
+    const { data, error } = await state.sbClient.from('screening_full').select('*').order('submitted_created_at',{ascending:false});
+    if (error) throw error;
+    state.allApps = (data||[]).map(normalizeRow); updateStats(); renderQueue();
+  } catch(e) { showToast('Fetch error: '+e.message, true); showNoConnection(); }
+}
+
+
+async function saveApplication(app) {
+  if (!state.sbClient) {
+    showToast('Not connected — configure Supabase to save changes', true);
+    const idx = state.allApps.findIndex(a=>a.submission_id===app.submission_id);
+    if (idx>=0) state.allApps[idx]={...allApps[idx],...app};
+    updateStats(); renderQueue(); return;
+  }
+  try {
+    const s = app.scores||{};
+    const payload = {
+      submission_id:             app.submission_id,
+      company_name:              app.company_name,
+      indication:                app.indication,
+      problem_statement:         app.problem_statement,
+      solution:                  app.solution,
+      raised_to_date:            app.raised_to_date,
+      next_raise:                app.next_raise,
+      fit_for_accelerator_score: s.fit           ||null,
+      future_tam_score:          s.tam           ||null,
+      time_horizon_score:        s.time_horizon  ||null,
+      team_score:                s.team          ||null,
+      data_score:                s.data          ||null,
+      differentiator_score:      s.differentiator||null,
+      overall_score:             s.total         ||null,
+      key_strengths:             app.key_strengths||[],
+      key_concerns:              app.key_concerns ||[],
+      updated_at:                new Date().toISOString(),
+    };
+    const { error } = await state.sbClient.from('rubric_scores').upsert(payload,{onConflict:'submission_id'});
+    if (error) throw error;
+    await fetchApplications(); if (state.activeId) selectApp(state.activeId,true);
+    showToast('✓ Saved to Supabase');
+    document.getElementById('unsavedIndicator')?.classList.remove('visible');
+  } catch(e) { showToast('Save error: '+e.message, true); }
+}
+
+
+function showNoConnection() {
+  state.allApps = [];
+  ['statTotal','statNew','statReview','statDiligence','statAvg'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+  document.getElementById('queueList').innerHTML=`<div class="queue-empty" style="height:300px;flex-direction:column;gap:12px"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><div style="text-align:center"><div style="font-weight:600;color:var(--text-muted);margin-bottom:4px">Not connected</div><div style="font-size:13px;color:var(--text-dim)">Click ⚙ Configure to add your Supabase credentials</div></div><button class="btn btn-primary" style="font-size:13px;padding:8px 16px" onclick="openConfig()">⚙ Configure</button></div>`;
+}
+
+
+function updateStats() {
+  const total=state.allApps.length, newC=state.allApps.filter(a=>a.status==='New').length, revC=state.allApps.filter(a=>a.status==='In Review').length, dilC=state.allApps.filter(a=>a.diligence_stage).length;
+  const sc=state.allApps.map(a=>getTotal(a)).filter(s=>s>0), avg=sc.length?(sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1):'—';
+  document.getElementById('statTotal').textContent=total; document.getElementById('statNew').textContent=newC;
+  document.getElementById('statReview').textContent=revC; document.getElementById('statDiligence').textContent=dilC;
+  document.getElementById('statAvg').textContent=avg;
+}
+
+
+async function fetchLandscapeData(submissionId) {
+  if (!state.sbClient) return [];
+  try {
+    const { data, error } = await state.sbClient.from('competitive_landscape').select('*').eq('submission_id', submissionId).order('entry_type',{ascending:true});
+    if (error) throw error;
+    return data || [];
+  } catch(e) { showToast('Landscape fetch error: '+e.message, true); return []; }
+}
+
+
+async function fetchWorkflow(submissionId) {
+  if (!state.sbClient) return null;
+  try {
+    const { data, error } = await state.sbClient
+      .from('application_workflow')
+      .select('*')
+      .eq('submission_id', submissionId)
+      .maybeSingle();
+    if (error) throw error;
+    return data || null;
+  } catch(e) { console.warn('Workflow fetch:', e.message); return null; }
+}
+
+
+async function saveWorkflow(submissionId, fields) {
+  if (!state.sbClient) { showToast('Not connected', true); return; }
+  try {
+    const payload = { submission_id: submissionId, ...fields, updated_at: new Date().toISOString() };
+    const { error } = await state.sbClient
+      .from('application_workflow')
+      .upsert(payload, { onConflict: 'submission_id' });
+    if (error) throw error;
+    // Also sync pipeline_status to rubric_scores so screening_full view stays accurate
+    if (fields.status) {
+      await state.sbClient.from('rubric_scores')
+        .upsert({ submission_id: submissionId, pipeline_status: fields.status, updated_at: new Date().toISOString() },
+                { onConflict: 'submission_id' });
+    }
+    state.workflowCache[submissionId] = { ...(state.workflowCache[submissionId]||{}), ...payload };
+    showToast('✓ Workflow saved');
+    populateDecisionStrip(submissionId);
+    // refresh queue + stats
+    const idx = state.allApps.findIndex(a => a.submission_id === submissionId);
+    if (idx >= 0 && fields.status) state.allApps[idx].status = fields.status;
+    updateStats(); renderQueue();
+  } catch(e) { showToast('Workflow save error: ' + e.message, true); }
+}
+
+
+async function fetchAllWorkflows() {
+  if (!state.sbClient) return [];
+  try {
+    const { data, error } = await state.sbClient.from('application_workflow').select('*');
+    if (error) throw error;
+    return data || [];
+  } catch(e) { console.warn('Workflow list fetch:', e.message); return []; }
+}
+
+
+async function fetchTrackerData() {
+  if (!state.sbClient) return [];
+  try {
+    const{data,error}=await state.sbClient.from('submission_tracker_sla').select('*').order('submitted_at',{ascending:false});
+    if (error) throw error; return data||[];
+  } catch(e){console.warn('Tracker fetch error:',e.message);return[];}
+}
+
+
+async function toggleReplied(submissionId,newReplied){
+  if(!state.sbClient){showToast('Not connected',true);return;}
+  try{const{error}=await state.sbClient.from('submission_tracker').update({replied:newReplied,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);if(error)throw error;showToast(newReplied?'✓ Marked as replied':'Marked as not replied');await renderHomeDashboard();}
+  catch(e){showToast('Error: '+e.message,true);}
+}
+
+
+async function saveTrackerNote(submissionId,notes){
+  if(!state.sbClient)return;
+  try{await state.sbClient.from('submission_tracker').update({notes,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);}catch(e){console.warn('Note save error:',e.message);}
+}
+

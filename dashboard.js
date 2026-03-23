@@ -1,0 +1,134 @@
+// =============================================================
+// dashboard.js — Home dashboard rendering
+// =============================================================
+
+async function renderHomeDashboard() {
+  if (!state.sbClient&&state.config.supabaseUrl&&state.config.supabaseKey){connectSupabase();if(state.sbClient&&!state.allApps.length)await fetchApplications();}
+  if (!state.sbClient){document.getElementById('homeContent').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:14px;color:var(--text-dim)"><div style="font-size:16px;font-weight:600;color:var(--text-muted)">Not connected</div><div style="font-size:14px">Click ⚙ Configure to add your Supabase credentials</div><button class="btn btn-primary" onclick="openConfig()">⚙ Configure</button></div>';return;}
+  const [tracker, workflows] = await Promise.all([fetchTrackerData(), fetchAllWorkflows()]);
+  state.trackerData = tracker; state.allWorkflows = workflows;
+  workflows.forEach(wf => { state.workflowCache[wf.submission_id]=wf; const a=state.allApps.find(x=>x.submission_id===wf.submission_id); if(a&&wf.status)a.status=wf.status; });
+  const apps=state.allApps, wfMap={}; workflows.forEach(w=>{ wfMap[w.submission_id]=w; });
+  const now=new Date(), today=now.toISOString().slice(0,10);
+  const established=apps.filter(a=>a.application_type==='Established Company');
+  const earlyIdea=apps.filter(a=>a.application_type==='Early Idea');
+  const newApps=apps.filter(a=>a.status==='New');
+  const inDiligence=apps.filter(a=>['Active Diligence','Deep Diligence','Initial Call'].includes(a.status));
+  const passed=apps.filter(a=>a.status==='Pass');
+  const screened=apps.filter(a=>getTotal(a)>0);
+  const avgScore=screened.length?(screened.reduce((s,a)=>s+getTotal(a),0)/screened.length).toFixed(1):'—';
+  const inReview=apps.filter(a=>['In Review','Initial Call','Active Diligence','Deep Diligence'].includes(a.status));
+  const overdueTasks=inReview.filter(a=>{const dd=wfMap[a.submission_id]?.due_date;return dd&&dd<today;});
+  const noNextStep=inReview.filter(a=>!wfMap[a.submission_id]?.next_step);
+  const noOwner=inReview.filter(a=>!wfMap[a.submission_id]?.owner);
+  const staleApps=inReview.filter(a=>{const upd=wfMap[a.submission_id]?.updated_at||a.created_at;if(!upd)return false;return(now-new Date(upd))>14*864e5;});
+  const slaBreached=state.trackerData.filter(t=>t.sla_breached), slaWarning=state.trackerData.filter(t=>!t.replied&&!t.sla_breached&&(t.days_until_sla<=5));
+  const slaChip=t=>{if(t.replied)return'<span class="sla-days-chip sla-done">&#10003; Replied</span>';if(t.sla_breached)return'<span class="sla-days-chip sla-breach">&#9888; '+Math.abs(t.days_until_sla||0)+'d overdue</span>';if(t.days_until_sla<=5)return'<span class="sla-days-chip sla-warn">'+t.days_until_sla+'d left</span>';return'<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>';};
+  const indicMap={}; apps.forEach(a=>{if(!a.indication)return;a.indication.split(',').map(s=>s.trim()).filter(Boolean).forEach(ind=>{indicMap[ind]=(indicMap[ind]||0)+1;});});
+  const topIndics=Object.entries(indicMap).sort((a,b)=>b[1]-a[1]), maxIndic=topIndics[0]?.[1]||1;
+  const recent=[...apps].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+  const dotColor=s=>s==='Pass'?'var(--red)':['In Review','Initial Call'].includes(s)?'var(--cyan)':['Active Diligence','Deep Diligence'].includes(s)?'var(--may-green)':'var(--indigo)';
+  const goToApp=id=>"switchView('review');setTimeout(()=>selectApp('"+id+"'),100)";
+  const sh=(title,extra='')=>'<div class="home-section-head"><span class="home-section-title">'+title+'</span><div class="home-section-line"></div>'+extra+'</div>';
+
+  const kpiHtml = '<div class="kpi-strip">'
+    + '<div class="kpi-card info"><div class="kpi-num">'+apps.length+'</div><div class="kpi-label">Total Applications</div></div>'
+    + '<div class="kpi-card clickable info" onclick="switchView(\'review\')"><div class="kpi-num">'+established.length+'</div><div class="kpi-label">Established Companies</div></div>'
+    + '<div class="kpi-card clickable good" onclick="switchView(\'review\')"><div class="kpi-num">'+earlyIdea.length+'</div><div class="kpi-label">Early Ideas</div></div>'
+    + '<div class="kpi-card clickable info" onclick="switchView(\'review\')"><div class="kpi-num">'+newApps.length+'</div><div class="kpi-label">New</div></div>'
+    + '<div class="kpi-card good"><div class="kpi-num" style="color:var(--may-green)">'+inDiligence.length+'</div><div class="kpi-label">In Diligence</div></div>'
+    + '<div class="kpi-card '+(passed.length?'alert':'dim')+'"><div class="kpi-num" style="'+(passed.length?'color:var(--red)':'')+'">'+passed.length+'</div><div class="kpi-label">Passed</div></div>'
+    + '</div>';
+
+  const actionHtml = '<div class="action-grid">'
+    + '<div class="action-card ac-alert clickable" onclick="switchView(\'review\')"><div class="ac-num" style="'+(noNextStep.length?'color:var(--red)':'')+'">'+noNextStep.length+'</div><div class="ac-label">No Next Step</div><div class="ac-sub">In-review, no task</div></div>'
+    + '<div class="action-card ac-warn clickable" onclick="switchView(\'review\')"><div class="ac-num" style="'+(overdueTasks.length?'color:var(--red)':'')+'">'+overdueTasks.length+'</div><div class="ac-label">Overdue Tasks</div><div class="ac-sub">Past due date</div></div>'
+    + '<div class="action-card ac-dim clickable" onclick="switchView(\'review\')"><div class="ac-num">'+noOwner.length+'</div><div class="ac-label">No Owner</div><div class="ac-sub">Unassigned</div></div>'
+    + '<div class="action-card ac-good"><div class="ac-num" style="color:var(--may-green)">'+inDiligence.length+'</div><div class="ac-label">In Diligence</div><div class="ac-sub">All diligence stages</div></div>'
+    + '<div class="action-card ac-warn"><div class="ac-num" style="'+(staleApps.length?'color:var(--yellow)':'')+'">'+staleApps.length+'</div><div class="ac-label">Stale</div><div class="ac-sub">No update 14+ days</div></div>'
+    + '</div>';
+
+  // Build tracker rows from ALL apps, merging in tracker data where it exists
+  // Show unreplied first (sorted by submitted date), then replied
+  const trackerMap = {};
+  state.trackerData.forEach(t => { trackerMap[t.submission_id] = t; });
+
+  const unrepliedApps = apps.filter(a => {
+    const t = trackerMap[a.submission_id];
+    return !t || !t.replied;
+  });
+  const repliedApps = apps.filter(a => trackerMap[a.submission_id]?.replied);
+  const trackerApps = [...unrepliedApps, ...repliedApps];
+
+  const trackerRows = trackerApps.map(app => {
+    const t = trackerMap[app.submission_id] || {};
+    const name = app.company_name || app.founder_name || app.submission_id;
+    const dateStr = (t.submitted_at || app.created_at)
+      ? new Date(t.submitted_at || app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+      : '—';
+    const type = app.application_type || '';
+    const typeBadge = type==='Established Company'
+      ? '<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>'
+      : type==='Early Idea'
+      ? '<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>' : '';
+    const chip = t.replied
+      ? '<span class="sla-days-chip sla-done">&#10003; Replied</span>'
+      : t.sla_breached
+      ? '<span class="sla-days-chip sla-breach">&#9888; '+Math.abs(t.days_until_sla||0)+'d overdue</span>'
+      : t.days_until_sla != null && t.days_until_sla <= 5
+      ? '<span class="sla-days-chip sla-warn">'+t.days_until_sla+'d left</span>'
+      : t.days_until_sla != null
+      ? '<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>'
+      : '<span class="sla-days-chip sla-ok">Pending</span>';
+    const replied = !!t.replied;
+    return '<tr class="'+(t.sla_breached?'sla-breached':'')+'">'
+      +'<td style="font-weight:600;cursor:pointer" onclick="'+goToApp(app.submission_id)+'">'+esc(name)+'</td>'
+      +'<td>'+typeBadge+'</td>'
+      +'<td style="color:var(--text-dim)">'+dateStr+'</td>'
+      +'<td>'+chip+'</td>'
+      +'<td><button class="reply-toggle" onclick="toggleReplied(\''+app.submission_id+'\','+(!replied)+')"><div class="toggle-box '+(replied?'on':'')+'"></div><span>'+(replied?'Yes':'No')+'</span></button></td>'
+      +'<td><textarea class="notes-input" rows="1" placeholder="Add note..." onblur="saveTrackerNote(\''+app.submission_id+'\',this.value)">'+esc(t.notes||'')+'</textarea></td>'
+      +'</tr>';
+  }).join('') || '<tr><td colspan="6" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
+
+  const recentHtml = recent.map(app=>{
+    const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    const typeBadge=app.application_type==='Established Company'?'<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>':'<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>';
+    return '<div class="recent-item" onclick="'+goToApp(app.submission_id)+'">'
+      +'<div class="recent-dot" style="background:'+dotColor(app.status)+'"></div>'
+      +'<div class="recent-company">'+esc(app.company_name||app.founder_name||'(unnamed)')+'</div>'
+      +'<div class="recent-indication">'+esc(app.indication||'—')+'</div>'
+      +'<div class="recent-meta">'+typeBadge+'<span class="status-tag '+statusClass(app.status)+'">'+esc(app.status)+'</span><span class="recent-date">'+dateStr+'</span></div>'
+      +'</div>';
+  }).join('') || '<div style="padding:24px;text-align:center;color:var(--text-dim)">No submissions yet</div>';
+
+  const indicHtml = topIndics.length
+    ? topIndics.map(([ind,cnt])=>'<div class="indic-bar-row"><div class="indic-bar-label">'+esc(ind)+'</div><div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+Math.round((cnt/maxIndic)*100)+'%"></div></div><div class="indic-bar-count">'+cnt+'</div></div>').join('')
+    : '<div style="color:var(--text-dim);font-size:14px;text-align:center;padding:16px">No data</div>';
+
+  const confHtml = [['High','var(--may-green)'],['Medium','#d4a000'],['Low','var(--red)']].map(([level,color])=>{
+    const cnt=apps.filter(a=>a.overall_confidence===level).length;
+    const pct=screened.length?Math.round((cnt/screened.length)*100):0;
+    return '<div class="indic-bar-row">'
+      +'<div class="indic-bar-label" style="display:flex;align-items:center;gap:7px"><div style="width:9px;height:9px;border-radius:2px;background:'+color+';flex-shrink:0"></div>'+level+'</div>'
+      +'<div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
+      +'<div class="indic-bar-count" style="color:'+color+'">'+cnt+'</div>'
+      +'</div>';
+  }).join('') + (!screened.length?'<div style="color:var(--text-dim);font-size:13px;font-style:italic">No screened applications yet</div>':'');
+
+  document.getElementById('homeContent').innerHTML = kpiHtml
+    + '<div class="home-two-col">'
+    +   '<div>'
+    +     sh('14-Day Reply Tracker', slaBreached.length?'<span style="font-size:12px;font-weight:700;color:var(--red);white-space:nowrap">'+slaBreached.length+' breached</span>':'')
+    +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr><th>Company / Idea</th><th>Type</th><th>Submitted</th><th>Reply Status</th><th>Replied</th><th>Notes</th></tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
+    +     sh('Recent Submissions')
+    +     '<div class="recent-list">'+recentHtml+'</div>'
+    +   '</div>'
+    +   '<div>'
+    +     sh('Indication Breakdown')
+    +     '<div class="indic-bar-list" style="margin-bottom:24px">'+indicHtml+'</div>'
+    +     sh('Screened Confidence')
+    +     '<div class="indic-bar-list">'+confHtml+'</div>'
+    +   '</div>'
+    + '</div>';
+}

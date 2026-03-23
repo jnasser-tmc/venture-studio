@@ -1,0 +1,397 @@
+// =============================================================
+// review.js — Queue, application detail, all tab builders
+// =============================================================
+
+
+function setFilter(f, el) {
+  if (f==='__diligence__') {
+    state.activeFilter='__diligence__';
+    document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+    if (el) el.classList.add('active'); renderQueue(); return;
+  }
+  state.activeFilter=f; document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); renderQueue();
+}
+
+
+function renderQueue() {
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  const sort=document.getElementById('sortSelect').value;
+  let apps=state.allApps.filter(a=>{
+    const mf=state.activeFilter==='all'||(state.activeFilter==='__diligence__'?!!a.diligence_stage:a.status===state.activeFilter);
+    const ms=!search||(a.company_name||'').toLowerCase().includes(search)||(a.indication||'').toLowerCase().includes(search);
+    return mf&&ms;
+  });
+  apps=[...apps].sort((a,b)=>{
+    if(sort==='score-desc') return getTotal(b)-getTotal(a);
+    if(sort==='score-asc')  return getTotal(a)-getTotal(b);
+    if(sort==='date-desc')  return new Date(b.created_at||0)-new Date(a.created_at||0);
+    if(sort==='date-asc')   return new Date(a.created_at||0)-new Date(b.created_at||0);
+    if(sort==='name-asc')   return (a.company_name||'').localeCompare(b.company_name||'');
+    return 0;
+  });
+  state.filteredApps=apps;
+  const list=document.getElementById('queueList');
+  if (!apps.length){list.innerHTML='<div class="queue-empty"><p>No applications match</p></div>';return;}
+  list.innerHTML=apps.map(app=>{
+    const total=getTotal(app), pct=Math.round((total/24)*100);
+    const sCls=statusClass(app.status), cCls=confClass(app.overall_confidence);
+    const isActive=app.submission_id===state.activeId?'active':'';
+    const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    return `<div class="queue-card ${isActive}" onclick="selectApp('${app.submission_id}')">
+      <div class="card-top"><div class="card-company">${esc(app.company_name||app.founder_name||'Unnamed')}</div><div class="score-badge">${total}<span class="max">/24</span></div><div class="agenda-toggle ${state.agendaSet.has(app.submission_id)?'on':''}" title="${state.agendaSet.has(app.submission_id)?'Remove from agenda':'Add to agenda'}" onclick="event.stopPropagation();toggleAgenda('${app.submission_id}')"></div></div>
+      <div class="card-indication">${esc(app.indication||'—')}</div>
+      <div class="card-meta">
+        <span class="status-tag ${sCls}">${esc(app.status||'New')}</span>
+        ${app.diligence_stage?`<span class="diligence-badge ${app.diligence_stage==='Active Diligence'?'active-diligence':app.diligence_stage==='Deep Diligence'?'deep-diligence':''}">${esc(app.diligence_stage)}</span>`:''}
+        ${app.overall_confidence?`<span class="conf-tag ${cCls}">${esc(app.overall_confidence)}</span>`:''}
+        ${dateStr?`<span style="font-size:13px;color:var(--text-dim);margin-left:auto">${dateStr}</span>`:''}
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+
+async function selectApp(submissionId, preserveTab) {
+  state.activeId=submissionId; if (!preserveTab) state.activeTab='summary';
+  renderQueue();
+  const app=state.allApps.find(a=>a.submission_id===submissionId); if (!app) return;
+  document.getElementById('placeholderScreen').style.display='none';
+  document.getElementById('detailWrapper').classList.add('visible');
+  document.getElementById('dhCompanyName').textContent=app.company_name||'Unnamed Company';
+  document.getElementById('dhIndication').textContent=app.indication||'—';
+  document.getElementById('totalScoreNum').textContent=getTotal(app);
+  document.getElementById('unsavedIndicator').classList.remove('visible');
+  const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):'';
+  document.getElementById('dhMetaPills').innerHTML=[
+    app.founder_name   ?`<div class="meta-pill">👤 ${esc(app.founder_name)}</div>`:'',
+    app.raised_to_date ?`<div class="meta-pill"><strong>Raised:</strong> ${esc(app.raised_to_date)}</div>`:'',
+    app.next_raise     ?`<div class="meta-pill"><strong>Next:</strong> ${esc(app.next_raise)}</div>`:'',
+    app.development_stage?`<div class="meta-pill">${esc(app.development_stage)}</div>`:'',
+    app.headquarters   ?`<div class="meta-pill">📍 ${esc(app.headquarters)}</div>`:'',
+    dateStr            ?`<div class="meta-pill">${dateStr}</div>`:'',
+    app.deck_file_url  ?`<a class="meta-pill" href="${esc(app.deck_file_url)}" target="_blank" style="color:var(--cyan);text-decoration:none">📄 Pitch Deck ↗</a>`:'',
+  ].join('');
+  // Fetch workflow in parallel with landscape
+  const [landscapeRows, workflowData] = await Promise.all([
+    fetchLandscapeData(submissionId),
+    fetchWorkflow(submissionId),
+  ]);
+  state.workflowCache[submissionId] = workflowData || {};
+
+  document.getElementById('panelSummary').innerHTML     = buildSummaryTab(app);
+  document.getElementById('panelApplication').innerHTML = buildApplicationTab(app);
+  document.getElementById('panelAiReview').innerHTML    = buildAIReviewTab(app);
+  document.getElementById('panelLandscape').innerHTML   = buildLandscapeTab(landscapeRows, app);
+  document.getElementById('panelWorkflow').innerHTML    = buildWorkflowTab(app);
+  populateDecisionStrip(submissionId);
+  activateTab(state.activeTab); initRadarChart(app); bindRubricInputs(app);
+}
+
+
+function switchTab(tab) { state.activeTab=tab; activateTab(tab); }
+
+
+function activateTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  const m={'summary':'Summary','application':'Application','ai-review':'AiReview','landscape':'Landscape','workflow':'Workflow'};
+  if (m[tab]) { document.getElementById('tabBtn'+m[tab])?.classList.add('active'); document.getElementById('panel'+m[tab])?.classList.add('active'); }
+}
+
+
+function buildLandscapeTab(rows, app) {
+  if (!rows||!rows.length) return `<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:13px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div></div>`;
+  const soc=rows.find(r=>r.entry_type==='standard_of_care');
+  const directs=rows.filter(r=>r.entry_type==='direct');
+  const indirects=rows.filter(r=>r.entry_type==='indirect');
+  const assessment=rows.find(r=>r.entry_type==='competitive_assessment');
+  const parts=[];
+  if (soc) {
+    const dt=soc.soc_displacement_type||'', dl=dt==='complement'?'+ Complements SOC':dt==='displace'?'✕ Must Displace SOC':'', dc=dt==='displace'?'displace-displace':'displace-complement';
+    parts.push(`<div class="soc-card"><div class="soc-header"><div class="soc-title">Standard of Care</div><div class="soc-badges">${dl?`<span class="displacement-badge ${dc}">${esc(dl)}</span>`:''}${soc.soc_reimbursement_codes?`<span class="reimbursement-codes">${esc(soc.soc_reimbursement_codes)}</span>`:''}</div></div>${soc.mechanism_approach?`<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>`:''}${soc.soc_description?`<div class="soc-description">${esc(soc.soc_description)}</div>`:''}${soc.notes?`<div class="soc-notes">${esc(soc.notes)}</div>`:''}</div>`);
+  }
+  if (directs.length)   parts.push(`<div class="landscape-section-head"><span class="landscape-section-label">Direct Competitors</span><span class="competitor-count">${directs.length}</span></div><div class="competitor-grid">${directs.map(c=>buildCompetitorCard(c,'direct')).join('')}</div>`);
+  if (indirects.length) parts.push(`<div class="landscape-section-head"><span class="landscape-section-label">Indirect Competitors &amp; Adjacent Technologies</span><span class="competitor-count">${indirects.length}</span></div><div class="competitor-grid">${indirects.map(c=>buildCompetitorCard(c,'indirect')).join('')}</div>`);
+  if (assessment?.assessment_text) parts.push(`<div class="assessment-card"><div class="assessment-label">Competitive Assessment</div><div class="assessment-text">${esc(assessment.assessment_text)}</div></div>`);
+  return parts.join('');
+}
+
+
+function buildCompetitorCard(c, type) {
+  const sc=getStageClass(c.development_stage);
+  const nh=c.competitor_website?`<a href="${esc(c.competitor_website)}" target="_blank" rel="noopener">${esc(c.competitor_name||'—')}</a>`:esc(c.competitor_name||'—');
+  return `<div class="competitor-card ${type}"><div class="competitor-card-top"><div class="competitor-name">${nh}</div><div class="competitor-tags">${c.development_stage?`<span class="stage-chip ${sc}">${esc(c.development_stage)}</span>`:''}</div></div>${c.hq_location?`<div class="competitor-meta"><span class="comp-meta-chip">📍 ${esc(c.hq_location)}</span></div>`:''}${c.mechanism_approach?`<div class="competitor-mechanism">${esc(c.mechanism_approach)}</div>`:''}${c.funding_raised?`<div class="competitor-funding">💰 ${esc(c.funding_raised)}</div>`:''}${c.notes?`<div class="competitor-notes">${esc(c.notes)}</div>`:''}</div>`;
+}
+
+
+function getStageClass(s) {
+  if (!s) return 'stage-default'; const l=s.toLowerCase();
+  if (l.includes('commercial')||l.includes('public')) return 'stage-commercial';
+  if (l.includes('clinical')) return 'stage-clinical';
+  if (l.includes('pre'))      return 'stage-preclinical';
+  return 'stage-default';
+}
+
+
+function buildSummaryTab(app) {
+  const strengths = Array.isArray(app.key_strengths) ? app.key_strengths : [];
+  const concerns  = Array.isArray(app.key_concerns)  ? app.key_concerns  : [];
+
+  const rubricRows = RUBRIC_DIMS.map(d => {
+    const score = app.scores?.[d.key] || 0;
+    const pips  = [1,2,3,4].map(i=>`<div class="pip ${i<=score?'filled':''}"></div>`).join('');
+    const subTags = d.subs.filter(s=>app[s.k]).map(s=>`<span class="rubric-sub-chip"><strong>${s.l}:</strong> ${esc(app[s.k])}</span>`).join('');
+    return `<div class="rubric-row">
+      <span class="rubric-name">${d.label}</span>
+      <div class="rubric-pip-row" id="pips-${d.key}">${pips}</div>
+      <input class="rubric-score-input" type="number" min="0" max="4" value="${score}" id="score-${d.key}" data-dim="${d.key}" />
+      <span class="rubric-max">/4</span>
+      ${subTags ? `<div class="rubric-sub-tags">${subTags}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const fmtB = n => n?(n>=1e9?`$${(n/1e9).toFixed(1)}B`:n>=1e6?`$${(n/1e6).toFixed(0)}M`:`$${n}`):null;
+  const tamStr=fmtB(app.tam_usd), samStr=fmtB(app.sam_usd), somStr=fmtB(app.som_usd);
+
+  return `
+    ${app.deck_summary ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Summary</div>
+      <div class="narrative-body" style="margin-top:4px">${esc(app.deck_summary)}</div>
+    </div>` : ''}
+
+    <div class="detail-grid">
+      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
+      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="state.radarChart"></canvas></div>
+      <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
+    </div>
+
+    ${tamStr||samStr||somStr||app.tam_value_estimate||app.market_statement ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Market Sizing</div>
+      ${tamStr||samStr||somStr ? `<div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:${app.market_statement?'12px':'0'}">
+        ${tamStr?`<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">TAM — Deck</div></div>`:''}
+        ${samStr?`<div><div style="font-size:24px;font-weight:700;color:var(--sapphire)">${samStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SAM</div></div>`:''}
+        ${somStr?`<div><div style="font-size:22px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SOM</div></div>`:''}
+        ${app.tam_value_estimate?`<div style="margin-left:auto;text-align:right"><div style="font-size:14px;font-weight:600;color:var(--sapphire)">${esc(app.tam_value_estimate)}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Validated — Analyst</div></div>`:''}
+      </div>` : app.tam_value_estimate?`<div style="font-size:14px;font-weight:600;color:var(--sapphire);margin-bottom:8px">${esc(app.tam_value_estimate)}</div>`:''}
+      ${app.market_statement?`<div style="font-size:14px;line-height:1.6;color:var(--text-muted)">${esc(app.market_statement)}</div>`:''}
+    </div>` : ''}
+
+    <div class="detail-grid" style="margin-bottom:0">
+      <div class="card"><div class="card-label">Key Strengths</div>
+        <div class="list-items">${strengths.map(s=>`<div class="list-item"><div class="list-dot dot-green"></div><span>${esc(s)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">Not yet screened</span>'}</div>
+      </div>
+      <div class="card"><div class="card-label">Key Concerns</div>
+        <div class="list-items">${concerns.map(c=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(c)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">Not yet screened</span>'}</div>
+      </div>
+    </div>`;
+}
+
+
+function buildApplicationTab(app) {
+  const toArr = v => !v ? [] : Array.isArray(v) ? v : String(v).split(',').map(s=>s.trim()).filter(Boolean);
+  const stageArr = toArr(app.development_stage), indArr = toArr(app.indication), investArr = toArr(app.investment_stage);
+  const dil = formatMoneyRaw(app.dilutive_funding), non = formatMoneyRaw(app.non_dilutive_funding);
+  const nxt = app.next_raise ? String(app.next_raise) : null;
+
+  const milestones = app.upcoming_milestones
+    ? (Array.isArray(app.upcoming_milestones)
+        ? app.upcoming_milestones
+        : String(app.upcoming_milestones).split(/\n/).map(s=>s.replace(/^\s*-\s*/,'').trim()).filter(Boolean))
+    : [];
+
+  const supportArr = app._raw?.support
+    ? (Array.isArray(app._raw.support) ? app._raw.support : String(app._raw.support).split(',').map(s=>s.trim()).filter(Boolean))
+    : [];
+
+  return `
+    ${(app.tally_description) ? `
+    <div class="card">
+      <div class="card-label">Company Description</div>
+      <div class="narrative-body" style="margin-top:4px">${esc(app.tally_description)}</div>
+    </div>` : ''}
+
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Problem — In Their Words</div>
+        <div class="narrative-body" style="margin-top:4px">${esc(app.tally_problem || '—')}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Solution — In Their Words</div>
+        <div class="narrative-body" style="margin-top:4px">${esc(app.tally_solution || '—')}</div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Company Details</div>
+        <div class="field-grid">
+          <div class="field-row"><div class="field-label">Type</div><div class="field-value">${esc(app.application_type)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">HQ</div><div class="field-value">${esc(app.headquarters)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">FTEs</div><div class="field-value">${app.ftes?esc(String(app.ftes)):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">Founded</div><div class="field-value">${esc(app.founded)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">IP Status</div><div class="field-value">${esc(app.ip_status)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">Email</div><div class="field-value">${app.email?`<a href="mailto:${esc(app.email)}" style="color:var(--cyan)">${esc(app.email)}</a>`:'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Dev Stage</div><div class="field-value">${stageArr.length?stageArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Inv Stage</div><div class="field-value">${investArr.length?investArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Indication</div><div class="field-value">${indArr.length?indArr.map(s=>`<span class="indic-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-label">Funding</div>
+          ${dil||non||nxt ? `<div class="money-row" style="margin-top:6px">
+            ${dil?`<div><div class="money-amount">${dil}</div><div class="money-label">Dilutive</div></div>`:''}
+            ${non?`<div><div class="money-amount">${non}</div><div class="money-label">Non-Dilutive</div></div>`:''}
+            ${nxt?`<div><div class="money-amount" style="color:var(--sapphire)">${esc(nxt)}</div><div class="money-label">Upcoming Raise</div></div>`:''}
+          </div>` : '<div class="field-empty">No funding data</div>'}
+        </div>
+        ${supportArr.length ? `
+        <div class="card">
+          <div class="card-label">Support Requested from TMC</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">
+            ${supportArr.map(s=>`<span class="indic-tag">${esc(s)}</span>`).join('')}
+          </div>
+        </div>` : ''}
+        ${milestones.length ? `
+        <div class="card">
+          <div class="card-label">Upcoming Milestones</div>
+          <div class="list-items" style="margin-top:8px">
+            ${milestones.map(m=>`<div class="list-item"><div class="list-dot" style="background:var(--cyan)"></div><span>${esc(m)}</span></div>`).join('')}
+          </div>
+        </div>` : ''}
+      </div>
+    </div>`;
+}
+
+
+function buildAIReviewTab(app) {
+  const rationaleCards = RUBRIC_DIMS.map(d => {
+    const score=app.scores?.[d.key]||0, ratText=app[d.rationale], hasSubs=d.subs.some(s=>app[s.k]);
+    return `<div class="rationale-card">
+      <div class="rationale-header"><span class="rationale-dim">${d.label}</span><span class="rationale-score">${score}<span class="denom">/4</span></span></div>
+      <div class="rationale-text ${ratText?'':'empty'}">${ratText?esc(ratText):'No rationale recorded yet'}</div>
+      ${hasSubs?`<div class="rationale-sub">${d.subs.filter(s=>app[s.k]).map(s=>`<span class="sub-chip"><strong>${s.l}:</strong> ${esc(app[s.k])}</span>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const hasRationale = RUBRIC_DIMS.some(d=>app[d.rationale]);
+  const confColor = confClass(app.overall_confidence);
+  const regRisks = Array.isArray(app.regulatory_risks)?app.regulatory_risks:[];
+  const comRisks = Array.isArray(app.commercial_risks) ?app.commercial_risks :[];
+
+  return `
+    ${app.overall_summary?`<div class="section-heading">Investment Summary</div><div class="narrative-card" style="margin-bottom:20px"><div class="narrative-body">${esc(app.overall_summary)}</div></div>`:''}
+
+    <div class="section-heading">Rubric Rationale</div>
+    ${hasRationale
+      ?`<div class="rationale-grid">${rationaleCards}</div>`
+      :`<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale recorded yet.</div></div>`}
+
+    ${app.tmc_ecosystem_assessment?`
+    <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
+    <div class="card" style="margin-bottom:16px;border-left:3px solid var(--cyan)">
+      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
+    </div>`:''}
+
+    ${app.regulatory_pathway?`
+    <div class="section-heading">Regulatory Pathway</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="narrative-body" style="font-size:15px">${esc(app.regulatory_pathway)}</div>
+    </div>`:''}
+
+    ${regRisks.length||comRisks.length?`
+    <div class="detail-grid" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-label" style="color:#b07d00">Regulatory Risks</div>
+        <div class="list-items">${regRisks.map(r=>`<div class="list-item"><div class="list-dot dot-yellow"></div><span>${esc(r)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}</div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--red)">Commercial Risks</div>
+        <div class="list-items">${comRisks.map(r=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(r)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}</div>
+      </div>
+    </div>`:''}
+
+    ${app.notes_summary?`
+    <div class="section-heading">Analyst Notes</div>
+    <div class="card" style="margin-bottom:16px;border-left:3px solid var(--border)">
+      <div class="narrative-body" style="font-size:14px">${esc(app.notes_summary)}</div>
+    </div>`:''}
+
+    ${app.overall_confidence?`
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-label">Overall Confidence</div>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <span class="conf-tag ${confColor}" style="font-size:15px;padding:6px 16px">${esc(app.overall_confidence)}</span>
+        ${app.analyst_name?`<span style="font-size:14px;color:var(--text-dim)">Analyst: ${esc(app.analyst_name)}</span>`:''}
+        ${app.analysis_date?`<span style="font-size:13px;color:var(--text-dim)">${esc(app.analysis_date)}</span>`:''}
+      </div>
+    </div>`:''}`;
+}
+
+
+function initRadarChart(app) {
+  if (state.radarChart) { state.radarChart.destroy(); state.radarChart=null; }
+  const ctx=document.getElementById('state.radarChart'); if (!ctx) return;
+  state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:4}]},options:{responsive:true,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:10},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:11}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
+}
+
+
+function updateRadarChart() {
+  if (!state.radarChart) return;
+  state.radarChart.data.datasets[0].data=RUBRIC_DIMS.map(d=>{const el=document.getElementById(`score-${d.key}`);return el?Math.min(4,Math.max(0,parseInt(el.value)||0)):0;});
+  state.radarChart.update();
+}
+
+
+function bindRubricInputs(app) {
+  RUBRIC_DIMS.forEach(d=>{
+    const el=document.getElementById(`score-${d.key}`); if (!el) return;
+    el.addEventListener('input',()=>{
+      const val=Math.min(4,Math.max(0,parseInt(el.value)||0));
+      el.value=val; updatePips(d.key,val); updateTotalDisplay(); updateRadarChart();
+      document.getElementById('unsavedIndicator')?.classList.add('visible');
+    });
+  });
+}
+
+
+function updatePips(dim, score) {
+  const c=document.getElementById(`pips-${dim}`); if (!c) return;
+  c.innerHTML=[1,2,3,4].map(i=>`<div class="pip ${i<=score?'filled':''}"></div>`).join('');
+}
+
+
+function updateTotalDisplay() {
+  const total=RUBRIC_DIMS.reduce((sum,d)=>{const el=document.getElementById(`score-${d.key}`);return sum+(el?Math.min(4,Math.max(0,parseInt(el.value)||0)):0);},0);
+  const el=document.getElementById('totalScoreNum'); if (el) el.textContent=total;
+}
+
+
+function commitSave() {
+  const app=state.allApps.find(a=>a.submission_id===state.activeId); if (!app) return;
+  const ns={};
+  RUBRIC_DIMS.forEach(d=>{const el=document.getElementById(`score-${d.key}`);ns[d.key]=el?Math.min(4,Math.max(1,parseInt(el.value)||1)):(app.scores?.[d.key]||1);});
+  ns.total=RUBRIC_DIMS.reduce((sum,d)=>sum+(ns[d.key]||0),0);
+  saveApplication({...app,scores:ns});
+}
+
+
+function refreshDetail() { if (state.activeId) selectApp(state.activeId,true); }
+
+
+// ─────────────────────────────────────────────────────────────
+// AGENDA TOGGLE
+// ─────────────────────────────────────────────────────────────
+function toggleAgenda(submissionId) {
+  if (state.agendaSet.has(submissionId)) state.agendaSet.delete(submissionId);
+  else state.agendaSet.add(submissionId);
+  renderQueue();
+}
