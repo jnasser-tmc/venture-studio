@@ -103,21 +103,70 @@ function activateTab(tab) {
 
 function buildLandscapeTab(rows, app) {
   if (!rows||!rows.length) return `<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:14px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div></div>`;
-  const soc=rows.find(r=>r.entry_type==='standard_of_care');
-  const directs=rows.filter(r=>r.entry_type==='direct');
-  const indirects=rows.filter(r=>r.entry_type==='indirect');
-  const assessment=rows.find(r=>r.entry_type==='competitive_assessment');
-  const parts=[];
-  if (soc) {
-    const dt=soc.soc_displacement_type||'', dl=dt==='complement'?'+ Complements SOC':dt==='displace'?'✕ Must Displace SOC':'', dc=dt==='displace'?'displace-displace':'displace-complement';
-    parts.push(`<div class="soc-card"><div class="soc-header"><div class="soc-title">Standard of Care</div><div class="soc-badges">${dl?`<span class="displacement-badge ${dc}">${esc(dl)}</span>`:''}${soc.soc_reimbursement_codes?`<span class="reimbursement-codes">${esc(soc.soc_reimbursement_codes)}</span>`:''}</div></div>${soc.mechanism_approach?`<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>`:''}${soc.soc_description?`<div class="soc-description">${esc(soc.soc_description)}</div>`:''}${soc.notes?`<div class="soc-notes">${esc(soc.notes)}</div>`:''}</div>`);
+
+  const soc = rows.find(r=>r.entry_type==='standard_of_care');
+  const directs = rows.filter(r=>r.entry_type==='direct');
+  const indirects = rows.filter(r=>r.entry_type==='indirect');
+  const assessment = rows.find(r=>r.entry_type==='competitive_assessment');
+
+  const parts = [];
+
+  if (assessment?.assessment_text) {
+    parts.push(`
+      <div class="assessment-card">
+        <div class="assessment-label">Competitive Assessment</div>
+        <div class="assessment-text">${esc(assessment.assessment_text)}</div>
+      </div>
+    `);
   }
-  if (directs.length)   parts.push(`<div class="landscape-section-head"><span class="landscape-section-label">Direct Competitors</span><span class="competitor-count">${directs.length}</span></div><div class="competitor-grid">${directs.map(c=>buildCompetitorCard(c,'direct')).join('')}</div>`);
-  if (indirects.length) parts.push(`<div class="landscape-section-head"><span class="landscape-section-label">Indirect Competitors &amp; Adjacent Technologies</span><span class="competitor-count">${indirects.length}</span></div><div class="competitor-grid">${indirects.map(c=>buildCompetitorCard(c,'indirect')).join('')}</div>`);
-  if (assessment?.assessment_text) parts.push(`<div class="assessment-card"><div class="assessment-label">Competitive Assessment</div><div class="assessment-text">${esc(assessment.assessment_text)}</div></div>`);
+
+  if (soc) {
+    const dt=soc.soc_displacement_type||'',
+          dl=dt==='complement'?'+ Complements SOC':dt==='displace'?'✕ Must Displace SOC':'',
+          dc=dt==='displace'?'displace-displace':'displace-complement';
+
+    parts.push(`
+      <div class="soc-card">
+        <div class="soc-header">
+          <div class="soc-title">Standard of Care</div>
+          <div class="soc-badges">
+            ${dl?`<span class="displacement-badge ${dc}">${esc(dl)}</span>`:''}
+            ${soc.soc_reimbursement_codes?`<span class="reimbursement-codes">${esc(soc.soc_reimbursement_codes)}</span>`:''}
+          </div>
+        </div>
+        ${soc.mechanism_approach?`<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>`:''}
+        ${soc.soc_description?`<div class="soc-description">${esc(soc.soc_description)}</div>`:''}
+        ${soc.notes?`<div class="soc-notes">${esc(soc.notes)}</div>`:''}
+      </div>
+    `);
+  }
+
+  if (directs.length) {
+    parts.push(`
+      <div class="landscape-section-head">
+        <span class="landscape-section-label">Direct Competitors</span>
+        <span class="competitor-count">${directs.length}</span>
+      </div>
+      <div class="competitor-grid">
+        ${directs.map(c=>buildCompetitorCard(c,'direct')).join('')}
+      </div>
+    `);
+  }
+
+  if (indirects.length) {
+    parts.push(`
+      <div class="landscape-section-head">
+        <span class="landscape-section-label">Indirect Competitors &amp; Adjacent Technologies</span>
+        <span class="competitor-count">${indirects.length}</span>
+      </div>
+      <div class="competitor-grid">
+        ${indirects.map(c=>buildCompetitorCard(c,'indirect')).join('')}
+      </div>
+    `);
+  }
+
   return parts.join('');
 }
-
 
 function buildCompetitorCard(c, type) {
   const sc=getStageClass(c.development_stage);
@@ -185,13 +234,6 @@ function buildSummaryTab(app) {
         <div class="narrative-body" style="font-size:18px">
           ${esc(app.solution_summary || '—')}
         </div>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-label">Recommendation</div>
-      <div class="narrative-body" style="font-size:18px">
-        ${esc(app.recommendation || '—')}
       </div>
     </div>
 
@@ -341,11 +383,11 @@ function buildAIReviewTab(app) {
     ${hasRationale
       ?`<div class="mtg-rubric-grid">${rationaleCards}</div>`
       :`<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale recorded yet.</div></div>`}
-
+      
     ${app.tmc_ecosystem_assessment?`
     <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
     <div class="card" style="margin-bottom:20px;border-left:3px solid var(--cyan)">
-      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
+      <div class="narrative-body" style="font-size:16px">${esc(app.tmc_ecosystem_assessment)}</div>
     </div>` : ''}
 
     ${app.notes_summary?`
@@ -367,9 +409,15 @@ function buildAIReviewTab(app) {
       </div>
     </div>` : ''}
 
+    ${app.recommendation ? `
+    <div class="section-heading">Recommendation</div>
+    <div class="narrative-card" style="margin-bottom:20px">
+      <div class="narrative-body">${esc(app.recommendation)}</div>
+    </div>` : ''}
+
     ${app.analyst_name||app.analysis_date?`
     <div class="analyst-footer">
-      <div style="font-size:13px;color:var(--text-dim)">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>
+      <div style="font-size:16px;color:var(--text-dim)">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>
     </div>` : ''}`;
 }
 
