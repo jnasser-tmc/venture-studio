@@ -578,3 +578,20 @@
     .summary-grid-3 .card:nth-child(3) .narrative-body {
       font-size: 16px;
       }
+
+    .navy-block {
+      background: #0f2a44; /* deep navy */
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      border-left: 4px solid #2f6fed; /* subtle accent */
+      }
+
+    .navy-block h3 {
+      color: #ffffff;
+      margin-bottom: 8px;
+      }
+
+    .navy-block p {
+      color: rgba(255,255,255,0.9);
+      }
