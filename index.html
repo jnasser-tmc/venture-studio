@@ -145,7 +145,7 @@
     .rubric-sub-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-left: 4px; }
     .rubric-sub-chip { font-size: 11px; padding: 2px 7px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
     .rubric-sub-chip strong { color: var(--text); }
-    .narrative-card { background: #f7fafd; border: 1px solid #d0dde8; border-left: 4px solid var(--sapphire); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .narrative-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
     .narrative-body { font-size: 15px; line-height: 1.7; color: var(--text-muted); }
     .list-items { display: flex; flex-direction: column; gap: 9px; }
     .list-item { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
@@ -429,7 +429,7 @@
     #mtg-tab-content .section-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; margin-bottom: 0; }
     #mtg-tab-content .sc-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
     #mtg-tab-content .sc-text  { font-size: 16px; line-height: 1.75; color: var(--text); }
-    #mtg-tab-content .tmc-block { background: #E8F1F7; border: 1px solid rgba(25,71,102,0.18); border-radius: 10px; padding: 18px 22px; }
+    #mtg-tab-content .tmc-block { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--cyan); border-radius: 8px; padding: 18px 22px; }
     #mtg-tab-content .tmc-block .sc-label { color: var(--sapphire); }
     #mtg-tab-content .tmc-block .sc-text  { font-size: 15px; color: var(--indigo); line-height: 1.65; }
     #mtg-tab-content .mtg-summary-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; margin-bottom: 20px; }
@@ -451,7 +451,7 @@
     #mtg-tab-content .mtg-ms-text { font-size: 15px; color: var(--text); line-height: 1.55; }
     #mtg-tab-content .mtg-sup-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     #mtg-tab-content .mtg-sup-tag  { background: #E8F1F7; color: var(--indigo); font-size: 14px; font-weight: 500; padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(25,71,102,0.15); }
-    #mtg-tab-content .mtg-invest-summary { background: #E8F1F7; border: 1px solid rgba(25,71,102,0.2); border-left: 4px solid var(--indigo); border-radius: 0 10px 10px 0; padding: 20px 24px; margin-bottom: 22px; }
+    #mtg-tab-content .mtg-invest-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 20px; }
     #mtg-tab-content .mtg-is-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sapphire); margin-bottom: 10px; }
     #mtg-tab-content .mtg-is-text  { font-size: 16px; line-height: 1.8; color: var(--text); }
     #mtg-tab-content .mtg-rubric-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 22px; }
@@ -553,15 +553,14 @@
     .agenda-toggle.on::after { content: '✓'; font-size: 10px; color: white; font-weight: 700; }
 
     /* Meeting inline decision strip */
-    .mtg-decision-strip { display: flex; align-items: center; gap: 12px; padding: 10px 32px; background: rgba(255,255,255,0.06); border-top: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; }
-    .mtg-ds-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); white-space: nowrap; }
-    .mtg-ds-select, .mtg-ds-input { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 13px; padding: 5px 10px; border-radius: 4px; font-family: var(--font); outline: none; }
-    .mtg-ds-select:focus, .mtg-ds-input:focus { border-color: var(--cyan); }
+    .mtg-decision-strip { display: flex; align-items: center; gap: 16px; padding: 10px 28px; background: var(--surface); border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .mtg-ds-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); white-space: nowrap; }
+    .mtg-ds-select, .mtg-ds-input { background: #f4f4f6; border: 1px solid #d8dde6; color: var(--text); font-size: 13px; padding: 5px 10px; border-radius: 4px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+    .mtg-ds-select:focus, .mtg-ds-input:focus { border-color: var(--cyan); background: #fff; }
     .mtg-ds-select { cursor: pointer; }
-    .mtg-ds-select option { background: var(--indigo); color: #fff; }
-    .mtg-ds-save { background: var(--cyan); border: none; color: var(--indigo); font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-family: var(--font); transition: opacity 0.15s; }
+    .mtg-ds-save { background: var(--sapphire); border: none; color: #fff; font-size: 13px; font-weight: 600; padding: 6px 18px; border-radius: 4px; cursor: pointer; font-family: var(--font); transition: background 0.15s; margin-left: auto; }
     .mtg-ds-save:hover { opacity: 0.85; }
-    .mtg-ds-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.15); flex-shrink: 0; }
+    .mtg-ds-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -1905,42 +1904,46 @@ function commitMtgWorkflowSave() {
   showToast('✓ Decision saved');
 }
 function buildMtgSummaryTab(app){
-  const strengths=Array.isArray(app.key_strengths)?app.key_strengths:[],concerns=Array.isArray(app.key_concerns)?app.key_concerns:[];
-
-  // ── DECK ONE-LINERS (AI-extracted initial pass) ──
-  const deckRows = [
-    { label: 'Area',        val: app.deck_area             },
-    { label: 'Problem',     val: app.deck_problem_one_line || app._raw?.problem_one_line },
-    { label: 'Solution',    val: app.deck_solution_one_line|| app._raw?.solution_one_line },
-    { label: 'Summary',     val: app.deck_summary          },
-    { label: 'How It Works',val: app.deck_how_it_works     },
-  ].filter(r => r.val);
-
-  const deckHtml = deckRows.length ? `
-    <div class="section-card" style="margin-bottom:20px">
-      <div class="sc-label" style="margin-bottom:14px">Deck Overview — AI Extracted</div>
-      ${deckRows.map(r => `
-        <div style="display:flex;gap:0;padding:9px 0;border-bottom:1px solid var(--border)">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-dim);width:110px;flex-shrink:0;padding-top:2px">${r.label}</div>
-          <div style="font-size:15px;color:var(--text);line-height:1.55;flex:1">${esc(r.val)}</div>
-        </div>`).join('')}
-    </div>` : '';
-
+  const strengths=Array.isArray(app.key_strengths)?app.key_strengths:[];
+  const concerns =Array.isArray(app.key_concerns) ?app.key_concerns :[];
   const tmc = app.tmc_ecosystem_assessment || '';
+
   const sR = strengths.map(s=>`<div class="mtg-bullet-row"><span class="mtg-bico mtg-bico-g">▶</span><span class="mtg-btext">${esc(s)}</span></div>`).join('')
     || '<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
   const cR = concerns.map(s=>`<div class="mtg-bullet-row"><span class="mtg-bico mtg-bico-r">▶</span><span class="mtg-btext">${esc(s)}</span></div>`).join('')
     || '<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
 
-  return`${app.overall_summary?`<div class="mtg-invest-summary" style="margin-bottom:20px"><div class="mtg-is-label">Investment Summary — AI Screening</div><div class="mtg-is-text">${esc(app.overall_summary)}</div></div>`:''}
-    ${deckHtml}
+  return `
+    ${app.deck_summary ? `
+    <div class="section-card" style="margin-bottom:20px">
+      <div class="sc-label">Summary</div>
+      <div class="sc-text" style="font-size:16px">${esc(app.deck_summary)}</div>
+    </div>` : ''}
+
+    ${app.overall_summary ? `
+    <div class="mtg-invest-summary">
+      <div class="mtg-is-label">Investment Summary — AI Screening</div>
+      <div class="mtg-is-text">${esc(app.overall_summary)}</div>
+    </div>` : ''}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div class="section-card">
+        <div class="sc-label">Problem</div>
+        <div class="sc-text" style="font-size:15px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div>
+      </div>
+      <div class="section-card">
+        <div class="sc-label">Solution</div>
+        <div class="sc-text" style="font-size:15px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div>
+      </div>
+    </div>
+
     <div class="mtg-summary-grid">
       <div style="display:flex;flex-direction:column;gap:16px">
         <div class="section-card"><div class="sc-label">Key Strengths</div>${sR}</div>
         <div class="section-card"><div class="sc-label">Key Concerns</div>${cR}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:16px">
-        ${tmc?`<div class="tmc-block"><div class="sc-label" style="color:var(--sapphire)">TMC Ecosystem Connection</div><div class="sc-text" style="font-size:15px;color:var(--indigo)">${esc(tmc)}</div></div>`:''}
+        ${tmc?`<div class="section-card" style="border-left:3px solid var(--cyan)"><div class="sc-label" style="color:var(--sapphire)">TMC Ecosystem Connection</div><div class="sc-text" style="font-size:15px">${esc(tmc)}</div></div>`:''}
         ${app.regulatory_pathway?`<div class="section-card"><div class="sc-label">Regulatory Pathway</div><div class="sc-text" style="font-size:14px">${esc(app.regulatory_pathway)}</div></div>`:''}
       </div>
     </div>`;
