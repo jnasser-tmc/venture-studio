@@ -395,3 +395,14 @@ function toggleAgenda(submissionId) {
   else state.agendaSet.add(submissionId);
   renderQueue();
 }
+
+// ─────────────────────────────────────────────────────────────
+// SIDEBAR COLLAPSE
+// ─────────────────────────────────────────────────────────────
+function toggleQueueSidebar() {
+  const panel   = document.querySelector('.queue-panel');
+  const expandBtn = document.getElementById('queueExpandBtn');
+  if (!panel) return;
+  const collapsed = panel.classList.toggle('collapsed');
+  if (expandBtn) expandBtn.classList.toggle('visible', collapsed);
+}

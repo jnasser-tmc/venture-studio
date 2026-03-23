@@ -67,6 +67,7 @@
   <div class="queue-panel">
     <div class="queue-header">
       <div class="queue-title">Application Queue</div>
+      <button class="queue-collapse-btn" id="queueCollapseBtn" onclick="toggleQueueSidebar()" title="Collapse sidebar">&#8249;</button>
       <div class="filter-row">
         <button class="filter-pill active" onclick="setFilter('all',this)">All</button>
         <button class="filter-pill" onclick="setFilter('New',this)">New</button>
@@ -90,6 +91,7 @@
       <div class="queue-empty"><div class="loading-spinner"></div><p>Loading applications…</p></div>
     </div>
   </div>
+  <button class="queue-expand-btn" id="queueExpandBtn" onclick="toggleQueueSidebar()" title="Show sidebar">&#8250;</button>
   <div class="detail-panel" id="detailPanel">
     <div class="placeholder-screen" id="placeholderScreen">
       <div class="placeholder-hex"></div><p>Select an application to review</p>
@@ -221,6 +223,5 @@
 <script src="js/review.js"></script>
 <script src="js/workflow.js"></script>
 <script src="js/dashboard.js"></script>
-<script src="js/meeting.js"></script>
 <script src="js/app.js"></script>
 </html>

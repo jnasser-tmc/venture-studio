@@ -37,7 +37,13 @@
     .main { display: flex; flex: 1; overflow: hidden; }
 
     /* ── LEFT PANEL ── */
-    .queue-panel { width: 340px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; box-shadow: 2px 0 8px rgba(0,0,0,0.04); }
+    .queue-panel { width: 340px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; box-shadow: 2px 0 8px rgba(0,0,0,0.04); transition: width 0.2s ease; position: relative; }
+    .queue-panel.collapsed { width: 0; min-width: 0; border-right: none; overflow: hidden; }
+    .queue-collapse-btn { position: absolute; top: 14px; right: 10px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); cursor: pointer; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; transition: all 0.15s; z-index: 10; flex-shrink: 0; }
+    .queue-collapse-btn:hover { background: var(--surface-2); color: var(--sapphire); }
+    .queue-expand-btn { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 22px; height: 56px; background: var(--surface); border: 1px solid var(--border); border-left: none; border-radius: 0 6px 6px 0; color: var(--text-dim); cursor: pointer; font-size: 18px; display: none; align-items: center; justify-content: center; z-index: 20; transition: all 0.15s; }
+    .queue-expand-btn:hover { background: var(--surface-2); color: var(--sapphire); }
+    .queue-expand-btn.visible { display: flex; }
     .queue-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .queue-title { font-size: 14px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
