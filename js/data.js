@@ -4,7 +4,7 @@
 
 
 function loadConfig() {
-  try { const s = localStorage.getItem(STORAGE_KEY); if (s) config = {...config,...JSON.parse(s)}; } catch(e) {}
+  try { const s = localStorage.getItem(STORAGE_KEY); if (s) Object.assign(state.config, JSON.parse(s)); } catch(e) {}
   document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
   document.getElementById('cfgSupabaseKey').value = state.config.supabaseKey || '';
   if (state.config.logoUrl) applyLogo(state.config.logoUrl);
@@ -25,7 +25,7 @@ function saveConfig() {
   if (!url || !key) { showToast('Please enter both a Supabase URL and key', true); return; }
   state.config.supabaseUrl = url; state.config.supabaseKey = key;
   if (logoUrl) state.config.logoUrl = logoUrl;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
   if (logoUrl) applyLogo(logoUrl);
   closeConfig(); connectSupabase();
   fetchApplications().then(() => renderHomeDashboard());
@@ -283,4 +283,3 @@ async function saveTrackerNote(submissionId,notes){
   if(!state.sbClient)return;
   try{await state.sbClient.from('submission_tracker').update({notes,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);}catch(e){console.warn('Note save error:',e.message);}
 }
-
