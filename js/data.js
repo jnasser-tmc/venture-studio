@@ -155,7 +155,7 @@ async function saveApplication(app) {
   if (!state.sbClient) {
     showToast('Not connected — configure Supabase to save changes', true);
     const idx = state.allApps.findIndex(a=>a.submission_id===app.submission_id);
-    if (idx>=0) state.allApps[idx]={...allApps[idx],...app};
+    if (idx>=0) state.allApps[idx]={...state.allApps[idx],...app};
     updateStats(); renderQueue(); return;
   }
   try {

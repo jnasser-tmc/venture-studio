@@ -3,7 +3,6 @@
 // Shared by both Review mode and Meeting mode
 // =============================================================
 
-let selectedOwners = [];
 
 // ── Owner multi-select ───────────────────────────────────────
 function toggleOwnerDropdown() {
@@ -20,28 +19,28 @@ document.addEventListener('click', e => {
 });
 
 function toggleOwner(name) {
-  const idx = selectedOwners.indexOf(name);
-  if (idx >= 0) selectedOwners.splice(idx, 1);
-  else selectedOwners.push(name);
+  const idx = state.selectedOwners.indexOf(name);
+  if (idx >= 0) state.selectedOwners.splice(idx, 1);
+  else state.selectedOwners.push(name);
   renderOwnerDisplay();
 }
 
 function renderOwnerDisplay() {
   const display = document.getElementById('ds-owner-display');
   if (!display) return;
-  display.innerHTML = selectedOwners.length === 0
+  display.innerHTML = state.selectedOwners.length === 0
     ? '<span style="color:var(--text-dim)">Assign…</span>'
-    : selectedOwners.map(n => `<span class="ds-owner-chip">${n}</span>`).join('');
+    : state.selectedOwners.map(n => `<span class="ds-owner-chip">${n}</span>`).join('');
   TEAM_MEMBERS.forEach(n => {
     const el = document.getElementById('ds-owner-check-' + n);
-    if (el) el.classList.toggle('checked', selectedOwners.includes(n));
+    if (el) el.classList.toggle('checked', state.selectedOwners.includes(n));
   });
 }
 
 function setOwnerSelection(val) {
-  if (!val) selectedOwners = [];
-  else if (Array.isArray(val)) selectedOwners = val.filter(Boolean);
-  else selectedOwners = String(val).split(',').map(s=>s.trim()).filter(Boolean);
+  if (!val) state.selectedOwners = [];
+  else if (Array.isArray(val)) state.selectedOwners = val.filter(Boolean);
+  else state.selectedOwners = String(val).split(',').map(s=>s.trim()).filter(Boolean);
   renderOwnerDisplay();
 }
 
@@ -79,7 +78,7 @@ function populateMtgDecisionStrip(submissionId) {
 function readStripValues(prefix) {
   return {
     status:   document.getElementById(prefix + 'status')?.value    || 'New',
-    owner:    selectedOwners.join(', '),
+    owner:    state.selectedOwners.join(', '),
     next_step:document.getElementById(prefix + 'next-step')?.value?.trim() || '',
     due_date: document.getElementById(prefix + 'due-date')?.value   || null,
     last_discussed: new Date().toISOString(),
@@ -145,7 +144,7 @@ function buildWorkflowTab(app) {
       <div class="card">
         <div class="card-label">Current Status</div>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
-          <span style="font-size:20px;font-weight:700;color:${statusColor}">${esc(status)}</span>
+          <span style="font-size:18px;font-weight:700;color:${statusColor}">${esc(status)}</span>
           ${owner?`<div style="font-size:14px;color:var(--text-muted)">Owner: <strong>${esc(owner)}</strong></div>`:''}
           ${ld?`<div style="font-size:14px;color:var(--text-dim)">Last discussed: ${ld}</div>`:''}
         </div>

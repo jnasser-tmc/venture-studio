@@ -14,6 +14,7 @@ const state = {
   trackerData:  [],
   allWorkflows: [],
   agendaSet:    new Set(),
+  selectedOwners: [],
   currentView:  'home',
   meeting: { idx: -1, tab: 0, apps: [], landscapeCache: {} },
 };

@@ -163,12 +163,12 @@ function buildSummaryTab(app) {
     </div>` : ''}
 
     <div class="detail-grid">
-      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:20px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
-      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:20px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
+      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:18px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
+      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:18px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
     </div>
 
     <div class="detail-grid">
-      <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="state.radarChart"></canvas></div>
+      <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
       <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
     </div>
 
@@ -298,13 +298,13 @@ function buildAIReviewTab(app) {
     ${app.tmc_ecosystem_assessment?`
     <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
     <div class="card" style="margin-bottom:16px;border-left:3px solid var(--cyan)">
-      <div class="narrative-body" style="font-size:20px">${esc(app.tmc_ecosystem_assessment)}</div>
+      <div class="narrative-body" style="font-size:18px">${esc(app.tmc_ecosystem_assessment)}</div>
     </div>`:''}
 
     ${app.regulatory_pathway?`
     <div class="section-heading">Regulatory Pathway</div>
     <div class="card" style="margin-bottom:16px">
-      <div class="narrative-body" style="font-size:20px">${esc(app.regulatory_pathway)}</div>
+      <div class="narrative-body" style="font-size:18px">${esc(app.regulatory_pathway)}</div>
     </div>`:''}
 
     ${regRisks.length||comRisks.length?`
@@ -322,7 +322,7 @@ function buildAIReviewTab(app) {
     ${app.notes_summary?`
     <div class="section-heading">Analyst Notes</div>
     <div class="card" style="margin-bottom:16px;border-left:3px solid var(--border)">
-      <div class="narrative-body" style="font-size:20px">${esc(app.notes_summary)}</div>
+      <div class="narrative-body" style="font-size:18px">${esc(app.notes_summary)}</div>
     </div>`:''}
 
     ${app.overall_confidence?`
@@ -339,7 +339,7 @@ function buildAIReviewTab(app) {
 
 function initRadarChart(app) {
   if (state.radarChart) { state.radarChart.destroy(); state.radarChart=null; }
-  const ctx=document.getElementById('state.radarChart'); if (!ctx) return;
+  const ctx=document.getElementById('radarChart'); if (!ctx) return;
   state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:3}]},options:{responsive:false,maintainAspectRatio:true,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:9},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:10}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
 }
 
