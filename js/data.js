@@ -101,6 +101,7 @@ function normalizeRow(row) {
     problem_summary:       row.problem_summary,
     solution_summary:      row.solution_summary,
     recommendation:        row.recommendation,
+    rubric_indication:     row.rubric_indication,
     scores: {
       fit:           row.fit_for_accelerator_score || 0,
       tam:           row.future_tam_score          || 0,

@@ -133,7 +133,7 @@
     .section-heading { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
 
     /* ── SUMMARY TAB ── */
-    .radar-card { display: flex; flex-direction: column; align-items: center; justify-content: center; max-height: 280px; }
+    .radar-card {height: 320px;}.radar-card canvas {width: 100% !important; height: 100% !important;}
     #radarChart { width: 220px !important; height: 220px !important; }
     .rubric-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(31,61,87,0.6); flex-wrap: wrap; }
     .rubric-row:last-child { border-bottom: none; }

@@ -167,7 +167,7 @@ function buildSummaryTab(app) {
       <div class="card">
         <div class="card-label">Indication</div>
         <div class="narrative-body" style="margin-top:4px">
-          ${esc(app.indication || '—')}
+          ${esc(app.rubric_indication || '—')}
         </div>
       </div>
     </div>
