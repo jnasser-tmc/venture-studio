@@ -133,8 +133,6 @@
     .section-heading { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
 
     /* ── SUMMARY TAB ── */
-   /* ── SUMMARY HIERARCHY ── */
-
    .summary-card .narrative-body {
    font-size: 18px;
    }
@@ -169,8 +167,23 @@
     .narrative-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
     .narrative-body { font-size: 18px; line-height: 1.7; color: var(--text-muted); }
     .list-items { display: flex; flex-direction: column; gap: 9px; }
-    .list-item { display: flex; gap: 10px; align-items: flex-start; font-size: 18px; line-height: 1.5; }
-    .list-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+      /* Bullet list items */
+    .list-item {
+      display: grid;
+      grid-template-columns: 10px 1fr;
+      column-gap: 10px;
+      align-items: start;
+      font-size: 18px;
+      line-height: 1.5;
+      }
+
+      /* Bullet dot */
+    .list-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 0.5em; /* aligns with first line of text */
+      }
     .dot-green  { background: var(--pistachio); }
     .dot-red    { background: var(--red); }
     .dot-yellow { background: var(--yellow); }
