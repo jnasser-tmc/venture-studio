@@ -156,22 +156,32 @@ function buildSummaryTab(app) {
   const tamStr=fmtB(app.tam_usd), samStr=fmtB(app.sam_usd), somStr=fmtB(app.som_usd);
 
   return `
-    ${app.deck_summary ? `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-label">Summary</div>
-      <div class="narrative-body" style="margin-top:4px">${esc(app.deck_summary)}</div>
-    </div>` : ''}
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Summary</div>
+        <div class="narrative-body" style="margin-top:4px">
+          ${esc(app.deck_summary || '—')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Indication</div>
+        <div class="narrative-body" style="margin-top:4px">
+          ${esc(app.indication || '—')}
+        </div>
+      </div>
+    </div>
 
     <div class="detail-grid">
       <div class="card">
-        <div class="card-label">Problem Summary</div>
+        <div class="card-label">Problem</div>
         <div class="narrative-body" style="font-size:18px">
           ${esc(app.problem_summary || '—')}
         </div>
       </div>
 
       <div class="card">
-        <div class="card-label">Solution Summary</div>
+        <div class="card-label">Solution</div>
         <div class="narrative-body" style="font-size:18px">
           ${esc(app.solution_summary || '—')}
         </div>
@@ -350,7 +360,7 @@ function buildAIReviewTab(app) {
 function initRadarChart(app) {
   if (state.radarChart) { state.radarChart.destroy(); state.radarChart=null; }
   const ctx=document.getElementById('radarChart'); if (!ctx) return;
-  state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:3}]},options:{responsive:false,maintainAspectRatio:true,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:9},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:10}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
+  state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:9},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:10}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
 }
 
 
