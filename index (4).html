@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venture Studio Applications Review</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --indigo:    #194766;
+      --cyan:      #23BEEA;
+      --sapphire:  #26648D;
+      --pistachio: #9ECE7B;
+      --may-green: #539436;
+      --red:       #D80404;
+      --yellow:    #d4a000;
+      --bg:        #f5f5f7;
+      --surface:   #ffffff;
+      --surface-2: #f2f2f4;
+      --border:    #e2e6ed;
+      --text:      #0f1f2e;
+      --text-muted:#4a6580;
+      --text-dim:  #8fa3b8;
+      --font: 'Aptos', 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ── TOP BAR ── */
+    header { display: flex; align-items: center; gap: 16px; padding: 0 24px; height: 56px; background: var(--indigo); border-bottom: 3px solid var(--cyan); flex-shrink: 0; box-shadow: 0 2px 8px rgba(25,71,102,0.15); }
+    .logo-mark { height: 36px; width: auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .logo-mark img { height: 36px; width: auto; object-fit: contain; display: block; mix-blend-mode: screen; }
+    .logo-mark.hex-fallback { width: 32px; height: 32px; background: var(--cyan); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
+    header h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: white; }
+    header .subtitle { font-size: 13px; color: var(--cyan); letter-spacing: 0.05em; font-weight: 400; }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .config-btn { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 6px 14px; border-radius: 4px; font-size: 13px; cursor: pointer; font-family: var(--font); transition: background 0.2s; }
+    .config-btn:hover { background: rgba(255,255,255,0.25); }
+    .pipeline-stats { display: flex; gap: 20px; align-items: center; }
+    .stat { text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--cyan); line-height: 1; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+    /* ── MAIN LAYOUT ── */
+    .main { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── LEFT PANEL ── */
+    .queue-panel { width: 340px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; box-shadow: 2px 0 8px rgba(0,0,0,0.04); }
+    .queue-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .queue-title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill { padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); color: var(--text-muted); background: transparent; font-family: var(--font); transition: all 0.15s; }
+    .filter-pill:hover { border-color: var(--cyan); color: var(--cyan); }
+    .filter-pill.active { background: var(--sapphire); border-color: var(--sapphire); color: white; font-weight: 600; }
+    .sort-row { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .sort-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+    .sort-select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; padding: 4px 8px; border-radius: 3px; font-family: var(--font); cursor: pointer; flex: 1; }
+    .search-input { width: 100%; background: var(--surface-2); border: 1px solid transparent; border-bottom: 1px solid var(--border); color: var(--text); font-size: 13px; padding: 9px 16px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+    .search-input:focus { border-color: var(--sapphire); }
+    .search-input::placeholder { color: var(--text-dim); }
+    .queue-list { flex: 1; overflow-y: auto; }
+    .queue-list::-webkit-scrollbar { width: 4px; }
+    .queue-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .queue-card { padding: 12px 16px; border-left: 3px solid transparent; cursor: pointer; transition: all 0.15s; border-bottom: 1px solid rgba(221,227,236,0.8); }
+    .queue-card:hover { background: var(--surface-2); border-left-color: var(--cyan); }
+    .queue-card.active { background: rgba(38,100,141,0.06); border-left-color: var(--sapphire); }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .card-company { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.2; }
+    .score-badge { font-size: 16px; font-weight: 700; color: var(--sapphire); flex-shrink: 0; line-height: 1; }
+    .score-badge .max { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+    .card-indication { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.3; }
+    .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .status-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 3px 8px; border-radius: 3px; }
+    .status-new    { background: rgba(25,71,102,0.12);  color: var(--indigo);  border: 1px solid rgba(25,71,102,0.35); }
+    .status-review { background: rgba(35,190,234,0.1);  color: var(--cyan);    border: 1px solid rgba(35,190,234,0.3); }
+    .status-pass   { background: rgba(216,4,4,0.1);     color: var(--red);     border: 1px solid rgba(216,4,4,0.3); }
+    .diligence-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 4px; background: rgba(25,71,102,0.25); color: var(--cyan); border: 1px solid rgba(35,190,234,0.3); white-space: nowrap; }
+    .diligence-badge.active-diligence { background: rgba(158,206,123,0.15); color: #5a8a30; border-color: rgba(158,206,123,0.35); }
+    .diligence-badge.deep-diligence   { background: rgba(83,148,54,0.15);  color: var(--may-green); border-color: rgba(83,148,54,0.35); }
+    .conf-tag { font-size: 11px; color: var(--text-dim); border: 1px solid var(--border); padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .score-bar-wrap { width: 100%; height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--indigo), var(--sapphire)); transition: width 0.4s ease; }
+    .queue-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 200px; color: var(--text-dim); font-size: 14px; gap: 8px; }
+
+    /* ── RIGHT PANEL ── */
+    .detail-panel { flex: 1; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+    .placeholder-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-dim); gap: 12px; }
+    .placeholder-hex { width: 60px; height: 60px; background: var(--border); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); opacity: 0.6; }
+    .placeholder-screen p { font-size: 13px; }
+    .detail-wrapper { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .detail-wrapper.visible { display: flex; }
+
+    /* ── STICKY COMPANY HEADER ── */
+    .company-header { flex-shrink: 0; padding: 20px 28px 0; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .company-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; }
+    .detail-company-name { font-size: 30px; font-weight: 700; color: var(--indigo); line-height: 1.1; letter-spacing: -0.02em; }
+    .detail-indication { font-size: 16px; color: var(--sapphire); margin-top: 4px; font-weight: 500; }
+    .detail-meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .meta-pill { font-size: 13px; padding: 4px 11px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+    .meta-pill strong { color: var(--text); }
+    .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+    .total-score-display { text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; }
+    .total-score-num { font-size: 42px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .total-score-denom { font-size: 18px; color: var(--text-dim); }
+    .total-score-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-top: 4px; }
+    .action-row { display: flex; gap: 8px; }
+    .unsaved-indicator { display: none; font-size: 13px; color: #b07d00; align-items: center; gap: 6px; }
+    .unsaved-indicator.visible { display: flex; }
+    .unsaved-dot { width: 7px; height: 7px; border-radius: 50%; background: #b07d00; }
+
+    /* ── TAB BAR ── */
+    .tab-bar { display: flex; padding: 0 28px; background: var(--surface); }
+    .tab-btn { padding: 11px 22px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-dim); cursor: pointer; border: none; background: transparent; font-family: var(--font); transition: color 0.15s; border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 8px; }
+    .tab-btn:hover { color: var(--sapphire); }
+    .tab-btn.active { color: var(--indigo); border-bottom-color: var(--sapphire); }
+    .tab-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.5; }
+    .tab-btn.active .tab-icon { opacity: 1; }
+    .tab-content-area { flex: 1; overflow-y: auto; }
+    .tab-content-area::-webkit-scrollbar { width: 6px; }
+    .tab-content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .tab-panel { display: none; padding: 28px 32px 40px; }
+    .tab-panel.active { display: block; }
+
+    /* ── SHARED CARD STYLES ── */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+    .card-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; width: 100%; }
+    .section-divider { height: 1px; background: var(--border); margin: 20px 0; }
+    .section-heading { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
+
+    /* ── SUMMARY TAB ── */
+    .radar-card { display: flex; flex-direction: column; align-items: center; }
+    #radarChart { max-height: 240px; }
+    .rubric-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(31,61,87,0.6); flex-wrap: wrap; }
+    .rubric-row:last-child { border-bottom: none; }
+    .rubric-name { flex: 0 0 110px; font-size: 14px; color: var(--text-muted); font-weight: 500; }
+    .rubric-score-input { width: 48px; height: 32px; background: var(--surface-2); border: 1px solid var(--border); color: var(--indigo); font-size: 16px; font-weight: 700; text-align: center; border-radius: 4px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+    .rubric-score-input:focus { border-color: var(--sapphire); }
+    .rubric-max { font-size: 12px; color: var(--text-dim); }
+    .rubric-pip-row { display: flex; gap: 4px; }
+    .pip { width: 9px; height: 9px; border-radius: 2px; background: var(--border); transition: background 0.2s; }
+    .pip.filled { background: var(--sapphire); }
+    /* Sub-classification tags on rubric rows */
+    .rubric-sub-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-left: 4px; }
+    .rubric-sub-chip { font-size: 11px; padding: 2px 7px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+    .rubric-sub-chip strong { color: var(--text); }
+    .narrative-card { background: #f7fafd; border: 1px solid #d0dde8; border-left: 4px solid var(--sapphire); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .narrative-body { font-size: 15px; line-height: 1.7; color: var(--text-muted); }
+    .list-items { display: flex; flex-direction: column; gap: 9px; }
+    .list-item { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+    .list-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .dot-green  { background: var(--pistachio); }
+    .dot-red    { background: var(--red); }
+    .dot-yellow { background: var(--yellow); }
+    .status-section { margin-bottom: 20px; }
+    .conf-high   { color: var(--may-green); }
+    .conf-medium { color: #b07d00; }
+    .conf-low    { color: var(--red); }
+    /* Analyst footer */
+    .analyst-footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 28px; }
+
+    /* ── APPLICATION TAB ── */
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .field-row { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
+    .field-row:nth-child(even) { padding-left: 12px; padding-right: 0; }
+    .field-row.full { grid-column: span 2; padding-left: 0; padding-right: 0; }
+    .field-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dim); }
+    .field-value { font-size: 15px; color: var(--text); line-height: 1.4; }
+    .field-empty { font-size: 14px; color: var(--text-dim); font-style: italic; }
+    .field-value a { color: var(--cyan); text-decoration: none; }
+    .field-value a:hover { text-decoration: underline; }
+    .stage-tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 4px; background: rgba(38,100,141,0.07); color: var(--sapphire); border: 1px solid rgba(38,100,141,0.2); margin-right: 4px; margin-bottom: 3px; }
+    .indic-tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 4px; background: rgba(25,71,102,0.06); color: var(--indigo); border: 1px solid rgba(25,71,102,0.18); margin-right: 4px; margin-bottom: 3px; }
+    .money-amount { font-size: 26px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .money-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+    .money-row { display: flex; gap: 28px; }
+    .description-block { font-size: 15px; line-height: 1.7; color: var(--text-muted); white-space: pre-wrap; }
+
+    /* ── AI REVIEW TAB ── */
+    .rationale-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .rationale-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; border-left: 3px solid var(--sapphire); }
+    .rationale-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .rationale-dim { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sapphire); }
+    .rationale-score { font-size: 22px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .rationale-score .denom { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .rationale-text { font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+    .rationale-text.empty { color: var(--text-dim); font-style: italic; }
+    .rationale-sub { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .sub-chip { font-size: 11px; padding: 3px 9px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+    .sub-chip strong { color: var(--text); }
+
+    /* ── LANDSCAPE TAB ── */
+    .soc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 22px; margin-bottom: 24px; position: relative; overflow: hidden; }
+    .soc-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--indigo), var(--sapphire)); }
+    .soc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .soc-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .soc-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .displacement-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 4px 10px; border-radius: 20px; }
+    .displace-complement { background: rgba(83,148,54,0.12); color: var(--may-green); border: 1px solid rgba(83,148,54,0.3); }
+    .displace-displace { background: rgba(216,4,4,0.1); color: var(--red); border: 1px solid rgba(216,4,4,0.3); }
+    .reimbursement-codes { font-size: 12px; color: var(--text-dim); background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 4px; font-family: 'Courier New', monospace; }
+    .soc-mechanism { font-size: 13px; color: var(--text-muted); font-style: italic; margin-bottom: 12px; line-height: 1.5; }
+    .soc-description { font-size: 15px; line-height: 1.7; color: var(--text); }
+    .soc-notes { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 10px; }
+    .landscape-section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; margin-top: 4px; }
+    .landscape-section-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .competitor-count { font-size: 12px; font-weight: 700; color: var(--sapphire); background: rgba(38,100,141,0.1); border: 1px solid rgba(38,100,141,0.2); padding: 2px 8px; border-radius: 20px; }
+    .competitor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .competitor-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; transition: box-shadow 0.15s, border-color 0.15s; display: flex; flex-direction: column; gap: 10px; }
+    .competitor-card:hover { border-color: #b8ccd9; box-shadow: 0 3px 12px rgba(25,71,102,0.08); }
+    .competitor-card.direct   { border-top: 3px solid var(--sapphire); }
+    .competitor-card.indirect { border-top: 3px solid var(--pistachio); }
+    .competitor-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .competitor-name { font-size: 16px; font-weight: 700; color: var(--indigo); line-height: 1.2; }
+    .competitor-name a { color: inherit; text-decoration: none; }
+    .competitor-name a:hover { text-decoration: underline; color: var(--sapphire); }
+    .competitor-tags { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex-shrink: 0; }
+    .stage-chip { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
+    .stage-commercial  { background: rgba(83,148,54,0.1);  color: var(--may-green); border: 1px solid rgba(83,148,54,0.3); }
+    .stage-clinical    { background: rgba(38,100,141,0.1); color: var(--sapphire);  border: 1px solid rgba(38,100,141,0.3); }
+    .stage-preclinical { background: rgba(176,125,0,0.1);  color: #8a6000;          border: 1px solid rgba(176,125,0,0.3); }
+    .stage-default     { background: var(--surface-2);     color: var(--text-dim);  border: 1px solid var(--border); }
+    .competitor-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .comp-meta-chip { font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 4px; }
+    .comp-meta-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border); }
+    .competitor-mechanism { font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+    .competitor-funding { font-size: 13px; font-weight: 600; color: var(--sapphire); background: rgba(38,100,141,0.06); border: 1px solid rgba(38,100,141,0.15); padding: 4px 10px; border-radius: 4px; align-self: flex-start; }
+    .competitor-notes { font-size: 13px; line-height: 1.55; color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 2px; }
+    .assessment-card { background: linear-gradient(135deg, rgba(25,71,102,0.04) 0%, rgba(35,190,234,0.04) 100%); border: 1px solid #c8d9e8; border-left: 4px solid var(--indigo); border-radius: 8px; padding: 22px 24px; margin-bottom: 16px; }
+    .assessment-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--indigo); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .assessment-label::after { content: ''; flex: 1; height: 1px; background: rgba(25,71,102,0.15); }
+    .assessment-text { font-size: 15px; line-height: 1.75; color: var(--text); }
+    .landscape-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 0; gap: 14px; color: var(--text-dim); }
+    .landscape-empty { display: flex; flex-direction: column; align-items: center; padding: 48px 0; gap: 10px; color: var(--text-dim); }
+    .landscape-empty-hex { width: 40px; height: 40px; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); background: var(--border); opacity: 0.6; }
+
+    /* ── BUTTONS ── */
+    .btn { padding: 9px 18px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font); border: none; transition: all 0.15s; letter-spacing: 0.04em; }
+    .btn-primary { background: var(--sapphire); color: white; }
+    .btn-primary:hover { background: var(--indigo); }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--may-green); color: white; padding: 12px 20px; border-radius: 6px; font-size: 13px; font-weight: 600; z-index: 1000; opacity: 0; transform: translateY(10px); transition: all 0.3s ease; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--red); }
+
+    /* ── CONFIG MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; width: 480px; max-width: 90vw; }
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 14px; padding: 10px 12px; border-radius: 5px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+    .form-input:focus { border-color: var(--cyan); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+    /* ── LOADING ── */
+    .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(35,190,234,0.3); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .loading-spinner.lg { width: 22px; height: 22px; border-width: 3px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── VIEW SWITCHER ── */
+    .view { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .view.active { display: flex; }
+    .nav-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.7); padding: 6px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font); letter-spacing: 0.04em; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+    .nav-btn.active { background: var(--cyan); border-color: var(--cyan); color: var(--indigo); }
+    .nav-btn:hover:not(.active) { background: rgba(255,255,255,0.22); color: white; }
+
+    /* ── HOME DASHBOARD ── */
+    .home-view { flex: 1; overflow-y: auto; background: var(--bg); padding: 28px 36px 48px; }
+    .home-view::-webkit-scrollbar { width: 6px; }
+    .home-view::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .kpi-strip { display: flex; gap: 14px; margin-bottom: 28px; flex-wrap: wrap; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 22px; flex: 1; min-width: 130px; display: flex; flex-direction: column; gap: 6px; transition: box-shadow 0.15s; cursor: default; }
+    .kpi-card.clickable { cursor: pointer; }
+    .kpi-card.clickable:hover { box-shadow: 0 4px 16px rgba(25,71,102,0.1); border-color: #b8ccd9; }
+    .kpi-card.alert { border-left: 4px solid var(--red); }
+    .kpi-card.warn  { border-left: 4px solid var(--yellow); }
+    .kpi-card.good  { border-left: 4px solid var(--may-green); }
+    .kpi-card.info  { border-left: 4px solid var(--sapphire); }
+    .kpi-num   { font-size: 36px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .kpi-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); }
+    .kpi-sub   { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+    .home-section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; margin-top: 28px; }
+    .home-section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .home-section-line  { flex: 1; height: 1px; background: var(--border); }
+    .pathway-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 4px; }
+    .pathway-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+    .pathway-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+    .pathway-card.established::before { background: linear-gradient(90deg, var(--indigo), var(--sapphire)); }
+    .pathway-card.early-idea::before  { background: linear-gradient(90deg, var(--may-green), var(--pistachio)); }
+    .pathway-card:hover { box-shadow: 0 6px 24px rgba(25,71,102,0.12); border-color: #b8ccd9; transform: translateY(-1px); }
+    .pathway-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .pathway-type-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 9px; border-radius: 20px; }
+    .badge-established { background: rgba(25,71,102,0.1); color: var(--indigo); border: 1px solid rgba(25,71,102,0.2); }
+    .badge-early       { background: rgba(83,148,54,0.1);  color: var(--may-green); border: 1px solid rgba(83,148,54,0.25); }
+    .pathway-count { font-size: 48px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .pathway-count-label { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+    .mini-pipeline { display: flex; gap: 0; border-radius: 6px; overflow: hidden; height: 8px; }
+    .mini-pip-seg { height: 100%; transition: width 0.4s ease; }
+    .mini-pip-new    { background: var(--indigo); }
+    .mini-pip-review { background: var(--cyan); }
+    .mini-pip-empty  { background: var(--border); flex: 1; }
+    .mini-pipeline-labels { display: flex; gap: 14px; margin-top: 8px; }
+    .mini-pip-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-dim); }
+    .mini-pip-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .sla-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
+    .sla-table { width: 100%; border-collapse: collapse; }
+    .sla-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); background: var(--surface-2); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .sla-table td { padding: 11px 14px; font-size: 14px; border-bottom: 1px solid rgba(221,227,236,0.6); vertical-align: middle; }
+    .sla-table tr:last-child td { border-bottom: none; }
+    .sla-table tr:hover td { background: var(--surface-2); }
+    .sla-table tr.sla-breached td { background: rgba(216,4,4,0.03); }
+    .sla-days-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .sla-ok     { background: rgba(83,148,54,0.12);  color: var(--may-green); }
+    .sla-warn   { background: rgba(212,160,0,0.12);  color: var(--yellow); border: 1px solid rgba(212,160,0,0.3); }
+    .sla-breach { background: rgba(216,4,4,0.1);     color: var(--red);    border: 1px solid rgba(216,4,4,0.25); }
+    .sla-done   { background: rgba(38,100,141,0.08); color: var(--sapphire); }
+    .reply-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; background: none; border: none; font-family: var(--font); font-size: 13px; color: var(--text-muted); padding: 4px 8px; border-radius: 4px; transition: background 0.15s; }
+    .reply-toggle:hover { background: var(--surface-2); }
+    .toggle-box { width: 32px; height: 18px; border-radius: 9px; background: var(--border); position: relative; transition: background 0.2s; flex-shrink: 0; }
+    .toggle-box::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: white; top: 2px; left: 2px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .toggle-box.on { background: var(--may-green); }
+    .toggle-box.on::after { left: 16px; }
+    .recent-list { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .recent-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid rgba(221,227,236,0.7); cursor: pointer; transition: background 0.15s; }
+    .recent-item:last-child { border-bottom: none; }
+    .recent-item:hover { background: var(--surface-2); }
+    .recent-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .recent-company { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; }
+    .recent-indication { font-size: 13px; color: var(--text-muted); flex: 1.2; }
+    .recent-meta { display: flex; gap: 8px; align-items: center; }
+    .recent-date { font-size: 12px; color: var(--text-dim); }
+    .indic-bar-list { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .indic-bar-row { display: flex; align-items: center; gap: 12px; }
+    .indic-bar-label { font-size: 13px; color: var(--text-muted); width: 160px; flex-shrink: 0; }
+    .indic-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .indic-bar-fill  { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--sapphire)); border-radius: 4px; transition: width 0.5s ease; }
+    .indic-bar-count { font-size: 13px; font-weight: 700; color: var(--indigo); width: 20px; text-align: right; flex-shrink: 0; }
+    .notes-input { width: 100%; background: transparent; border: none; font-family: var(--font); font-size: 13px; color: var(--text-muted); outline: none; resize: none; padding: 0; min-height: 20px; max-height: 80px; overflow-y: auto; }
+    .notes-input::placeholder { color: var(--text-dim); font-style: italic; }
+    .notes-input:focus { color: var(--text); }
+    .home-two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+
+    /* ══════════════════════════════════════════
+       MEETING MODE
+    ══════════════════════════════════════════ */
+    #viewMeeting { flex-direction: row; overflow: hidden; }
+    #mtg-sidebar { width: 210px; flex-shrink: 0; background: var(--indigo); display: flex; flex-direction: column; overflow-y: auto; padding: 14px 0 60px; }
+    .mtg-sb-head { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 10px 18px 6px; }
+    .mtg-sb-item { padding: 11px 18px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s; position: relative; }
+    .mtg-sb-item:hover { background: rgba(255,255,255,0.07); border-left-color: rgba(255,255,255,0.25); }
+    .mtg-sb-item.active { background: rgba(35,190,234,0.1); border-left-color: var(--cyan); }
+    .mtg-sb-name { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mtg-sb-ind  { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mtg-sb-score { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; color: #fff; background: rgba(255,255,255,0.1); border-radius: 4px; padding: 2px 7px; }
+    .mtg-sb-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 8px 0; }
+    #mtg-main { flex: 1; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+    .mtg-cover-title { font-size: 34px; font-weight: 700; color: var(--indigo); text-align: center; line-height: 1.2; }
+    .mtg-cover-sub   { font-size: 17px; color: var(--text-muted); text-align: center; }
+    .mtg-cover-grid  { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; width: 100%; max-width: 920px; }
+    .mtg-cover-card  { background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--indigo); border-radius: 10px; padding: 18px 16px; cursor: pointer; transition: all 0.18s; }
+    .mtg-cover-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(25,71,102,0.12); border-top-color: var(--cyan); }
+    .mtg-cc-name { font-size: 15px; font-weight: 700; color: var(--indigo); margin-bottom: 4px; }
+    .mtg-cc-ind  { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; }
+    .mtg-cc-score { font-size: 24px; font-weight: 700; color: var(--indigo); }
+    .mtg-cc-max   { font-size: 14px; color: var(--text-dim); }
+    .mtg-cc-bar   { height: 4px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+    .mtg-cc-bar-fill { height: 100%; background: var(--indigo); border-radius: 2px; }
+    #mtg-co-header { background: #fff; border-bottom: 1px solid var(--border); padding: 22px 32px 0; flex-shrink: 0; }
+    .mtg-co-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; }
+    .mtg-co-name { font-size: 28px; font-weight: 700; color: var(--indigo); line-height: 1.15; }
+    .mtg-co-product { font-size: 16px; color: var(--sapphire); margin-top: 4px; }
+    .mtg-co-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .mtg-badge { font-size: 14px; padding: 5px 13px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .mtg-badge strong { color: var(--text); }
+    .mtg-score-card { background: var(--indigo); border-radius: 10px; padding: 14px 22px; text-align: center; flex-shrink: 0; min-width: 110px; }
+    .mtg-score-num   { font-size: 38px; font-weight: 700; color: #fff; line-height: 1; }
+    .mtg-score-denom { font-size: 15px; color: var(--cyan); }
+    .mtg-score-lbl   { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); margin-top: 4px; }
+    .mtg-conf-badge  { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 8px; display: inline-block; }
+    .mtg-conf-high { background: rgba(83,148,54,0.18);  color: var(--may-green); }
+    .mtg-conf-med  { background: rgba(38,100,141,0.12); color: var(--sapphire); }
+    .mtg-conf-low  { background: rgba(216,4,4,0.1);     color: var(--red); }
+    #mtg-tabs { display: flex; border-top: 1px solid var(--border); margin-top: 12px; }
+    .mtg-tab { padding: 13px 24px 11px; font-size: 14px; font-weight: 500; color: var(--text-dim); cursor: pointer; border: none; background: transparent; font-family: var(--font); transition: color 0.15s; border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 8px; }
+    .mtg-tab:hover { color: var(--sapphire); }
+    .mtg-tab.active { color: var(--indigo); border-bottom-color: var(--sapphire); font-weight: 600; }
+    .mtg-tab-num { width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--border); color: var(--text-muted); transition: all 0.15s; }
+    .mtg-tab.active .mtg-tab-num { background: var(--indigo); color: #fff; }
+    .mtg-tab-hint { display: none; }
+    #mtg-tab-content { flex: 1; overflow-y: auto; padding: 28px 32px 80px; }
+    #mtg-tab-content::-webkit-scrollbar { width: 6px; }
+    #mtg-tab-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    /* Meeting font overrides */
+    #mtg-tab-content .narrative-body   { font-size: 16px !important; line-height: 1.75 !important; }
+    #mtg-tab-content .list-item        { font-size: 15px !important; line-height: 1.6 !important; }
+    #mtg-tab-content .description-block{ font-size: 15px !important; line-height: 1.7 !important; }
+    #mtg-tab-content .rationale-text   { font-size: 15px !important; line-height: 1.7 !important; }
+    #mtg-tab-content .rationale-dim    { font-size: 13px !important; }
+    #mtg-tab-content .rationale-score  { font-size: 24px !important; }
+    #mtg-tab-content .sub-chip         { font-size: 13px !important; }
+    #mtg-tab-content .soc-description  { font-size: 16px !important; line-height: 1.75 !important; }
+    #mtg-tab-content .competitor-name  { font-size: 17px !important; }
+    #mtg-tab-content .competitor-mechanism { font-size: 15px !important; }
+    #mtg-tab-content .assessment-text  { font-size: 16px !important; line-height: 1.8 !important; }
+    #mtg-tab-content .rationale-grid   { grid-template-columns: 1fr 1fr; gap: 14px; }
+    #mtg-footer { position: fixed; bottom: 0; left: 210px; right: 0; height: 54px; background: #fff; border-top: 1px solid var(--border); display: none; align-items: center; justify-content: space-between; padding: 0 28px; z-index: 100; }
+    #mtg-footer.visible { display: flex; }
+    .mtg-fn-btn { display: flex; align-items: center; gap: 7px; padding: 9px 20px; border-radius: 7px; border: 1px solid var(--border); background: transparent; cursor: pointer; font-family: var(--font); font-size: 15px; font-weight: 500; color: var(--indigo); transition: all 0.15s; }
+    .mtg-fn-btn:hover { background: var(--surface-2); }
+    .mtg-fn-btn.primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .mtg-fn-btn.primary:hover { background: #0F2D42; }
+    .mtg-fn-btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+    .mtg-fn-center { display: flex; align-items: center; gap: 14px; }
+    .mtg-fn-pos { font-size: 14px; color: var(--text-dim); font-weight: 500; }
+    .mtg-fn-dots { display: flex; gap: 6px; }
+    .mtg-fn-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); cursor: pointer; border: none; transition: all 0.2s; }
+    .mtg-fn-dot.active { background: var(--indigo); width: 22px; border-radius: 4px; }
+    .mtg-fn-tab-dots { display: flex; gap: 5px; }
+    .mtg-fn-tab-dot { width: 22px; height: 5px; border-radius: 3px; background: var(--border); cursor: pointer; border: none; transition: all 0.2s; }
+    .mtg-fn-tab-dot.active { background: var(--sapphire); }
+
+    /* Meeting section cards */
+    #mtg-tab-content .section-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; margin-bottom: 0; }
+    #mtg-tab-content .sc-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+    #mtg-tab-content .sc-text  { font-size: 16px; line-height: 1.75; color: var(--text); }
+    #mtg-tab-content .tmc-block { background: #E8F1F7; border: 1px solid rgba(25,71,102,0.18); border-radius: 10px; padding: 18px 22px; }
+    #mtg-tab-content .tmc-block .sc-label { color: var(--sapphire); }
+    #mtg-tab-content .tmc-block .sc-text  { font-size: 15px; color: var(--indigo); line-height: 1.65; }
+    #mtg-tab-content .mtg-summary-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; margin-bottom: 20px; }
+    #mtg-tab-content .mtg-bullet-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+    #mtg-tab-content .mtg-bullet-row:last-child { margin-bottom: 0; }
+    #mtg-tab-content .mtg-bico   { font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+    #mtg-tab-content .mtg-bico-g { color: var(--may-green); }
+    #mtg-tab-content .mtg-bico-r { color: var(--red); }
+    #mtg-tab-content .mtg-btext  { font-size: 15px; line-height: 1.65; color: var(--text); }
+    #mtg-tab-content .mtg-app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    #mtg-tab-content .mtg-kv-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    #mtg-tab-content .mtg-kv-row:last-child { border-bottom: none; }
+    #mtg-tab-content .mtg-kv-key { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); width: 130px; flex-shrink: 0; }
+    #mtg-tab-content .mtg-kv-val { font-size: 15px; color: var(--text); line-height: 1.55; }
+    #mtg-tab-content .mtg-kv-val b { color: var(--indigo); }
+    #mtg-tab-content .mtg-ms-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    #mtg-tab-content .mtg-ms-item:last-child { border-bottom: none; }
+    #mtg-tab-content .mtg-ms-dot  { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); flex-shrink: 0; margin-top: 6px; }
+    #mtg-tab-content .mtg-ms-text { font-size: 15px; color: var(--text); line-height: 1.55; }
+    #mtg-tab-content .mtg-sup-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    #mtg-tab-content .mtg-sup-tag  { background: #E8F1F7; color: var(--indigo); font-size: 14px; font-weight: 500; padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(25,71,102,0.15); }
+    #mtg-tab-content .mtg-invest-summary { background: #E8F1F7; border: 1px solid rgba(25,71,102,0.2); border-left: 4px solid var(--indigo); border-radius: 0 10px 10px 0; padding: 20px 24px; margin-bottom: 22px; }
+    #mtg-tab-content .mtg-is-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sapphire); margin-bottom: 10px; }
+    #mtg-tab-content .mtg-is-text  { font-size: 16px; line-height: 1.8; color: var(--text); }
+    #mtg-tab-content .mtg-rubric-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+    #mtg-tab-content .mtg-rubric-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; border-top: 3px solid var(--border); }
+    #mtg-tab-content .mtg-rubric-card[data-s="4"] { border-top-color: #26648D; }
+    #mtg-tab-content .mtg-rubric-card[data-s="3"] { border-top-color: #0C8FB5; }
+    #mtg-tab-content .mtg-rubric-card[data-s="2"] { border-top-color: #B87800; }
+    #mtg-tab-content .mtg-rubric-card[data-s="1"] { border-top-color: var(--red); }
+    #mtg-tab-content .mtg-rc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    #mtg-tab-content .mtg-rc-dim  { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--indigo); }
+    #mtg-tab-content .mtg-rc-score { font-size: 22px; font-weight: 700; line-height: 1; }
+    #mtg-tab-content .mtg-s4c { color: #26648D; }
+    #mtg-tab-content .mtg-s3c { color: #0C8FB5; }
+    #mtg-tab-content .mtg-s2c { color: #B87800; }
+    #mtg-tab-content .mtg-s1c { color: var(--red); }
+    #mtg-tab-content .mtg-rc-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    #mtg-tab-content .mtg-rc-tag  { font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 20px; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+    #mtg-tab-content .mtg-rc-text { font-size: 15px; line-height: 1.7; color: var(--text); }
+    #mtg-tab-content .mtg-landscape-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    #mtg-tab-content .mtg-comp-table { width: 100%; border-collapse: collapse; }
+    #mtg-tab-content .mtg-comp-table th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--border); }
+    #mtg-tab-content .mtg-comp-table td { padding: 12px; font-size: 15px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; line-height: 1.55; }
+    #mtg-tab-content .mtg-comp-table tr:last-child td { border-bottom: none; }
+    #mtg-tab-content .mtg-comp-table tr:hover td { background: var(--surface-2); }
+    #mtg-tab-content .mtg-comp-name { font-weight: 600; color: var(--indigo); }
+    #mtg-tab-content .mtg-comp-type { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-top: 3px; }
+    #mtg-tab-content .mtg-ct-direct   { background: rgba(216,4,4,0.08);   color: var(--red); }
+    #mtg-tab-content .mtg-ct-indirect { background: rgba(38,100,141,0.08); color: var(--sapphire); }
+    #mtg-tab-content .mtg-risk-item { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    #mtg-tab-content .mtg-risk-item:last-child { border-bottom: none; }
+    #mtg-tab-content .mtg-risk-tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }
+    #mtg-tab-content .mtg-rt-reg { background: rgba(212,139,10,0.12); color: #D48B0A; }
+    #mtg-tab-content .mtg-rt-com { background: rgba(216,4,4,0.08);   color: var(--red); }
+    #mtg-tab-content .mtg-risk-text { font-size: 15px; color: var(--text); line-height: 1.55; }
+
+    /* ── DECISION STRIP ── */
+    .decision-strip { display: flex; align-items: center; gap: 16px; padding: 10px 28px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
+    .ds-group { display: flex; align-items: center; gap: 7px; }
+    .ds-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); white-space: nowrap; }
+    .ds-select, .ds-input { background: #f4f4f6; border: 1px solid #d8dde6; color: var(--text); font-size: 13px; padding: 5px 10px; border-radius: 4px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+    .ds-select:focus, .ds-input:focus { border-color: var(--cyan); background: #fff; }
+    .ds-select:focus, .ds-input:focus { border-color: var(--cyan); }
+    .ds-select { cursor: pointer; }
+    .ds-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+    /* Owner multi-select */
+    .ds-owner-wrap { position: relative; }
+    .ds-owner-btn { background: #f4f4f6; border: 1px solid #d8dde6; color: var(--text); font-size: 13px; padding: 5px 10px; border-radius: 4px; font-family: var(--font); cursor: pointer; min-width: 100px; display: flex; align-items: center; gap: 5px; white-space: nowrap; transition: border-color 0.2s; user-select: none; }
+    .ds-owner-btn:hover { border-color: var(--cyan); }
+    .ds-owner-chip { background: var(--sapphire); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+    .ds-owner-dropdown { display: none; position: absolute; top: calc(100% + 4px); left: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgba(25,71,102,0.12); z-index: 200; min-width: 120px; padding: 4px 0; }
+    .ds-owner-dropdown.open { display: block; }
+    .ds-owner-option { display: flex; align-items: center; gap: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px; color: var(--text); transition: background 0.12s; }
+    .ds-owner-option:hover { background: var(--surface-2); }
+    .ds-owner-check { width: 14px; height: 14px; border: 2px solid var(--border); border-radius: 3px; flex-shrink: 0; transition: all 0.12s; display: flex; align-items: center; justify-content: center; }
+    .ds-owner-check.checked { background: var(--sapphire); border-color: var(--sapphire); }
+    .ds-owner-check.checked::after { content: '✓'; font-size: 9px; color: #fff; font-weight: 700; }
+    .ds-last { font-size: 12px; color: var(--text-dim); }
+
+    /* ── WORKFLOW TAB ── */
+    .workflow-notes-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; margin-bottom: 20px; }
+    .workflow-notes-textarea { width: 100%; min-height: 260px; font-family: var(--font); font-size: 14px; color: var(--text); border: none; outline: none; resize: vertical; background: transparent; line-height: 1.75; }
+    .workflow-notes-textarea::placeholder { color: var(--text-dim); font-style: italic; }
+    .workflow-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 10px; }
+    .wf-history-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid rgba(221,227,236,0.7); font-size: 13px; }
+    .wf-history-row:last-child { border-bottom: none; }
+    .wf-history-date { color: var(--text-dim); flex-shrink: 0; width: 90px; }
+    .wf-history-status { font-weight: 600; flex: 1; }
+
+    /* ── ACTION CARDS (dashboard) ── */
+    .action-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+    .action-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; cursor: default; transition: box-shadow 0.15s; display: flex; flex-direction: column; gap: 6px; }
+    .action-card.clickable { cursor: pointer; }
+    .action-card.clickable:hover { box-shadow: 0 4px 16px rgba(25,71,102,0.1); border-color: #b8ccd9; }
+    .action-card.ac-alert { border-left: 4px solid var(--red); }
+    .action-card.ac-warn  { border-left: 4px solid var(--yellow); }
+    .action-card.ac-info  { border-left: 4px solid var(--sapphire); }
+    .action-card.ac-good  { border-left: 4px solid var(--may-green); }
+    .action-card.ac-dim   { border-left: 4px solid var(--border); }
+    .ac-num   { font-size: 34px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .ac-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dim); }
+    .ac-sub   { font-size: 12px; color: var(--text-dim); margin-top: 1px; }
+
+    /* Action list items (dashboard attention lists) */
+    .action-list { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
+    .action-list-item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid rgba(221,227,236,0.7); cursor: pointer; transition: background 0.15s; }
+    .action-list-item:last-child { border-bottom: none; }
+    .action-list-item:hover { background: var(--surface-2); }
+    .ali-company { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ali-status  { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 3px; flex-shrink: 0; }
+    .ali-meta    { font-size: 12px; color: var(--text-dim); flex-shrink: 0; }
+    .ali-chip    { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; flex-shrink: 0; }
+    .ali-chip-red    { background: rgba(216,4,4,0.08);   color: var(--red);    border: 1px solid rgba(216,4,4,0.2); }
+    .ali-chip-yellow { background: rgba(212,160,0,0.1);  color: #9a6a00;       border: 1px solid rgba(212,160,0,0.25); }
+    .ali-chip-dim    { background: var(--surface-2);     color: var(--text-dim); border: 1px solid var(--border); }
+
+    /* Agenda toggle on queue cards */
+    .agenda-toggle { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); background: transparent; cursor: pointer; flex-shrink: 0; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+    .agenda-toggle.on { background: var(--cyan); border-color: var(--cyan); }
+    .agenda-toggle.on::after { content: '✓'; font-size: 10px; color: white; font-weight: 700; }
+
+    /* Meeting inline decision strip */
+    .mtg-decision-strip { display: flex; align-items: center; gap: 12px; padding: 10px 32px; background: rgba(255,255,255,0.06); border-top: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; }
+    .mtg-ds-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); white-space: nowrap; }
+    .mtg-ds-select, .mtg-ds-input { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 13px; padding: 5px 10px; border-radius: 4px; font-family: var(--font); outline: none; }
+    .mtg-ds-select:focus, .mtg-ds-input:focus { border-color: var(--cyan); }
+    .mtg-ds-select { cursor: pointer; }
+    .mtg-ds-select option { background: var(--indigo); color: #fff; }
+    .mtg-ds-save { background: var(--cyan); border: none; color: var(--indigo); font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-family: var(--font); transition: opacity 0.15s; }
+    .mtg-ds-save:hover { opacity: 0.85; }
+    .mtg-ds-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.15); flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo-mark" id="logoMark">
+    <img id="logoImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50'%3E%3Cpolygon points='20,5 35,5 42,17 35,29 20,29 13,17' fill='%2323BEEA'/%3E%3Ctext x='50' y='22' font-family='Segoe UI,sans-serif' font-weight='700' font-size='18' fill='white'%3ETMC%3C/text%3E%3C/svg%3E" alt="TMC" />
+  </div>
+  <div>
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px">
+      <h1>Venture Studio Applications Review</h1>
+      <span class="subtitle">Texas Medical Center · Venture Studio @ Medical Device Labs</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div style="display:flex;gap:6px;margin-right:8px">
+      <button class="nav-btn active" id="navHome" onclick="switchView('home')">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M1.5 7L8 1.5 14.5 7V14H10V10H6V14H1.5V7Z"/>
+        </svg>Dashboard
+      </button>
+      <button class="nav-btn" id="navReview" onclick="switchView('review')">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="2" y="1" width="12" height="14" rx="1.5"/>
+          <line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="11" y2="8"/><line x1="5" y1="11" x2="8.5" y2="11"/>
+        </svg>Applications
+      </button>
+      <button class="nav-btn" id="navMeeting" onclick="switchToMeeting()">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="1" y="3" width="14" height="10" rx="1.5"/>
+          <line x1="5" y1="3" x2="5" y2="13"/><line x1="1" y1="8" x2="5" y2="8"/>
+        </svg>Meeting
+      </button>
+    </div>
+    <div class="pipeline-stats">
+      <div class="stat"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-val" id="statNew" style="color:var(--indigo)">—</div><div class="stat-label">New</div></div>
+      <div class="stat"><div class="stat-val" id="statReview" style="color:var(--cyan)">—</div><div class="stat-label">In Review</div></div>
+      <div class="stat"><div class="stat-val" id="statDiligence" style="color:var(--pistachio)">—</div><div class="stat-label">In Diligence</div></div>
+      <div class="stat"><div class="stat-val" id="statAvg">—</div><div class="stat-label">Avg Score</div></div>
+    </div>
+    <button class="config-btn" onclick="openConfig()">⚙ Configure</button>
+  </div>
+</header>
+
+<!-- ── HOME VIEW ── -->
+<div class="view active" id="viewHome">
+  <div class="home-view" id="homeContent">
+    <div style="display:flex;align-items:center;justify-content:center;height:200px;gap:12px;color:var(--text-dim)">
+      <div class="loading-spinner lg"></div><span>Loading dashboard…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── REVIEW VIEW ── -->
+<div class="view" id="viewReview">
+<div class="main">
+  <div class="queue-panel">
+    <div class="queue-header">
+      <div class="queue-title">Application Queue</div>
+      <div class="filter-row">
+        <button class="filter-pill active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-pill" onclick="setFilter('New',this)">New</button>
+        <button class="filter-pill" onclick="setFilter('In Review',this)">In Review</button>
+        <button class="filter-pill" onclick="setFilter('Pass',this)">Pass</button>
+        <button class="filter-pill" onclick="setFilter('__diligence__',this)">In Diligence</button>
+      </div>
+    </div>
+    <div class="sort-row">
+      <span class="sort-label">Sort</span>
+      <select class="sort-select" id="sortSelect" onchange="renderQueue()">
+        <option value="score-desc">Score ↓</option>
+        <option value="score-asc">Score ↑</option>
+        <option value="date-desc">Newest First</option>
+        <option value="date-asc">Oldest First</option>
+        <option value="name-asc">A → Z</option>
+      </select>
+    </div>
+    <input class="search-input" placeholder="Search company, indication…" id="searchInput" oninput="renderQueue()" />
+    <div class="queue-list" id="queueList">
+      <div class="queue-empty"><div class="loading-spinner"></div><p>Loading applications…</p></div>
+    </div>
+  </div>
+  <div class="detail-panel" id="detailPanel">
+    <div class="placeholder-screen" id="placeholderScreen">
+      <div class="placeholder-hex"></div><p>Select an application to review</p>
+    </div>
+    <div class="detail-wrapper" id="detailWrapper">
+      <div class="company-header">
+        <div class="company-header-top">
+          <div>
+            <div class="detail-company-name" id="dhCompanyName"></div>
+            <div class="detail-indication"   id="dhIndication"></div>
+            <div class="detail-meta-pills"   id="dhMetaPills"></div>
+          </div>
+          <div class="header-actions">
+            <div class="total-score-display">
+              <div><span class="total-score-num" id="totalScoreNum">0</span><span class="total-score-denom">/24</span></div>
+              <div class="total-score-label">Total Score</div>
+            </div>
+            <div class="unsaved-indicator" id="unsavedIndicator">
+              <div class="unsaved-dot"></div><span>Unsaved changes</span>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-secondary" onclick="refreshDetail()">↺ Refresh</button>
+              <button class="btn btn-primary" onclick="commitSave()">Save Changes</button>
+            </div>
+          </div>
+        </div>
+        <div class="decision-strip" id="decisionStrip">
+          <span class="ds-label">Status</span>
+          <select class="ds-select" id="ds-status" onchange="onDsStatusChange(this.value)" style="min-width:130px">
+            <option value="New">New</option>
+            <option value="In Review">In Review</option>
+            <option value="Initial Call">Initial Call</option>
+            <option value="Active Diligence">Active Diligence</option>
+            <option value="Deep Diligence">Deep Diligence</option>
+            <option value="Selected">Selected</option>
+            <option value="Pass">Pass</option>
+          </select>
+          <div class="ds-sep"></div>
+          <span class="ds-label">Owner</span>
+          <div class="ds-owner-wrap" id="ds-owner-wrap">
+            <div class="ds-owner-btn" id="ds-owner-btn" onclick="toggleOwnerDropdown()">
+              <span id="ds-owner-display" style="color:var(--text-dim)">Assign…</span>
+            </div>
+            <div class="ds-owner-dropdown" id="ds-owner-dropdown">
+              <div class="ds-owner-option" onclick="toggleOwner('ER')"><div class="ds-owner-check" id="ds-owner-check-ER"></div><span>ER</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('GG')"><div class="ds-owner-check" id="ds-owner-check-GG"></div><span>GG</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('KJ')"><div class="ds-owner-check" id="ds-owner-check-KJ"></div><span>KJ</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('JS')"><div class="ds-owner-check" id="ds-owner-check-JS"></div><span>JS</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('JN')"><div class="ds-owner-check" id="ds-owner-check-JN"></div><span>JN</span></div>
+              <div class="ds-owner-option" onclick="toggleOwner('MN')"><div class="ds-owner-check" id="ds-owner-check-MN"></div><span>MN</span></div>
+            </div>
+          </div>
+          <div class="ds-sep"></div>
+          <span class="ds-label">Next Step</span>
+          <input class="ds-input" id="ds-next-step" type="text" placeholder="Enter next step…" style="width:260px" />
+          <div class="ds-sep"></div>
+          <span class="ds-label">Due</span>
+          <input class="ds-input" id="ds-due-date" type="date" style="width:145px" />
+          <button class="btn btn-primary" style="margin-left:auto;padding:6px 18px;font-size:13px" onclick="commitWorkflowSave()">Save</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tabBtnSummary" onclick="switchTab('summary')">
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <polygon points="8,1.5 14.5,5 14.5,11 8,14.5 1.5,11 1.5,5"/>
+              <line x1="5.5" y1="8" x2="10.5" y2="8"/><line x1="8" y1="5.5" x2="8" y2="10.5"/>
+            </svg>Summary
+          </button>
+          <button class="tab-btn" id="tabBtnApplication" onclick="switchTab('application')">
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="1" width="12" height="14" rx="1.5"/>
+              <line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="11" y2="8"/><line x1="5" y1="11" x2="8.5" y2="11"/>
+            </svg>Application
+          </button>
+          <button class="tab-btn" id="tabBtnAiReview" onclick="switchTab('ai-review')">
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="8" cy="8" r="6.5"/><path d="M5.5 8.5 L7 10 L10.5 6"/>
+            </svg>AI Review
+          </button>
+          <button class="tab-btn" id="tabBtnLandscape" onclick="switchTab('landscape')">
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="4" cy="8" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/>
+              <line x1="6" y1="7.2" x2="10" y2="4.8"/><line x1="6" y1="8.8" x2="10" y2="11.2"/>
+            </svg>Landscape
+          </button>
+          <button class="tab-btn" id="tabBtnWorkflow" onclick="switchTab('workflow')">
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/>
+              <line x1="4" y1="5" x2="7" y2="5"/><line x1="4" y1="8" x2="7" y2="8"/><line x1="4" y1="11" x2="7" y2="11"/>
+              <line x1="9" y1="5" x2="12" y2="5"/><line x1="9" y1="8" x2="12" y2="8"/><line x1="9" y1="11" x2="10.5" y2="11"/>
+            </svg>Workflow
+          </button>
+        </div>
+      </div>
+      <div class="tab-content-area">
+        <div class="tab-panel active" id="panelSummary"></div>
+        <div class="tab-panel" id="panelApplication"></div>
+        <div class="tab-panel" id="panelAiReview"></div>
+        <div class="tab-panel" id="panelLandscape"></div>
+        <div class="tab-panel" id="panelWorkflow"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="configModal">
+  <div class="modal">
+    <div class="modal-title">⚙ Configure Data Sources</div>
+    <div class="form-group">
+      <label class="form-label">Supabase URL</label>
+      <input class="form-input" id="cfgSupabaseUrl" type="text" placeholder="https://xxxx.supabase.co" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Supabase Service Role Key</label>
+      <input class="form-input" id="cfgSupabaseKey" type="password" placeholder="eyJ… (service_role key from Project Settings → API)" />
+      <div style="margin-top:6px;font-size:13px;color:var(--text-dim)">⚠ Internal tool only — never expose this key publicly</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeConfig()">Cancel</button>
+      <button class="btn btn-primary"   onclick="saveConfig()">Save &amp; Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────
+// CONFIG & STATE
+// ──────────────────────────────────────────
+let config = { supabaseUrl: '', supabaseKey: '', tableName: 'rubric_scores' };
+let sbClient     = null;
+let allApps      = [];
+let filteredApps = [];
+let activeFilter = 'all';
+let activeId     = null;
+let activeTab    = 'summary';
+let radarChart   = null;
+let workflowCache = {};
+
+const RUBRIC_DIMS = [
+  { key: 'fit',            label: 'Fit',            col: 'fit_for_accelerator_score',  rationale: 'fit_rationale',            subs: [] },
+  { key: 'tam',            label: 'TAM',            col: 'future_tam_score',           rationale: 'tam_rationale',            subs: [{k:'tam_value_estimate',    l:'Est. Market'}] },
+  { key: 'time_horizon',   label: 'Time Horizon',   col: 'time_horizon_score',         rationale: 'time_horizon_rationale',   subs: [{k:'time_horizon_estimate', l:'Est. Years'}] },
+  { key: 'team',           label: 'Team',           col: 'team_score',                 rationale: 'team_rationale',           subs: [{k:'team_technical',l:'Technical'},{k:'team_experience',l:'Experience'}] },
+  { key: 'data',           label: 'Data',           col: 'data_score',                 rationale: 'data_rationale',           subs: [{k:'data_strength',l:'Strength'},{k:'data_path',l:'Path Forward'}] },
+  { key: 'differentiator', label: 'Differentiator', col: 'differentiator_score',       rationale: 'differentiator_rationale', subs: [{k:'differentiator_approach',l:'Approach'},{k:'differentiator_tech',l:'Tech'}] },
+];
+
+const STORAGE_KEY = 'exthymic_config';
+
+function loadConfig() {
+  try { const s = localStorage.getItem(STORAGE_KEY); if (s) config = {...config,...JSON.parse(s)}; } catch(e) {}
+  document.getElementById('cfgSupabaseUrl').value = config.supabaseUrl || '';
+  document.getElementById('cfgSupabaseKey').value = config.supabaseKey || '';
+  if (config.logoUrl) applyLogo(config.logoUrl);
+}
+function applyLogo(url) {
+  const img = document.getElementById('logoImg'), mark = document.getElementById('logoMark');
+  if (!img || !url) return;
+  img.src = url; img.style.display = 'block'; mark.classList.remove('hex-fallback');
+}
+function saveConfig() {
+  const url = document.getElementById('cfgSupabaseUrl').value.trim();
+  const key = document.getElementById('cfgSupabaseKey').value.trim();
+  const logoUrl = document.getElementById('cfgLogoUrl')?.value.trim() || '';
+  if (!url || !key) { showToast('Please enter both a Supabase URL and key', true); return; }
+  config.supabaseUrl = url; config.supabaseKey = key;
+  if (logoUrl) config.logoUrl = logoUrl;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  if (logoUrl) applyLogo(logoUrl);
+  closeConfig(); connectSupabase();
+  fetchApplications().then(() => renderHomeDashboard());
+}
+function openConfig() {
+  document.getElementById('cfgSupabaseUrl').value = config.supabaseUrl || '';
+  document.getElementById('cfgSupabaseKey').value = config.supabaseKey || '';
+  const logoEl = document.getElementById('cfgLogoUrl'); if (logoEl) logoEl.value = config.logoUrl || '';
+  document.getElementById('configModal').classList.add('open');
+}
+function closeConfig() { document.getElementById('configModal').classList.remove('open'); }
+
+function connectSupabase() {
+  if (!config.supabaseUrl || !config.supabaseKey) return false;
+  try {
+    sbClient = supabase.createClient(config.supabaseUrl, config.supabaseKey, {
+      auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false,
+              storage:{ getItem:()=>null, setItem:()=>{}, removeItem:()=>{} } },
+      db: { schema:'public' }, global: { fetch: fetch.bind(globalThis) },
+    });
+    return true;
+  } catch(e) { showToast('Supabase connection failed: '+e.message, true); sbClient=null; return false; }
+}
+
+// ══════════════════════════════════════════
+// WORKFLOW — fetch / save / UI
+// ══════════════════════════════════════════
+const STATUS_COLORS = {
+  'New':'var(--text)',
+  'In Review':'var(--sapphire)',
+  'Initial Call':'var(--cyan)',
+  'Active Diligence':'var(--may-green)',
+  'Deep Diligence':'var(--may-green)',
+  'Selected':'var(--may-green)',
+  'Pass':'var(--red)',
+};
+
+async function fetchWorkflow(submissionId) {
+  if (!sbClient) return null;
+  try {
+    const { data, error } = await sbClient
+      .from('application_workflow')
+      .select('*')
+      .eq('submission_id', submissionId)
+      .maybeSingle();
+    if (error) throw error;
+    return data || null;
+  } catch(e) { console.warn('Workflow fetch:', e.message); return null; }
+}
+
+async function saveWorkflow(submissionId, fields) {
+  if (!sbClient) { showToast('Not connected', true); return; }
+  try {
+    const payload = { submission_id: submissionId, ...fields, updated_at: new Date().toISOString() };
+    const { error } = await sbClient
+      .from('application_workflow')
+      .upsert(payload, { onConflict: 'submission_id' });
+    if (error) throw error;
+    // Also sync pipeline_status to rubric_scores so screening_full view stays accurate
+    if (fields.status) {
+      await sbClient.from('rubric_scores')
+        .upsert({ submission_id: submissionId, pipeline_status: fields.status, updated_at: new Date().toISOString() },
+                { onConflict: 'submission_id' });
+    }
+    workflowCache[submissionId] = { ...(workflowCache[submissionId]||{}), ...payload };
+    showToast('✓ Workflow saved');
+    populateDecisionStrip(submissionId);
+    // refresh queue + stats
+    const idx = allApps.findIndex(a => a.submission_id === submissionId);
+    if (idx >= 0 && fields.status) allApps[idx].status = fields.status;
+    updateStats(); renderQueue();
+  } catch(e) { showToast('Workflow save error: ' + e.message, true); }
+}
+
+function populateDecisionStrip(submissionId) {
+  const wf  = workflowCache[submissionId] || {};
+  const app = allApps.find(a => a.submission_id === submissionId);
+  const status = wf.status || app?.status || 'New';
+  const sel = document.getElementById('ds-status');
+  if (sel) { sel.value = status; sel.style.color = STATUS_COLORS[status] || 'var(--text)'; sel.style.fontWeight = status !== 'New' ? '600' : '400'; }
+  const own = document.getElementById('ds-owner-btn');
+  setOwnerSelection(wf.owner || '');
+  const ns  = document.getElementById('ds-next-step'); if (ns)  ns.value  = wf.next_step || '';
+  const dd  = document.getElementById('ds-due-date');  if (dd)  dd.value  = wf.due_date  || '';
+  const ld  = document.getElementById('ds-last-discussed');
+  if (ld) ld.textContent = wf.last_discussed
+    ? 'Last discussed ' + new Date(wf.last_discussed).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+    : '';
+}
+
+function onDsStatusChange(val) {
+  const sel = document.getElementById('ds-status');
+  if (sel) { sel.style.color = STATUS_COLORS[val] || 'var(--text)'; sel.style.fontWeight = val !== 'New' ? '600' : '400'; }
+}
+
+// ── Owner multi-select ──
+const TEAM_MEMBERS = ['ER','GG','KJ','JS','JN','MN'];
+let selectedOwners = [];
+
+function toggleOwnerDropdown() {
+  const dd = document.getElementById('ds-owner-dropdown');
+  if (dd) dd.classList.toggle('open');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('ds-owner-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    const dd = document.getElementById('ds-owner-dropdown');
+    if (dd) dd.classList.remove('open');
+  }
+});
+
+function toggleOwner(name) {
+  const idx = selectedOwners.indexOf(name);
+  if (idx >= 0) selectedOwners.splice(idx, 1);
+  else selectedOwners.push(name);
+  renderOwnerDisplay();
+}
+
+function renderOwnerDisplay() {
+  const display = document.getElementById('ds-owner-display');
+  if (!display) return;
+  if (selectedOwners.length === 0) {
+    display.innerHTML = '<span style="color:var(--text-dim)">Assign…</span>';
+  } else {
+    display.innerHTML = selectedOwners.map(n => `<span class="ds-owner-chip">${n}</span>`).join('');
+  }
+  // Update checkboxes
+  TEAM_MEMBERS.forEach(n => {
+    const el = document.getElementById('ds-owner-check-' + n);
+    if (el) el.classList.toggle('checked', selectedOwners.includes(n));
+  });
+}
+
+function setOwnerSelection(val) {
+  // val can be comma-separated string or array
+  if (!val) { selectedOwners = []; }
+  else if (Array.isArray(val)) { selectedOwners = val.filter(Boolean); }
+  else { selectedOwners = String(val).split(',').map(s=>s.trim()).filter(Boolean); }
+  renderOwnerDisplay();
+}
+
+function commitWorkflowSave() {
+  if (!activeId) return;
+  const status    = document.getElementById('ds-status')?.value    || 'New';
+  const owner     = selectedOwners.join(', ');
+  const next_step = document.getElementById('ds-next-step')?.value?.trim() || '';
+  const due_date  = document.getElementById('ds-due-date')?.value          || null;
+  const last_discussed = new Date().toISOString();
+  workflowCache[activeId] = { ...(workflowCache[activeId]||{}), status, owner, next_step, due_date, last_discussed };
+  saveWorkflow(activeId, { status, owner, next_step, due_date, last_discussed });
+  // Refresh workflow tab if open
+  if (activeTab === 'workflow') {
+    const app = allApps.find(a => a.submission_id === activeId);
+    if (app) document.getElementById('panelWorkflow').innerHTML = buildWorkflowTab(app);
+  }
+}
+
+function saveWorkflowNotes() {
+  if (!activeId) return;
+  const notes = document.getElementById('workflow-notes')?.value;
+  if (notes === undefined || notes === null) return;
+  workflowCache[activeId] = { ...(workflowCache[activeId]||{}), notes };
+  saveWorkflow(activeId, { ...(workflowCache[activeId]||{}), notes });
+}
+
+function buildWorkflowTab(app) {
+  const wf = workflowCache[app.submission_id] || {};
+  const status    = wf.status    || app.status || 'New';
+  const owner     = wf.owner     || '';
+  const next_step = wf.next_step || '';
+  const due_date  = wf.due_date  || '';
+  const ld = wf.last_discussed ? new Date(wf.last_discussed).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : null;
+  const dueFmt = due_date ? new Date(due_date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : null;
+  const statusColor = STATUS_COLORS[status] || 'var(--text)';
+
+  return `
+    <div class="detail-grid" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-label">Current Status</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="font-size:20px;font-weight:700;color:${statusColor}">${esc(status)}</span>
+          </div>
+          ${owner?`<div style="font-size:14px;color:var(--text-muted)">Owner: <strong>${esc(owner)}</strong></div>`:''}
+          ${ld?`<div style="font-size:13px;color:var(--text-dim)">Last discussed: ${ld}</div>`:''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Next Step</div>
+        <div style="margin-top:4px">
+          ${next_step?`<div style="font-size:15px;color:var(--text);line-height:1.5;margin-bottom:8px">${esc(next_step)}</div>`:'<div style="font-size:14px;color:var(--text-dim);font-style:italic">No next step set</div>'}
+          ${dueFmt?`<div style="font-size:13px;color:var(--text-dim)">Due: <strong style="color:var(--text)">${dueFmt}</strong></div>`:''}
+        </div>
+      </div>
+    </div>
+
+    <div class="workflow-notes-wrap">
+      <div class="card-label" style="margin-bottom:12px">Meeting Notes</div>
+      <textarea
+        class="workflow-notes-textarea"
+        id="workflow-notes"
+        placeholder="Add meeting notes, open questions, discussion points…&#10;&#10;This is a running scratchpad for this application."
+        onblur="saveWorkflowNotes()"
+      >${esc(wf.notes||'')}</textarea>
+      <div class="workflow-meta">
+        <span class="workflow-meta-left">${ld?`Last saved ${ld}`:'Not yet saved'}</span>
+        <button class="btn btn-secondary" style="padding:5px 14px;font-size:12px" onclick="saveWorkflowNotes();showToast('Notes saved')">Save Notes</button>
+      </div>
+    </div>`;
+}
+
+async function fetchLandscapeData(submissionId) {
+  if (!sbClient) return [];
+  try {
+    const { data, error } = await sbClient.from('competitive_landscape').select('*').eq('submission_id', submissionId).order('entry_type',{ascending:true});
+    if (error) throw error;
+    return data || [];
+  } catch(e) { showToast('Landscape fetch error: '+e.message, true); return []; }
+}
+
+function normalizeRow(row) {
+  return {
+    submission_id:         row.submission_id,
+    created_at:            row.submitted_created_at || row.deck_created_at,
+    company_name:          row.company_name,
+    indication:            row.indications,
+    headquarters:          row.headquarters,
+    ftes:                  row.ftes,
+    founded:               row.founded,
+    application_type:      row.application_type,
+    development_stage:     row.development_stage,
+    ip_status:             row.ip_status,
+    investment_stage:      row.investment_stage,
+    founder_name:          row.respondent_name || [row.first_name, row.last_name].filter(Boolean).join(' '),
+    email:                 row.email,
+    tally_description:     row.description || row.tally_description,
+    tally_problem:         row.problem,
+    tally_solution:        row.tally_solution,
+    dilutive_funding:      row.dilutive_funding,
+    non_dilutive_funding:  row.non_dilutive_funding,
+    upcoming_milestones:   row.upcoming_milestones,
+    problem_statement:     row.rubric_problem_statement || row.problem_one_line || row.problem,
+    solution:              row.rubric_solution          || row.solution_one_line || row.tally_solution,
+    deck_summary:          row.deck_summary,
+    market_statement:      row.market_statement,
+    how_it_works:          row.how_it_works,
+    differentiators:       row.differentiators,
+    missing_sections:      row.missing_sections,
+    raised_to_date:        formatMoney(row.dilutive_funding, row.non_dilutive_funding),
+    next_raise:            row.tally_next_raise || row.rubric_next_raise,
+    tam_usd:               row.tam_usd,
+    sam_usd:               row.sam_usd,
+    som_usd:               row.som_usd,
+    market_size:           row.market_size,
+    deck_id:               row.deck_id,
+    deck_file_url:         row.deck_file_url || row.pitch_deck_url,
+    deck_status:           row.deck_status,
+    deck_confidence:       row.deck_confidence,
+    deck_area:             row.area,
+    deck_problem_one_line: row.problem_one_line,
+    deck_solution_one_line:row.solution_one_line,
+    deck_how_it_works:     row.how_it_works,
+    problem_summary:       row.problem_summary,
+    solution_summary:      row.solution_summary,
+    scores: {
+      fit:           row.fit_for_accelerator_score || 0,
+      tam:           row.future_tam_score          || 0,
+      time_horizon:  row.time_horizon_score        || 0,
+      team:          row.team_score                || 0,
+      data:          row.data_score                || 0,
+      differentiator:row.differentiator_score      || 0,
+      total:         row.overall_score             || 0,
+    },
+    fit_rationale:            row.fit_for_accelerator_rationale,
+    tam_rationale:            row.future_tam_rationale,
+    tam_value_estimate:       row.future_tam_value_estimate,
+    time_horizon_rationale:   row.time_horizon_rationale,
+    time_horizon_estimate:    row.time_horizon_years_estimate,
+    team_rationale:           row.team_rationale,
+    team_technical:           row.team_technical_strength,
+    team_experience:          row.team_experience_level,
+    data_rationale:           row.data_rationale,
+    data_strength:            row.data_current_strength,
+    data_path:                row.data_path_forward_clarity,
+    differentiator_rationale: row.differentiator_rationale,
+    differentiator_approach:  row.differentiator_approach_novelty,
+    differentiator_tech:      row.differentiator_tech_novelty,
+    key_strengths:            row.key_strengths  || [],
+    key_concerns:             row.key_concerns   || [],
+    overall_confidence:       row.overall_confidence || confidenceLabel(row.deck_confidence),
+    overall_summary:          row.overall_summary,
+    notes_summary:            row.notes_summary,
+    tmc_ecosystem_assessment: row.tmc_ecosystem_assessment,
+    regulatory_pathway:       row.regulatory_pathway,
+    regulatory_risks:         row.regulatory_risks || [],
+    commercial_risks:         row.commercial_risks || [],
+    status:                   row.pipeline_status || 'New',
+    diligence_stage:          row.diligence_stage || null,
+    analyst_name:             row.analyst_name,
+    analysis_date:            row.analysis_date,
+    _raw: row,
+  };
+}
+
+function formatMoney(d, n) {
+  const t = (Number(d)||0)+(Number(n)||0); if (!t) return null;
+  if (t>=1e6) return `$${(t/1e6).toFixed(1)}M`; if (t>=1e3) return `$${(t/1e3).toFixed(0)}K`; return `$${t}`;
+}
+function formatMoneyRaw(n) {
+  if (!n) return null;
+  if (n>=1e6) return `$${(n/1e6).toFixed(2)}M`; if (n>=1e3) return `$${(n/1e3).toFixed(0)}K`; return `$${n}`;
+}
+function confidenceLabel(v) {
+  if (v==null) return null; if (v>=0.7) return 'High'; if (v>=0.4) return 'Medium'; return 'Low';
+}
+
+async function fetchApplications() {
+  if (!sbClient) { showNoConnection(); return; }
+  try {
+    const { data, error } = await sbClient.from('screening_full').select('*').order('submitted_created_at',{ascending:false});
+    if (error) throw error;
+    allApps = (data||[]).map(normalizeRow); updateStats(); renderQueue();
+  } catch(e) { showToast('Fetch error: '+e.message, true); showNoConnection(); }
+}
+
+async function saveApplication(app) {
+  if (!sbClient) {
+    showToast('Not connected — configure Supabase to save changes', true);
+    const idx = allApps.findIndex(a=>a.submission_id===app.submission_id);
+    if (idx>=0) allApps[idx]={...allApps[idx],...app};
+    updateStats(); renderQueue(); return;
+  }
+  try {
+    const s = app.scores||{};
+    const payload = {
+      submission_id:             app.submission_id,
+      company_name:              app.company_name,
+      indication:                app.indication,
+      problem_statement:         app.problem_statement,
+      solution:                  app.solution,
+      raised_to_date:            app.raised_to_date,
+      next_raise:                app.next_raise,
+      fit_for_accelerator_score: s.fit           ||null,
+      future_tam_score:          s.tam           ||null,
+      time_horizon_score:        s.time_horizon  ||null,
+      team_score:                s.team          ||null,
+      data_score:                s.data          ||null,
+      differentiator_score:      s.differentiator||null,
+      overall_score:             s.total         ||null,
+      key_strengths:             app.key_strengths||[],
+      key_concerns:              app.key_concerns ||[],
+      updated_at:                new Date().toISOString(),
+    };
+    const { error } = await sbClient.from('rubric_scores').upsert(payload,{onConflict:'submission_id'});
+    if (error) throw error;
+    await fetchApplications(); if (activeId) selectApp(activeId,true);
+    showToast('✓ Saved to Supabase');
+    document.getElementById('unsavedIndicator')?.classList.remove('visible');
+  } catch(e) { showToast('Save error: '+e.message, true); }
+}
+
+function showNoConnection() {
+  allApps = [];
+  ['statTotal','statNew','statReview','statDiligence','statAvg'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+  document.getElementById('queueList').innerHTML=`<div class="queue-empty" style="height:300px;flex-direction:column;gap:12px"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><div style="text-align:center"><div style="font-weight:600;color:var(--text-muted);margin-bottom:4px">Not connected</div><div style="font-size:13px;color:var(--text-dim)">Click ⚙ Configure to add your Supabase credentials</div></div><button class="btn btn-primary" style="font-size:13px;padding:8px 16px" onclick="openConfig()">⚙ Configure</button></div>`;
+}
+
+function updateStats() {
+  const total=allApps.length, newC=allApps.filter(a=>a.status==='New').length, revC=allApps.filter(a=>a.status==='In Review').length, dilC=allApps.filter(a=>a.diligence_stage).length;
+  const sc=allApps.map(a=>getTotal(a)).filter(s=>s>0), avg=sc.length?(sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1):'—';
+  document.getElementById('statTotal').textContent=total; document.getElementById('statNew').textContent=newC;
+  document.getElementById('statReview').textContent=revC; document.getElementById('statDiligence').textContent=dilC;
+  document.getElementById('statAvg').textContent=avg;
+}
+
+function getTotal(app) {
+  if (!app.scores) return 0;
+  if (app.scores.total) return app.scores.total;
+  return RUBRIC_DIMS.reduce((s,d)=>s+(app.scores[d.key]||0),0);
+}
+
+function setFilter(f, el) {
+  if (f==='__diligence__') {
+    currentFilter='__diligence__';
+    document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+    if (el) el.classList.add('active'); renderQueue(); return;
+  }
+  activeFilter=f; document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); renderQueue();
+}
+
+function renderQueue() {
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  const sort=document.getElementById('sortSelect').value;
+  let apps=allApps.filter(a=>{
+    const mf=activeFilter==='all'||(activeFilter==='__diligence__'?!!a.diligence_stage:a.status===activeFilter);
+    const ms=!search||(a.company_name||'').toLowerCase().includes(search)||(a.indication||'').toLowerCase().includes(search);
+    return mf&&ms;
+  });
+  apps=[...apps].sort((a,b)=>{
+    if(sort==='score-desc') return getTotal(b)-getTotal(a);
+    if(sort==='score-asc')  return getTotal(a)-getTotal(b);
+    if(sort==='date-desc')  return new Date(b.created_at||0)-new Date(a.created_at||0);
+    if(sort==='date-asc')   return new Date(a.created_at||0)-new Date(b.created_at||0);
+    if(sort==='name-asc')   return (a.company_name||'').localeCompare(b.company_name||'');
+    return 0;
+  });
+  filteredApps=apps;
+  const list=document.getElementById('queueList');
+  if (!apps.length){list.innerHTML='<div class="queue-empty"><p>No applications match</p></div>';return;}
+  list.innerHTML=apps.map(app=>{
+    const total=getTotal(app), pct=Math.round((total/24)*100);
+    const sCls=statusClass(app.status), cCls=confClass(app.overall_confidence);
+    const isActive=app.submission_id===activeId?'active':'';
+    const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    return `<div class="queue-card ${isActive}" onclick="selectApp('${app.submission_id}')">
+      <div class="card-top"><div class="card-company">${esc(app.company_name||app.founder_name||'Unnamed')}</div><div class="score-badge">${total}<span class="max">/24</span></div><div class="agenda-toggle ${agendaSet.has(app.submission_id)?'on':''}" title="${agendaSet.has(app.submission_id)?'Remove from agenda':'Add to agenda'}" onclick="event.stopPropagation();toggleAgenda('${app.submission_id}')"></div></div>
+      <div class="card-indication">${esc(app.indication||'—')}</div>
+      <div class="card-meta">
+        <span class="status-tag ${sCls}">${esc(app.status||'New')}</span>
+        ${app.diligence_stage?`<span class="diligence-badge ${app.diligence_stage==='Active Diligence'?'active-diligence':app.diligence_stage==='Deep Diligence'?'deep-diligence':''}">${esc(app.diligence_stage)}</span>`:''}
+        ${app.overall_confidence?`<span class="conf-tag ${cCls}">${esc(app.overall_confidence)}</span>`:''}
+        ${dateStr?`<span style="font-size:13px;color:var(--text-dim);margin-left:auto">${dateStr}</span>`:''}
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+async function selectApp(submissionId, preserveTab) {
+  activeId=submissionId; if (!preserveTab) activeTab='summary';
+  renderQueue();
+  const app=allApps.find(a=>a.submission_id===submissionId); if (!app) return;
+  document.getElementById('placeholderScreen').style.display='none';
+  document.getElementById('detailWrapper').classList.add('visible');
+  document.getElementById('dhCompanyName').textContent=app.company_name||'Unnamed Company';
+  document.getElementById('dhIndication').textContent=app.indication||'—';
+  document.getElementById('totalScoreNum').textContent=getTotal(app);
+  document.getElementById('unsavedIndicator').classList.remove('visible');
+  const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):'';
+  document.getElementById('dhMetaPills').innerHTML=[
+    app.founder_name   ?`<div class="meta-pill">👤 ${esc(app.founder_name)}</div>`:'',
+    app.raised_to_date ?`<div class="meta-pill"><strong>Raised:</strong> ${esc(app.raised_to_date)}</div>`:'',
+    app.next_raise     ?`<div class="meta-pill"><strong>Next:</strong> ${esc(app.next_raise)}</div>`:'',
+    app.development_stage?`<div class="meta-pill">${esc(app.development_stage)}</div>`:'',
+    app.headquarters   ?`<div class="meta-pill">📍 ${esc(app.headquarters)}</div>`:'',
+    dateStr            ?`<div class="meta-pill">${dateStr}</div>`:'',
+    app.deck_file_url  ?`<a class="meta-pill" href="${esc(app.deck_file_url)}" target="_blank" style="color:var(--cyan);text-decoration:none">📄 Pitch Deck ↗</a>`:'',
+  ].join('');
+  // Fetch workflow in parallel with landscape
+  const [landscapeRows, workflowData] = await Promise.all([
+    fetchLandscapeData(submissionId),
+    fetchWorkflow(submissionId),
+  ]);
+  workflowCache[submissionId] = workflowData || {};
+
+  document.getElementById('panelSummary').innerHTML     = buildSummaryTab(app);
+  document.getElementById('panelApplication').innerHTML = buildApplicationTab(app);
+  document.getElementById('panelAiReview').innerHTML    = buildAIReviewTab(app);
+  document.getElementById('panelLandscape').innerHTML   = buildLandscapeTab(landscapeRows, app);
+  document.getElementById('panelWorkflow').innerHTML    = buildWorkflowTab(app);
+  populateDecisionStrip(submissionId);
+  activateTab(activeTab); initRadarChart(app); bindRubricInputs(app);
+}
+
+function switchTab(tab) { activeTab=tab; activateTab(tab); }
+function activateTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  const m={'summary':'Summary','application':'Application','ai-review':'AiReview','landscape':'Landscape','workflow':'Workflow'};
+  if (m[tab]) { document.getElementById('tabBtn'+m[tab])?.classList.add('active'); document.getElementById('panel'+m[tab])?.classList.add('active'); }
+}
+
+function buildLandscapeTab(rows, app) {
+  if (!rows||!rows.length) return `<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:13px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div></div>`;
+  const soc=rows.find(r=>r.entry_type==='standard_of_care');
+  const directs=rows.filter(r=>r.entry_type==='direct');
+  const indirects=rows.filter(r=>r.entry_type==='indirect');
+  const assessment=rows.find(r=>r.entry_type==='competitive_assessment');
+  const parts=[];
+  if (soc) {
+    const dt=soc.soc_displacement_type||'', dl=dt==='complement'?'+ Complements SOC':dt==='displace'?'✕ Must Displace SOC':'', dc=dt==='displace'?'displace-displace':'displace-complement';
+    parts.push(`<div class="soc-card"><div class="soc-header"><div class="soc-title">Standard of Care</div><div class="soc-badges">${dl?`<span class="displacement-badge ${dc}">${esc(dl)}</span>`:''}${soc.soc_reimbursement_codes?`<span class="reimbursement-codes">${esc(soc.soc_reimbursement_codes)}</span>`:''}</div></div>${soc.mechanism_approach?`<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>`:''}${soc.soc_description?`<div class="soc-description">${esc(soc.soc_description)}</div>`:''}${soc.notes?`<div class="soc-notes">${esc(soc.notes)}</div>`:''}</div>`);
+  }
+  if (directs.length)   parts.push(`<div class="landscape-section-head"><span class="landscape-section-label">Direct Competitors</span><span class="competitor-count">${directs.length}</span></div><div class="competitor-grid">${directs.map(c=>buildCompetitorCard(c,'direct')).join('')}</div>`);
+  if (indirects.length) parts.push(`<div class="landscape-section-head"><span class="landscape-section-label">Indirect Competitors &amp; Adjacent Technologies</span><span class="competitor-count">${indirects.length}</span></div><div class="competitor-grid">${indirects.map(c=>buildCompetitorCard(c,'indirect')).join('')}</div>`);
+  if (assessment?.assessment_text) parts.push(`<div class="assessment-card"><div class="assessment-label">Competitive Assessment</div><div class="assessment-text">${esc(assessment.assessment_text)}</div></div>`);
+  return parts.join('');
+}
+function buildCompetitorCard(c, type) {
+  const sc=getStageClass(c.development_stage);
+  const nh=c.competitor_website?`<a href="${esc(c.competitor_website)}" target="_blank" rel="noopener">${esc(c.competitor_name||'—')}</a>`:esc(c.competitor_name||'—');
+  return `<div class="competitor-card ${type}"><div class="competitor-card-top"><div class="competitor-name">${nh}</div><div class="competitor-tags">${c.development_stage?`<span class="stage-chip ${sc}">${esc(c.development_stage)}</span>`:''}</div></div>${c.hq_location?`<div class="competitor-meta"><span class="comp-meta-chip">📍 ${esc(c.hq_location)}</span></div>`:''}${c.mechanism_approach?`<div class="competitor-mechanism">${esc(c.mechanism_approach)}</div>`:''}${c.funding_raised?`<div class="competitor-funding">💰 ${esc(c.funding_raised)}</div>`:''}${c.notes?`<div class="competitor-notes">${esc(c.notes)}</div>`:''}</div>`;
+}
+function getStageClass(s) {
+  if (!s) return 'stage-default'; const l=s.toLowerCase();
+  if (l.includes('commercial')||l.includes('public')) return 'stage-commercial';
+  if (l.includes('clinical')) return 'stage-clinical';
+  if (l.includes('pre'))      return 'stage-preclinical';
+  return 'stage-default';
+}
+
+// ══════════════════════════════════════════
+// SUMMARY TAB — fast read: problem/solution/scores/strengths/concerns
+// ══════════════════════════════════════════
+function buildSummaryTab(app) {
+  const strengths = Array.isArray(app.key_strengths) ? app.key_strengths : [];
+  const concerns  = Array.isArray(app.key_concerns)  ? app.key_concerns  : [];
+
+  const rubricRows = RUBRIC_DIMS.map(d => {
+    const score = app.scores?.[d.key] || 0;
+    const pips  = [1,2,3,4].map(i=>`<div class="pip ${i<=score?'filled':''}"></div>`).join('');
+    const subTags = d.subs.filter(s=>app[s.k]).map(s=>`<span class="rubric-sub-chip"><strong>${s.l}:</strong> ${esc(app[s.k])}</span>`).join('');
+    return `<div class="rubric-row">
+      <span class="rubric-name">${d.label}</span>
+      <div class="rubric-pip-row" id="pips-${d.key}">${pips}</div>
+      <input class="rubric-score-input" type="number" min="0" max="4" value="${score}" id="score-${d.key}" data-dim="${d.key}" />
+      <span class="rubric-max">/4</span>
+      ${subTags ? `<div class="rubric-sub-tags">${subTags}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const fmtB = n => n?(n>=1e9?`$${(n/1e9).toFixed(1)}B`:n>=1e6?`$${(n/1e6).toFixed(0)}M`:`$${n}`):null;
+  const tamStr=fmtB(app.tam_usd), samStr=fmtB(app.sam_usd), somStr=fmtB(app.som_usd);
+
+  return `
+    ${app.deck_summary ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Summary</div>
+      <div class="narrative-body" style="margin-top:4px">${esc(app.deck_summary)}</div>
+    </div>` : ''}
+
+    <div class="detail-grid">
+      <div class="card"><div class="card-label">Problem</div><div class="narrative-body" style="font-size:15px">${esc(app.problem_summary||app.deck_problem_one_line||app.problem_statement||'—')}</div></div>
+      <div class="card"><div class="card-label">Solution</div><div class="narrative-body" style="font-size:15px">${esc(app.solution_summary||app.deck_solution_one_line||app.solution||'—')}</div></div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
+      <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
+    </div>
+
+    ${tamStr||samStr||somStr||app.tam_value_estimate||app.market_statement ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Market Sizing</div>
+      ${tamStr||samStr||somStr ? `<div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:${app.market_statement?'12px':'0'}">
+        ${tamStr?`<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">TAM — Deck</div></div>`:''}
+        ${samStr?`<div><div style="font-size:24px;font-weight:700;color:var(--sapphire)">${samStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SAM</div></div>`:''}
+        ${somStr?`<div><div style="font-size:22px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SOM</div></div>`:''}
+        ${app.tam_value_estimate?`<div style="margin-left:auto;text-align:right"><div style="font-size:14px;font-weight:600;color:var(--sapphire)">${esc(app.tam_value_estimate)}</div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Validated — Analyst</div></div>`:''}
+      </div>` : app.tam_value_estimate?`<div style="font-size:14px;font-weight:600;color:var(--sapphire);margin-bottom:8px">${esc(app.tam_value_estimate)}</div>`:''}
+      ${app.market_statement?`<div style="font-size:14px;line-height:1.6;color:var(--text-muted)">${esc(app.market_statement)}</div>`:''}
+    </div>` : ''}
+
+    <div class="detail-grid" style="margin-bottom:0">
+      <div class="card"><div class="card-label">Key Strengths</div>
+        <div class="list-items">${strengths.map(s=>`<div class="list-item"><div class="list-dot dot-green"></div><span>${esc(s)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">Not yet screened</span>'}</div>
+      </div>
+      <div class="card"><div class="card-label">Key Concerns</div>
+        <div class="list-items">${concerns.map(c=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(c)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">Not yet screened</span>'}</div>
+      </div>
+    </div>`;
+}
+
+function buildApplicationTab(app) {
+  const toArr = v => !v ? [] : Array.isArray(v) ? v : String(v).split(',').map(s=>s.trim()).filter(Boolean);
+  const stageArr = toArr(app.development_stage), indArr = toArr(app.indication), investArr = toArr(app.investment_stage);
+  const dil = formatMoneyRaw(app.dilutive_funding), non = formatMoneyRaw(app.non_dilutive_funding);
+  const nxt = app.next_raise ? String(app.next_raise) : null;
+
+  const milestones = app.upcoming_milestones
+    ? (Array.isArray(app.upcoming_milestones)
+        ? app.upcoming_milestones
+        : String(app.upcoming_milestones).split(/\n/).map(s=>s.replace(/^\s*-\s*/,'').trim()).filter(Boolean))
+    : [];
+
+  const supportArr = app._raw?.support
+    ? (Array.isArray(app._raw.support) ? app._raw.support : String(app._raw.support).split(',').map(s=>s.trim()).filter(Boolean))
+    : [];
+
+  return `
+    ${(app.tally_description) ? `
+    <div class="card">
+      <div class="card-label">Company Description</div>
+      <div class="narrative-body" style="margin-top:4px">${esc(app.tally_description)}</div>
+    </div>` : ''}
+
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Problem — In Their Words</div>
+        <div class="narrative-body" style="margin-top:4px">${esc(app.tally_problem || '—')}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Solution — In Their Words</div>
+        <div class="narrative-body" style="margin-top:4px">${esc(app.tally_solution || '—')}</div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-label">Company Details</div>
+        <div class="field-grid">
+          <div class="field-row"><div class="field-label">Type</div><div class="field-value">${esc(app.application_type)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">HQ</div><div class="field-value">${esc(app.headquarters)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">FTEs</div><div class="field-value">${app.ftes?esc(String(app.ftes)):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">Founded</div><div class="field-value">${esc(app.founded)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">IP Status</div><div class="field-value">${esc(app.ip_status)||'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row"><div class="field-label">Email</div><div class="field-value">${app.email?`<a href="mailto:${esc(app.email)}" style="color:var(--cyan)">${esc(app.email)}</a>`:'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Dev Stage</div><div class="field-value">${stageArr.length?stageArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Inv Stage</div><div class="field-value">${investArr.length?investArr.map(s=>`<span class="stage-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+          <div class="field-row full"><div class="field-label">Indication</div><div class="field-value">${indArr.length?indArr.map(s=>`<span class="indic-tag">${esc(s)}</span>`).join(''):'<span class="field-empty">—</span>'}</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-label">Funding</div>
+          ${dil||non||nxt ? `<div class="money-row" style="margin-top:6px">
+            ${dil?`<div><div class="money-amount">${dil}</div><div class="money-label">Dilutive</div></div>`:''}
+            ${non?`<div><div class="money-amount">${non}</div><div class="money-label">Non-Dilutive</div></div>`:''}
+            ${nxt?`<div><div class="money-amount" style="color:var(--sapphire)">${esc(nxt)}</div><div class="money-label">Upcoming Raise</div></div>`:''}
+          </div>` : '<div class="field-empty">No funding data</div>'}
+        </div>
+        ${supportArr.length ? `
+        <div class="card">
+          <div class="card-label">Support Requested from TMC</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">
+            ${supportArr.map(s=>`<span class="indic-tag">${esc(s)}</span>`).join('')}
+          </div>
+        </div>` : ''}
+        ${milestones.length ? `
+        <div class="card">
+          <div class="card-label">Upcoming Milestones</div>
+          <div class="list-items" style="margin-top:8px">
+            ${milestones.map(m=>`<div class="list-item"><div class="list-dot" style="background:var(--cyan)"></div><span>${esc(m)}</span></div>`).join('')}
+          </div>
+        </div>` : ''}
+      </div>
+    </div>`;
+}
+// ══════════════════════════════════════════
+// AI REVIEW TAB — notes_summary + analysis_date + estimate chips
+// ══════════════════════════════════════════
+function buildAIReviewTab(app) {
+  const rationaleCards = RUBRIC_DIMS.map(d => {
+    const score=app.scores?.[d.key]||0, ratText=app[d.rationale], hasSubs=d.subs.some(s=>app[s.k]);
+    return `<div class="rationale-card">
+      <div class="rationale-header"><span class="rationale-dim">${d.label}</span><span class="rationale-score">${score}<span class="denom">/4</span></span></div>
+      <div class="rationale-text ${ratText?'':'empty'}">${ratText?esc(ratText):'No rationale recorded yet'}</div>
+      ${hasSubs?`<div class="rationale-sub">${d.subs.filter(s=>app[s.k]).map(s=>`<span class="sub-chip"><strong>${s.l}:</strong> ${esc(app[s.k])}</span>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const hasRationale = RUBRIC_DIMS.some(d=>app[d.rationale]);
+  const confColor = confClass(app.overall_confidence);
+  const regRisks = Array.isArray(app.regulatory_risks)?app.regulatory_risks:[];
+  const comRisks = Array.isArray(app.commercial_risks) ?app.commercial_risks :[];
+
+  return `
+    ${app.overall_summary?`<div class="section-heading">Investment Summary</div><div class="narrative-card" style="margin-bottom:20px"><div class="narrative-body">${esc(app.overall_summary)}</div></div>`:''}
+
+    <div class="section-heading">Rubric Rationale</div>
+    ${hasRationale
+      ?`<div class="rationale-grid">${rationaleCards}</div>`
+      :`<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale recorded yet.</div></div>`}
+
+    ${app.tmc_ecosystem_assessment?`
+    <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
+    <div class="card" style="margin-bottom:16px;border-left:3px solid var(--cyan)">
+      <div class="narrative-body" style="font-size:15px">${esc(app.tmc_ecosystem_assessment)}</div>
+    </div>`:''}
+
+    ${app.regulatory_pathway?`
+    <div class="section-heading">Regulatory Pathway</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="narrative-body" style="font-size:15px">${esc(app.regulatory_pathway)}</div>
+    </div>`:''}
+
+    ${regRisks.length||comRisks.length?`
+    <div class="detail-grid" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-label" style="color:#b07d00">Regulatory Risks</div>
+        <div class="list-items">${regRisks.map(r=>`<div class="list-item"><div class="list-dot dot-yellow"></div><span>${esc(r)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}</div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--red)">Commercial Risks</div>
+        <div class="list-items">${comRisks.map(r=>`<div class="list-item"><div class="list-dot dot-red"></div><span>${esc(r)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">None identified</span>'}</div>
+      </div>
+    </div>`:''}
+
+    ${app.notes_summary?`
+    <div class="section-heading">Analyst Notes</div>
+    <div class="card" style="margin-bottom:16px;border-left:3px solid var(--border)">
+      <div class="narrative-body" style="font-size:14px">${esc(app.notes_summary)}</div>
+    </div>`:''}
+
+    ${app.overall_confidence?`
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-label">Overall Confidence</div>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <span class="conf-tag ${confColor}" style="font-size:15px;padding:6px 16px">${esc(app.overall_confidence)}</span>
+        ${app.analyst_name?`<span style="font-size:14px;color:var(--text-dim)">Analyst: ${esc(app.analyst_name)}</span>`:''}
+        ${app.analysis_date?`<span style="font-size:13px;color:var(--text-dim)">${esc(app.analysis_date)}</span>`:''}
+      </div>
+    </div>`:''}`;
+}
+
+function initRadarChart(app) {
+  if (radarChart) { radarChart.destroy(); radarChart=null; }
+  const ctx=document.getElementById('radarChart'); if (!ctx) return;
+  radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:4}]},options:{responsive:true,scales:{r:{min:0,max:4,ticks:{stepSize:1,color:'#8fa3b8',font:{size:10},backdropColor:'transparent'},grid:{color:'#dde3ec'},pointLabels:{color:'#4a6580',font:{size:11}},angleLines:{color:'#dde3ec'}}},plugins:{legend:{display:false}}}});
+}
+function updateRadarChart() {
+  if (!radarChart) return;
+  radarChart.data.datasets[0].data=RUBRIC_DIMS.map(d=>{const el=document.getElementById(`score-${d.key}`);return el?Math.min(4,Math.max(0,parseInt(el.value)||0)):0;});
+  radarChart.update();
+}
+function bindRubricInputs(app) {
+  RUBRIC_DIMS.forEach(d=>{
+    const el=document.getElementById(`score-${d.key}`); if (!el) return;
+    el.addEventListener('input',()=>{
+      const val=Math.min(4,Math.max(0,parseInt(el.value)||0));
+      el.value=val; updatePips(d.key,val); updateTotalDisplay(); updateRadarChart();
+      document.getElementById('unsavedIndicator')?.classList.add('visible');
+    });
+  });
+}
+function updatePips(dim, score) {
+  const c=document.getElementById(`pips-${dim}`); if (!c) return;
+  c.innerHTML=[1,2,3,4].map(i=>`<div class="pip ${i<=score?'filled':''}"></div>`).join('');
+}
+function updateTotalDisplay() {
+  const total=RUBRIC_DIMS.reduce((sum,d)=>{const el=document.getElementById(`score-${d.key}`);return sum+(el?Math.min(4,Math.max(0,parseInt(el.value)||0)):0);},0);
+  const el=document.getElementById('totalScoreNum'); if (el) el.textContent=total;
+}
+function commitSave() {
+  const app=allApps.find(a=>a.submission_id===activeId); if (!app) return;
+  const ns={};
+  RUBRIC_DIMS.forEach(d=>{const el=document.getElementById(`score-${d.key}`);ns[d.key]=el?Math.min(4,Math.max(1,parseInt(el.value)||1)):(app.scores?.[d.key]||1);});
+  ns.total=RUBRIC_DIMS.reduce((sum,d)=>sum+(ns[d.key]||0),0);
+  saveApplication({...app,scores:ns});
+}
+function refreshDetail() { if (activeId) selectApp(activeId,true); }
+
+function statusClass(s) {
+  if (!s||s==='New') return 'status-new'; if (s==='In Review') return 'status-review'; if (s==='Pass') return 'status-pass'; return 'status-new';
+}
+function confClass(c) {
+  if (!c) return ''; const l=c.toLowerCase();
+  if (l==='high') return 'conf-high'; if (l==='medium') return 'conf-medium'; if (l==='low') return 'conf-low'; return '';
+}
+function esc(str) {
+  if (typeof str!=='string') return str||'';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg, isError=false) {
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.className='toast'+(isError?' error':''); t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+let currentView='home';
+function switchView(view, filter) {
+  currentView = view;
+  document.getElementById('viewHome').classList.toggle('active', view==='home');
+  document.getElementById('viewReview').classList.toggle('active', view==='review');
+  document.getElementById('viewMeeting').classList.toggle('active', view==='meeting');
+  document.getElementById('navHome').classList.toggle('active', view==='home');
+  document.getElementById('navReview').classList.toggle('active', view==='review');
+  document.getElementById('navMeeting').classList.toggle('active', view==='meeting');
+  const f = document.getElementById('mtg-footer');
+  if (f) f.classList.toggle('visible', view==='meeting');
+  if (view==='home') renderHomeDashboard();
+  if (view==='review' && filter) {
+    activeFilter = filter;
+    document.querySelectorAll('.filter-pill').forEach(p=>{p.classList.toggle('active',p.textContent.trim()===filter||(filter==='all'&&p.textContent.trim()==='All'));});
+    renderQueue();
+  }
+}
+
+let trackerData=[];
+let allWorkflows=[];   // [{submission_id, status, owner, next_step, due_date, last_discussed}]
+let agendaSet=new Set(); // submission_ids in this week's meeting queue
+
+async function fetchAllWorkflows() {
+  if (!sbClient) return [];
+  try {
+    const { data, error } = await sbClient.from('application_workflow').select('*');
+    if (error) throw error;
+    return data || [];
+  } catch(e) { console.warn('Workflow list fetch:', e.message); return []; }
+}
+
+function toggleAgenda(submissionId) {
+  if (agendaSet.has(submissionId)) agendaSet.delete(submissionId);
+  else agendaSet.add(submissionId);
+  renderQueue(); // refresh agenda toggles in queue
+}
+
+async function fetchTrackerData() {
+  if (!sbClient) return [];
+  try {
+    const{data,error}=await sbClient.from('submission_tracker_sla').select('*').order('submitted_at',{ascending:false});
+    if (error) throw error; return data||[];
+  } catch(e){console.warn('Tracker fetch error:',e.message);return[];}
+}
+
+async function renderHomeDashboard() {
+  if (!sbClient&&config.supabaseUrl&&config.supabaseKey){connectSupabase();if(sbClient&&!allApps.length)await fetchApplications();}
+  if (!sbClient){document.getElementById('homeContent').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:14px;color:var(--text-dim)"><div style="font-size:16px;font-weight:600;color:var(--text-muted)">Not connected</div><div style="font-size:14px">Click ⚙ Configure to add your Supabase credentials</div><button class="btn btn-primary" onclick="openConfig()">⚙ Configure</button></div>';return;}
+  const [tracker, workflows] = await Promise.all([fetchTrackerData(), fetchAllWorkflows()]);
+  trackerData = tracker; allWorkflows = workflows;
+  workflows.forEach(wf => { workflowCache[wf.submission_id]=wf; const a=allApps.find(x=>x.submission_id===wf.submission_id); if(a&&wf.status)a.status=wf.status; });
+  const apps=allApps, wfMap={}; workflows.forEach(w=>{ wfMap[w.submission_id]=w; });
+  const now=new Date(), today=now.toISOString().slice(0,10);
+  const established=apps.filter(a=>a.application_type==='Established Company');
+  const earlyIdea=apps.filter(a=>a.application_type==='Early Idea');
+  const newApps=apps.filter(a=>a.status==='New');
+  const inDiligence=apps.filter(a=>['Active Diligence','Deep Diligence','Initial Call'].includes(a.status));
+  const passed=apps.filter(a=>a.status==='Pass');
+  const screened=apps.filter(a=>getTotal(a)>0);
+  const avgScore=screened.length?(screened.reduce((s,a)=>s+getTotal(a),0)/screened.length).toFixed(1):'—';
+  const inReview=apps.filter(a=>['In Review','Initial Call','Active Diligence','Deep Diligence'].includes(a.status));
+  const overdueTasks=inReview.filter(a=>{const dd=wfMap[a.submission_id]?.due_date;return dd&&dd<today;});
+  const noNextStep=inReview.filter(a=>!wfMap[a.submission_id]?.next_step);
+  const noOwner=inReview.filter(a=>!wfMap[a.submission_id]?.owner);
+  const staleApps=inReview.filter(a=>{const upd=wfMap[a.submission_id]?.updated_at||a.created_at;if(!upd)return false;return(now-new Date(upd))>14*864e5;});
+  const slaBreached=trackerData.filter(t=>t.sla_breached), slaWarning=trackerData.filter(t=>!t.replied&&!t.sla_breached&&(t.days_until_sla<=5));
+  const slaChip=t=>{if(t.replied)return'<span class="sla-days-chip sla-done">&#10003; Replied</span>';if(t.sla_breached)return'<span class="sla-days-chip sla-breach">&#9888; '+Math.abs(t.days_until_sla||0)+'d overdue</span>';if(t.days_until_sla<=5)return'<span class="sla-days-chip sla-warn">'+t.days_until_sla+'d left</span>';return'<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>';};
+  const indicMap={}; apps.forEach(a=>{if(!a.indication)return;a.indication.split(',').map(s=>s.trim()).filter(Boolean).forEach(ind=>{indicMap[ind]=(indicMap[ind]||0)+1;});});
+  const topIndics=Object.entries(indicMap).sort((a,b)=>b[1]-a[1]), maxIndic=topIndics[0]?.[1]||1;
+  const recent=[...apps].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+  const dotColor=s=>s==='Pass'?'var(--red)':['In Review','Initial Call'].includes(s)?'var(--cyan)':['Active Diligence','Deep Diligence'].includes(s)?'var(--may-green)':'var(--indigo)';
+  const goToApp=id=>"switchView('review');setTimeout(()=>selectApp('"+id+"'),100)";
+  const sh=(title,extra='')=>'<div class="home-section-head"><span class="home-section-title">'+title+'</span><div class="home-section-line"></div>'+extra+'</div>';
+
+  const kpiHtml = '<div class="kpi-strip">'
+    + '<div class="kpi-card info"><div class="kpi-num">'+apps.length+'</div><div class="kpi-label">Total Applications</div></div>'
+    + '<div class="kpi-card clickable info" onclick="switchView(\'review\')"><div class="kpi-num">'+established.length+'</div><div class="kpi-label">Established Companies</div></div>'
+    + '<div class="kpi-card clickable good" onclick="switchView(\'review\')"><div class="kpi-num">'+earlyIdea.length+'</div><div class="kpi-label">Early Ideas</div></div>'
+    + '<div class="kpi-card clickable info" onclick="switchView(\'review\')"><div class="kpi-num">'+newApps.length+'</div><div class="kpi-label">New</div></div>'
+    + '<div class="kpi-card good"><div class="kpi-num" style="color:var(--may-green)">'+inDiligence.length+'</div><div class="kpi-label">In Diligence</div></div>'
+    + '<div class="kpi-card '+(passed.length?'alert':'dim')+'"><div class="kpi-num" style="'+(passed.length?'color:var(--red)':'')+'">'+passed.length+'</div><div class="kpi-label">Passed</div></div>'
+    + '</div>';
+
+  const actionHtml = '<div class="action-grid">'
+    + '<div class="action-card ac-alert clickable" onclick="switchView(\'review\')"><div class="ac-num" style="'+(noNextStep.length?'color:var(--red)':'')+'">'+noNextStep.length+'</div><div class="ac-label">No Next Step</div><div class="ac-sub">In-review, no task</div></div>'
+    + '<div class="action-card ac-warn clickable" onclick="switchView(\'review\')"><div class="ac-num" style="'+(overdueTasks.length?'color:var(--red)':'')+'">'+overdueTasks.length+'</div><div class="ac-label">Overdue Tasks</div><div class="ac-sub">Past due date</div></div>'
+    + '<div class="action-card ac-dim clickable" onclick="switchView(\'review\')"><div class="ac-num">'+noOwner.length+'</div><div class="ac-label">No Owner</div><div class="ac-sub">Unassigned</div></div>'
+    + '<div class="action-card ac-good"><div class="ac-num" style="color:var(--may-green)">'+inDiligence.length+'</div><div class="ac-label">In Diligence</div><div class="ac-sub">All diligence stages</div></div>'
+    + '<div class="action-card ac-warn"><div class="ac-num" style="'+(staleApps.length?'color:var(--yellow)':'')+'">'+staleApps.length+'</div><div class="ac-label">Stale</div><div class="ac-sub">No update 14+ days</div></div>'
+    + '</div>';
+
+  // Build tracker rows from ALL apps, merging in tracker data where it exists
+  // Show unreplied first (sorted by submitted date), then replied
+  const trackerMap = {};
+  trackerData.forEach(t => { trackerMap[t.submission_id] = t; });
+
+  const unrepliedApps = apps.filter(a => {
+    const t = trackerMap[a.submission_id];
+    return !t || !t.replied;
+  });
+  const repliedApps = apps.filter(a => trackerMap[a.submission_id]?.replied);
+  const trackerApps = [...unrepliedApps, ...repliedApps];
+
+  const trackerRows = trackerApps.map(app => {
+    const t = trackerMap[app.submission_id] || {};
+    const name = app.company_name || app.founder_name || app.submission_id;
+    const dateStr = (t.submitted_at || app.created_at)
+      ? new Date(t.submitted_at || app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+      : '—';
+    const type = app.application_type || '';
+    const typeBadge = type==='Established Company'
+      ? '<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>'
+      : type==='Early Idea'
+      ? '<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>' : '';
+    const chip = t.replied
+      ? '<span class="sla-days-chip sla-done">&#10003; Replied</span>'
+      : t.sla_breached
+      ? '<span class="sla-days-chip sla-breach">&#9888; '+Math.abs(t.days_until_sla||0)+'d overdue</span>'
+      : t.days_until_sla != null && t.days_until_sla <= 5
+      ? '<span class="sla-days-chip sla-warn">'+t.days_until_sla+'d left</span>'
+      : t.days_until_sla != null
+      ? '<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>'
+      : '<span class="sla-days-chip sla-ok">Pending</span>';
+    const replied = !!t.replied;
+    return '<tr class="'+(t.sla_breached?'sla-breached':'')+'">'
+      +'<td style="font-weight:600;cursor:pointer" onclick="'+goToApp(app.submission_id)+'">'+esc(name)+'</td>'
+      +'<td>'+typeBadge+'</td>'
+      +'<td style="color:var(--text-dim)">'+dateStr+'</td>'
+      +'<td>'+chip+'</td>'
+      +'<td><button class="reply-toggle" onclick="toggleReplied(\''+app.submission_id+'\','+(!replied)+')"><div class="toggle-box '+(replied?'on':'')+'"></div><span>'+(replied?'Yes':'No')+'</span></button></td>'
+      +'<td><textarea class="notes-input" rows="1" placeholder="Add note..." onblur="saveTrackerNote(\''+app.submission_id+'\',this.value)">'+esc(t.notes||'')+'</textarea></td>'
+      +'</tr>';
+  }).join('') || '<tr><td colspan="6" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
+
+  const recentHtml = recent.map(app=>{
+    const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    const typeBadge=app.application_type==='Established Company'?'<span class="pathway-type-badge badge-established" style="font-size:10px">Company</span>':'<span class="pathway-type-badge badge-early" style="font-size:10px">Idea</span>';
+    return '<div class="recent-item" onclick="'+goToApp(app.submission_id)+'">'
+      +'<div class="recent-dot" style="background:'+dotColor(app.status)+'"></div>'
+      +'<div class="recent-company">'+esc(app.company_name||app.founder_name||'(unnamed)')+'</div>'
+      +'<div class="recent-indication">'+esc(app.indication||'—')+'</div>'
+      +'<div class="recent-meta">'+typeBadge+'<span class="status-tag '+statusClass(app.status)+'">'+esc(app.status)+'</span><span class="recent-date">'+dateStr+'</span></div>'
+      +'</div>';
+  }).join('') || '<div style="padding:24px;text-align:center;color:var(--text-dim)">No submissions yet</div>';
+
+  const indicHtml = topIndics.length
+    ? topIndics.map(([ind,cnt])=>'<div class="indic-bar-row"><div class="indic-bar-label">'+esc(ind)+'</div><div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+Math.round((cnt/maxIndic)*100)+'%"></div></div><div class="indic-bar-count">'+cnt+'</div></div>').join('')
+    : '<div style="color:var(--text-dim);font-size:14px;text-align:center;padding:16px">No data</div>';
+
+  const confHtml = [['High','var(--may-green)'],['Medium','#d4a000'],['Low','var(--red)']].map(([level,color])=>{
+    const cnt=apps.filter(a=>a.overall_confidence===level).length;
+    const pct=screened.length?Math.round((cnt/screened.length)*100):0;
+    return '<div class="indic-bar-row">'
+      +'<div class="indic-bar-label" style="display:flex;align-items:center;gap:7px"><div style="width:9px;height:9px;border-radius:2px;background:'+color+';flex-shrink:0"></div>'+level+'</div>'
+      +'<div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
+      +'<div class="indic-bar-count" style="color:'+color+'">'+cnt+'</div>'
+      +'</div>';
+  }).join('') + (!screened.length?'<div style="color:var(--text-dim);font-size:13px;font-style:italic">No screened applications yet</div>':'');
+
+  document.getElementById('homeContent').innerHTML = kpiHtml
+    + '<div class="home-two-col">'
+    +   '<div>'
+    +     sh('14-Day Reply Tracker', slaBreached.length?'<span style="font-size:12px;font-weight:700;color:var(--red);white-space:nowrap">'+slaBreached.length+' breached</span>':'')
+    +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr><th>Company / Idea</th><th>Type</th><th>Submitted</th><th>Reply Status</th><th>Replied</th><th>Notes</th></tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
+    +     sh('Recent Submissions')
+    +     '<div class="recent-list">'+recentHtml+'</div>'
+    +   '</div>'
+    +   '<div>'
+    +     sh('Indication Breakdown')
+    +     '<div class="indic-bar-list" style="margin-bottom:24px">'+indicHtml+'</div>'
+    +     sh('Screened Confidence')
+    +     '<div class="indic-bar-list">'+confHtml+'</div>'
+    +   '</div>'
+    + '</div>';
+}
+
+
+
+async function toggleReplied(submissionId,newReplied){
+  if(!sbClient){showToast('Not connected',true);return;}
+  try{const{error}=await sbClient.from('submission_tracker').update({replied:newReplied,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);if(error)throw error;showToast(newReplied?'✓ Marked as replied':'Marked as not replied');await renderHomeDashboard();}
+  catch(e){showToast('Error: '+e.message,true);}
+}
+async function saveTrackerNote(submissionId,notes){
+  if(!sbClient)return;
+  try{await sbClient.from('submission_tracker').update({notes,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);}catch(e){console.warn('Note save error:',e.message);}
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  loadConfig();
+  setTimeout(async()=>{
+    if(config.supabaseUrl&&config.supabaseKey){const c=connectSupabase();if(c)await fetchApplications();else showNoConnection();}
+    else showNoConnection();
+    renderHomeDashboard();
+  },0);
+});
+
+// ══════════════════════════════════════════
+// MEETING MODE
+// ══════════════════════════════════════════
+let mtgIdx=-1, mtgTab=0, mtgApps=[], mtgLandscapeCache={};
+function getMtgApps(){
+  const inAgenda  = [...allApps].filter(a => agendaSet.has(a.submission_id));
+  const notAgenda = [...allApps].filter(a => !agendaSet.has(a.submission_id)).sort((a,b)=>getTotal(b)-getTotal(a));
+  return [...inAgenda, ...notAgenda];
+}
+function buildMtgSidebar(){
+  const nav=document.getElementById('mtg-sidebar');
+  nav.querySelectorAll('.mtg-co-item').forEach(e=>e.remove());
+  mtgApps=getMtgApps();
+  mtgApps.forEach((c,i)=>{
+    const el=document.createElement('div');
+    el.className='mtg-sb-item mtg-co-item';el.id='mtg-sb-'+i;el.onclick=()=>mtgGoTo(i);
+    el.innerHTML='<span class="mtg-sb-score">'+getTotal(c)+'</span><div class="mtg-sb-name">'+esc(c.company_name||c.founder_name||'Unnamed')+'</div><div class="mtg-sb-ind">'+esc(c.indication||'—')+'</div>';
+    nav.appendChild(el);
+  });
+}
+function mtgGoTo(idx){
+  mtgIdx=idx;mtgTab=0;
+  document.querySelectorAll('.mtg-sb-item').forEach(e=>e.classList.remove('active'));
+  const el=document.getElementById(idx===-1?'mtg-sb--1':'mtg-sb-'+idx);if(el)el.classList.add('active');
+  updateMtgHeader();updateMtgDots();updateMtgFooter();renderMtgContent();
+}
+function setMtgTab(t){mtgTab=t;updateMtgHeader();renderMtgContent();updateMtgFooter();}
+function mtgNavNext(){if(mtgIdx===-1){mtgGoTo(0);return;}if(mtgTab<3){setMtgTab(mtgTab+1);return;}if(mtgIdx<mtgApps.length-1)mtgGoTo(mtgIdx+1);}
+function mtgNavPrev(){
+  if(mtgIdx===-1)return;
+  if(mtgTab>0){setMtgTab(mtgTab-1);return;}
+  if(mtgIdx>0){const ni=mtgIdx-1;mtgGoTo(ni);mtgTab=3;updateMtgHeader();renderMtgContent();updateMtgFooter();}
+  else mtgGoTo(-1);
+}
+function updateMtgHeader(){
+  const hdr=document.getElementById('mtg-co-header');
+  if(mtgIdx===-1){hdr.style.display='none';const s=document.getElementById('mtg-decision-strip');if(s)s.style.display='none';return;}
+  hdr.style.display='block';
+  const app=mtgApps[mtgIdx];if(!app)return;
+  document.getElementById('mtg-co-name').textContent=app.company_name||'Unnamed Company';
+  document.getElementById('mtg-co-product').textContent=app.indication||'—';
+  document.getElementById('mtg-co-badges').innerHTML=[
+    app.founder_name   ?'<div class="mtg-badge">👤 '+esc(app.founder_name)+'</div>':'',
+    app.raised_to_date ?'<div class="mtg-badge"><strong>Raised:</strong> '+esc(app.raised_to_date)+'</div>':'',
+    app.next_raise     ?'<div class="mtg-badge"><strong>Next:</strong> '+esc(app.next_raise)+'</div>':'',
+    app.development_stage?'<div class="mtg-badge">'+esc(app.development_stage)+'</div>':'',
+    app.headquarters   ?'<div class="mtg-badge">📍 '+esc(app.headquarters)+'</div>':'',
+    app.deck_file_url  ?'<a class="mtg-badge" href="'+esc(app.deck_file_url)+'" target="_blank" style="color:var(--cyan);text-decoration:none">📄 Pitch Deck ↗</a>':'',
+  ].join('');
+  document.getElementById('mtg-score-num').textContent=getTotal(app);
+  const confEl=document.getElementById('mtg-conf-badge');
+  confEl.textContent=(app.overall_confidence||'')+' Confidence';
+  const cl=confClass(app.overall_confidence);
+  confEl.className='mtg-conf-badge '+(cl==='conf-high'?'mtg-conf-high':cl==='conf-medium'?'mtg-conf-med':cl==='conf-low'?'mtg-conf-low':'');
+  [0,1,2,3].forEach(i=>{const btn=document.getElementById('mtg-tab-'+i);btn.classList.toggle('active',i===mtgTab);btn.querySelector('.mtg-tab-num').style.background=i===mtgTab?'var(--indigo)':'var(--border)';btn.querySelector('.mtg-tab-num').style.color=i===mtgTab?'#fff':'var(--text-muted)';});
+  populateMtgDecisionStrip(app.submission_id);
+}
+function updateMtgDots(){
+  document.getElementById('mtg-dots').innerHTML='<button class="mtg-fn-dot'+(mtgIdx===-1?' active':'')+'" onclick="mtgGoTo(-1)" title="Overview"></button>'+mtgApps.map((_,i)=>'<button class="mtg-fn-dot'+(mtgIdx===i?' active':'')+'" onclick="mtgGoTo('+i+')"></button>').join('');
+}
+function updateMtgFooter(){
+  document.getElementById('mtg-prev').disabled=(mtgIdx===-1);
+  document.getElementById('mtg-next').disabled=(mtgIdx===mtgApps.length-1&&mtgTab===3);
+  document.getElementById('mtg-pos').textContent=mtgIdx>=0?(mtgIdx+1)+'/'+mtgApps.length:'Overview';
+  const tdEl=document.getElementById('mtg-tab-dots');
+  if(mtgIdx>=0)tdEl.innerHTML=[0,1,2,3].map(i=>'<button class="mtg-fn-tab-dot'+(mtgTab===i?' active':'')+'" onclick="setMtgTab('+i+')"></button>').join('');
+  else tdEl.innerHTML='';
+  document.getElementById('mtg-next').textContent=mtgIdx===-1?'Begin →':mtgTab<3?'Next Tab →':mtgIdx<mtgApps.length-1?'Next Company →':'Done';
+}
+async function renderMtgContent(){
+  const el=document.getElementById('mtg-tab-content');el.scrollTop=0;
+  if(mtgIdx===-1){renderMtgCover(el);return;}
+  const app=mtgApps[mtgIdx];if(!app)return;
+  if(mtgTab===0)el.innerHTML=buildMtgSummaryTab(app);
+  else if(mtgTab===1)el.innerHTML=buildMtgApplicationTab(app);
+  else if(mtgTab===2)el.innerHTML=buildMtgAIReviewTab(app);
+  else{
+    const sid=app.submission_id;
+    if(mtgLandscapeCache[sid]){el.innerHTML=buildMtgLandscapeTab(mtgLandscapeCache[sid],app);return;}
+    el.innerHTML='<div class="landscape-loading"><div class="loading-spinner lg"></div><span style="font-size:15px">Loading landscape…</span></div>';
+    const rows=await fetchLandscapeData(sid);mtgLandscapeCache[sid]=rows;el.innerHTML=buildMtgLandscapeTab(rows,app);
+  }
+}
+function renderMtgCover(el){
+  const rows=mtgApps.map((app,i)=>{
+    const pct=Math.round((getTotal(app)/24)*100),cl=confClass(app.overall_confidence);
+    const cc=cl==='conf-high'?'var(--may-green)':cl==='conf-medium'?'#d4a000':cl==='conf-low'?'var(--red)':'var(--text-dim)';
+    return'<div class="mtg-cover-card" onclick="mtgGoTo('+i+')"><div class="mtg-cc-name">'+esc(app.company_name||app.founder_name||'Unnamed')+'</div><div class="mtg-cc-ind">'+esc(app.indication||'—')+'</div><div style="display:flex;align-items:center;justify-content:space-between"><div><span class="mtg-cc-score">'+getTotal(app)+'</span><span class="mtg-cc-max"> /24</span></div><div style="font-size:14px;font-weight:600;color:'+cc+'">'+(app.overall_confidence||'')+'</div></div><div class="mtg-cc-bar"><div class="mtg-cc-bar-fill" style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+  el.innerHTML='<div id="mtg-cover" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;gap:28px"><div class="mtg-cover-title">Venture Studio @ Medical Device Labs<br>Screening Committee</div><div class="mtg-cover-sub">Select a company to begin, or press Next</div><div class="mtg-cover-grid">'+rows+'</div></div>';
+}
+function mtgScoreColorClass(s){return s===4?'mtg-s4c':s===3?'mtg-s3c':s===2?'mtg-s2c':'mtg-s1c';}
+
+function populateMtgDecisionStrip(submissionId) {
+  const strip = document.getElementById('mtg-decision-strip');
+  if (!strip) return;
+  if (!submissionId) { strip.style.display='none'; return; }
+  strip.style.display = 'flex';
+  const wf  = workflowCache[submissionId] || {};
+  const app = allApps.find(a => a.submission_id === submissionId);
+  const status = wf.status || app?.status || 'New';
+  const sel = document.getElementById('mtg-ds-status');
+  if (sel) { sel.value = status; }
+  const own = document.getElementById('mtg-ds-owner');     if (own) own.value = wf.owner || '';
+  const ns  = document.getElementById('mtg-ds-next-step'); if (ns)  ns.value  = wf.next_step || '';
+  const dd  = document.getElementById('mtg-ds-due-date');  if (dd)  dd.value  = wf.due_date  || '';
+}
+
+function onMtgDsStatusChange(val) {
+  // visual feedback only — save happens on button click
+}
+
+function commitMtgWorkflowSave() {
+  if (mtgIdx < 0 || !mtgApps[mtgIdx]) return;
+  const app = mtgApps[mtgIdx];
+  const sid = app.submission_id;
+  const status    = document.getElementById('mtg-ds-status')?.value    || 'New';
+  const owner     = selectedOwners.join(', ');
+  const next_step = document.getElementById('mtg-ds-next-step')?.value?.trim() || '';
+  const due_date  = document.getElementById('mtg-ds-due-date')?.value          || null;
+  const last_discussed = new Date().toISOString();
+  workflowCache[sid] = { ...(workflowCache[sid]||{}), status, owner, next_step, due_date, last_discussed };
+  saveWorkflow(sid, { status, owner, next_step, due_date, last_discussed });
+  // Sync sidebar score badge colour
+  const sbEl = document.getElementById('mtg-sb-' + mtgIdx);
+  if (sbEl) sbEl.style.opacity = '1';
+  showToast('✓ Decision saved');
+}
+function buildMtgSummaryTab(app){
+  const strengths=Array.isArray(app.key_strengths)?app.key_strengths:[],concerns=Array.isArray(app.key_concerns)?app.key_concerns:[];
+
+  // ── DECK ONE-LINERS (AI-extracted initial pass) ──
+  const deckRows = [
+    { label: 'Area',        val: app.deck_area             },
+    { label: 'Problem',     val: app.deck_problem_one_line || app._raw?.problem_one_line },
+    { label: 'Solution',    val: app.deck_solution_one_line|| app._raw?.solution_one_line },
+    { label: 'Summary',     val: app.deck_summary          },
+    { label: 'How It Works',val: app.deck_how_it_works     },
+  ].filter(r => r.val);
+
+  const deckHtml = deckRows.length ? `
+    <div class="section-card" style="margin-bottom:20px">
+      <div class="sc-label" style="margin-bottom:14px">Deck Overview — AI Extracted</div>
+      ${deckRows.map(r => `
+        <div style="display:flex;gap:0;padding:9px 0;border-bottom:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-dim);width:110px;flex-shrink:0;padding-top:2px">${r.label}</div>
+          <div style="font-size:15px;color:var(--text);line-height:1.55;flex:1">${esc(r.val)}</div>
+        </div>`).join('')}
+    </div>` : '';
+
+  const tmc = app.tmc_ecosystem_assessment || '';
+  const sR = strengths.map(s=>`<div class="mtg-bullet-row"><span class="mtg-bico mtg-bico-g">▶</span><span class="mtg-btext">${esc(s)}</span></div>`).join('')
+    || '<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
+  const cR = concerns.map(s=>`<div class="mtg-bullet-row"><span class="mtg-bico mtg-bico-r">▶</span><span class="mtg-btext">${esc(s)}</span></div>`).join('')
+    || '<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not yet screened</div>';
+
+  return`${app.overall_summary?`<div class="mtg-invest-summary" style="margin-bottom:20px"><div class="mtg-is-label">Investment Summary — AI Screening</div><div class="mtg-is-text">${esc(app.overall_summary)}</div></div>`:''}
+    ${deckHtml}
+    <div class="mtg-summary-grid">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="section-card"><div class="sc-label">Key Strengths</div>${sR}</div>
+        <div class="section-card"><div class="sc-label">Key Concerns</div>${cR}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        ${tmc?`<div class="tmc-block"><div class="sc-label" style="color:var(--sapphire)">TMC Ecosystem Connection</div><div class="sc-text" style="font-size:15px;color:var(--indigo)">${esc(tmc)}</div></div>`:''}
+        ${app.regulatory_pathway?`<div class="section-card"><div class="sc-label">Regulatory Pathway</div><div class="sc-text" style="font-size:14px">${esc(app.regulatory_pathway)}</div></div>`:''}
+      </div>
+    </div>`;
+}
+function buildMtgApplicationTab(app){
+  const milestones=app.upcoming_milestones?(typeof app.upcoming_milestones==='string'?app.upcoming_milestones.split('\n').filter(Boolean):Array.isArray(app.upcoming_milestones)?app.upcoming_milestones:[]):[];
+  const mItems=milestones.length?milestones.map(m=>`<div class="mtg-ms-item"><div class="mtg-ms-dot"></div><div class="mtg-ms-text">${esc(m.trim())}</div></div>`).join(''):'<div style="font-size:15px;color:var(--text-dim);font-style:italic">Not provided</div>';
+  const supportArr=app._raw?.support?(Array.isArray(app._raw.support)?app._raw.support:[app._raw.support]):[];
+  const sTags=supportArr.length?supportArr.map(s=>`<span class="mtg-sup-tag">${esc(s)}</span>`).join(''):'<span style="color:var(--text-dim);font-size:14px;font-style:italic">Not specified</span>';
+  const clinicians=app._raw?.clinicians||app._raw?.clincian_engagement||'';
+  const fv=v=>v?`<span class="mtg-kv-val">${esc(v)}</span>`:`<span class="mtg-kv-val" style="color:var(--text-dim);font-style:italic">Not provided</span>`;
+  const dA=app._raw?.dilutive_funding,nA=app._raw?.non_dilutive_funding;
+  const dStr=dA?`$${Number(dA)>=1e6?(Number(dA)/1e6).toFixed(1)+'M':Number(dA)>=1e3?(Number(dA)/1e3).toFixed(0)+'K':dA} dilutive`:'';
+  const nStr=nA?`$${Number(nA)>=1e6?(Number(nA)/1e6).toFixed(1)+'M':Number(nA)>=1e3?(Number(nA)/1e3).toFixed(0)+'K':nA} non-dilutive`:'';
+  const rStr=[dStr,nStr].filter(Boolean).join(' + ')||app.raised_to_date||'—';
+  return`<div class="mtg-app-grid">
+    <div class="section-card"><div class="sc-label">Problem — In Their Words</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_problem||app.problem_statement||'—')}"</div></div>
+    <div class="section-card"><div class="sc-label">Solution — In Their Words</div><div class="sc-text" style="font-style:italic;color:var(--text-muted)">"${esc(app.tally_solution||app.solution||'—')}"</div></div>
+    <div class="section-card"><div class="sc-label">Company Details</div>
+      <div class="mtg-kv-row"><span class="mtg-kv-key">Type</span>${fv(app.application_type)}</div>
+      <div class="mtg-kv-row"><span class="mtg-kv-key">Stage</span>${fv(app.development_stage)}</div>
+      <div class="mtg-kv-row"><span class="mtg-kv-key">IP Status</span>${fv(app.ip_status)}</div>
+      <div class="mtg-kv-row"><span class="mtg-kv-key">Last Raise</span>${fv(rStr)}</div>
+      <div class="mtg-kv-row"><span class="mtg-kv-key">Next Raise</span><span class="mtg-kv-val"><b>${esc(app.next_raise||'—')}</b></span></div>
+      ${clinicians?`<div class="mtg-kv-row"><span class="mtg-kv-key">Clinicians</span>${fv(clinicians)}</div>`:''}
+    </div>
+    <div class="section-card">
+      <div class="sc-label" style="margin-bottom:14px">Support Requested from TMC</div>
+      <div class="mtg-sup-grid" style="margin-bottom:20px">${sTags}</div>
+      <div class="sc-label">Upcoming Milestones</div>${mItems}
+    </div>
+  </div>`;
+}
+
+// ── MEETING AI REVIEW — notes_summary + analysis_date
+function buildMtgAIReviewTab(app){
+  const dimLabels={fit:'Fit for Accelerator',tam:'Future TAM',time_horizon:'Time Horizon',team:'Team',data:'Data',differentiator:'Differentiator'};
+  const cards=RUBRIC_DIMS.map(d=>{
+    const score=app.scores?.[d.key]||0,ratText=app[d.rationale]||'',hasSubs=d.subs.some(s=>app[s.k]);
+    const tags=hasSubs?d.subs.filter(s=>app[s.k]).map(s=>`<span class="mtg-rc-tag"><strong style="color:var(--text)">${s.l}:</strong> ${esc(app[s.k])}</span>`).join(''):'';
+    return`<div class="mtg-rubric-card" data-s="${score}">
+      <div class="mtg-rc-head"><div class="mtg-rc-dim">${dimLabels[d.key]||d.key}</div>
+        <span class="mtg-rc-score ${mtgScoreColorClass(score)}">${score}<span style="font-size:13px;font-weight:400;color:var(--text-dim)">/4</span></span></div>
+      ${tags?`<div class="mtg-rc-tags">${tags}</div>`:''}
+      <div class="mtg-rc-text ${ratText?'':'empty'}">${ratText?esc(ratText):'<em style="color:var(--text-dim)">No rationale recorded yet</em>'}</div>
+    </div>`;
+  }).join('');
+  const regRisks=Array.isArray(app.regulatory_risks)?app.regulatory_risks:[],comRisks=Array.isArray(app.commercial_risks)?app.commercial_risks:[];
+  return`
+    ${app.overall_summary?`<div class="mtg-invest-summary"><div class="mtg-is-label">Investment Summary — AI Screening</div><div class="mtg-is-text">${esc(app.overall_summary)}</div></div>`:''}
+    <div class="mtg-rubric-grid">${cards}</div>
+    ${regRisks.length||comRisks.length?`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:4px;margin-bottom:20px">
+      <div class="section-card"><div class="sc-label" style="color:#b07d00">Regulatory Risks</div>
+        ${regRisks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-reg">Reg</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join('')||'<div style="font-size:14px;color:var(--text-dim)">None identified</div>'}
+      </div>
+      <div class="section-card"><div class="sc-label" style="color:var(--red)">Commercial Risks</div>
+        ${comRisks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-com">Commercial</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join('')||'<div style="font-size:14px;color:var(--text-dim)">None identified</div>'}
+      </div>
+    </div>`:''}
+    ${app.notes_summary?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Analyst Notes</div><div class="sc-text" style="font-size:15px">${esc(app.notes_summary)}</div></div>`:''}
+    ${app.analyst_name||app.analysis_date?`<div style="font-size:13px;color:var(--text-dim);padding:8px 0">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>`:''}`;
+}
+
+function buildMtgLandscapeTab(rows,app){
+  if(!rows||!rows.length)return'<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:14px;color:var(--text-dim)">Run a screening to populate the competitive landscape.</div></div>';
+  const soc=rows.find(r=>r.entry_type==='standard_of_care');
+  const all=[...rows.filter(r=>r.entry_type==='direct'),...rows.filter(r=>r.entry_type==='indirect')];
+  const assessment=rows.find(r=>r.entry_type==='competitive_assessment');
+  const compRows=all.map(c=>{const tl=c.entry_type==='direct'?'Direct':'Indirect',tc=c.entry_type==='direct'?'mtg-ct-direct':'mtg-ct-indirect';return`<tr><td><div class="mtg-comp-name">${esc(c.competitor_name||'—')}</div><span class="mtg-comp-type ${tc}">${tl}</span></td><td>${esc(c.funding_raised||'—')}</td><td>${esc(c.development_stage||'—')}</td><td>${esc(c.notes||c.mechanism_approach||'—')}</td></tr>`;}).join('');
+  const regRisks=Array.isArray(app.regulatory_risks)?app.regulatory_risks:[],comRisks=Array.isArray(app.commercial_risks)?app.commercial_risks:[];
+  const rI=regRisks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-reg">Reg</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join('')||'<div style="font-size:14px;color:var(--text-dim)">None identified</div>';
+  const cI=comRisks.map(r=>`<div class="mtg-risk-item"><span class="mtg-risk-tag mtg-rt-com">Commercial</span><span class="mtg-risk-text">${esc(r)}</span></div>`).join('')||'<div style="font-size:14px;color:var(--text-dim)">None identified</div>';
+  return`
+    ${soc?`<div class="section-card" style="margin-bottom:20px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--indigo),var(--sapphire))"></div><div style="padding-left:8px"><div class="sc-label">Standard of Care Today</div><div class="sc-text">${esc(soc.soc_description||soc.notes||'—')}</div></div></div>`:''}
+    ${all.length?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Competitive Landscape</div><table class="mtg-comp-table"><thead><tr><th>Company</th><th>Funding</th><th>Stage</th><th>Context</th></tr></thead><tbody>${compRows}</tbody></table></div>`:''}
+    ${assessment?.assessment_text?`<div class="section-card" style="margin-bottom:20px"><div class="sc-label">Competitive Assessment</div><div class="sc-text">${esc(assessment.assessment_text)}</div></div>`:''}
+    <div class="mtg-landscape-grid">
+      <div class="section-card"><div class="sc-label">Regulatory Pathway</div>${app.regulatory_pathway?`<div class="sc-text" style="margin-bottom:16px">${esc(app.regulatory_pathway)}</div>`:''}<div class="sc-label" style="margin-top:4px">Regulatory Risks</div>${rI}</div>
+      <div class="section-card"><div class="sc-label">Commercial Risks</div>${cI}</div>
+    </div>`;
+}
+
+async function switchToMeeting(){
+  switchView('meeting');
+  // Ensure workflows are loaded before building sidebar
+  if (!allWorkflows.length) {
+    const wfs = await fetchAllWorkflows();
+    allWorkflows = wfs;
+    wfs.forEach(wf => {
+      workflowCache[wf.submission_id] = wf;
+      const a = allApps.find(x => x.submission_id === wf.submission_id);
+      if (a && wf.status) a.status = wf.status;
+    });
+  }
+  mtgApps=getMtgApps(); buildMtgSidebar(); mtgGoTo(-1);
+}
+document.addEventListener('keydown',e=>{
+  if(currentView!=='meeting')return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();mtgNavNext();}
+  if(e.key==='ArrowLeft' ||e.key==='ArrowUp')  {e.preventDefault();mtgNavPrev();}
+  if(e.key==='1')setMtgTab(0);if(e.key==='2')setMtgTab(1);if(e.key==='3')setMtgTab(2);if(e.key==='4')setMtgTab(3);
+});
+</script>
+
+<!-- ── MEETING VIEW ── -->
+<div class="view" id="viewMeeting">
+  <div id="mtg-sidebar">
+    <div class="mtg-sb-head">Cohort</div>
+    <div class="mtg-sb-item active" id="mtg-sb--1" onclick="mtgGoTo(-1)">
+      <div class="mtg-sb-name">Overview</div><div class="mtg-sb-ind">All Companies</div>
+    </div>
+    <div class="mtg-sb-divider"></div>
+    <div class="mtg-sb-head">Applications</div>
+  </div>
+  <div id="mtg-main">
+    <div id="mtg-co-header" style="display:none">
+      <div class="mtg-co-top">
+        <div style="flex:1;min-width:0">
+          <div class="mtg-co-name"    id="mtg-co-name"></div>
+          <div class="mtg-co-product" id="mtg-co-product"></div>
+          <div class="mtg-co-badges"  id="mtg-co-badges"></div>
+        </div>
+        <div style="text-align:center">
+          <div class="mtg-score-card">
+            <div><span class="mtg-score-num" id="mtg-score-num">—</span><span class="mtg-score-denom">/24</span></div>
+            <div class="mtg-score-lbl">Total Score</div>
+            <div class="mtg-conf-badge" id="mtg-conf-badge"></div>
+          </div>
+        </div>
+      </div>
+      <div id="mtg-tabs">
+        <button class="mtg-tab active" id="mtg-tab-0" onclick="setMtgTab(0)"><span class="mtg-tab-num">1</span> Summary</button>
+        <button class="mtg-tab"        id="mtg-tab-1" onclick="setMtgTab(1)"><span class="mtg-tab-num">2</span> Application</button>
+        <button class="mtg-tab"        id="mtg-tab-2" onclick="setMtgTab(2)"><span class="mtg-tab-num">3</span> AI Review</button>
+        <button class="mtg-tab"        id="mtg-tab-3" onclick="setMtgTab(3)"><span class="mtg-tab-num">4</span> Landscape</button>
+        <span class="mtg-tab-hint" id="mtg-tab-hint">Set the scene</span>
+      </div>
+      <div class="mtg-decision-strip" id="mtg-decision-strip" style="display:none">
+        <span class="mtg-ds-label">Status</span>
+        <select class="mtg-ds-select" id="mtg-ds-status" onchange="onMtgDsStatusChange(this.value)" style="min-width:140px">
+          <option value="New">New</option>
+          <option value="In Review">In Review</option>
+          <option value="Initial Call">Initial Call</option>
+          <option value="Active Diligence">Active Diligence</option>
+          <option value="Deep Diligence">Deep Diligence</option>
+          <option value="Selected">Selected</option>
+          <option value="Pass">Pass</option>
+        </select>
+        <div class="mtg-ds-sep"></div>
+        <span class="mtg-ds-label">Owner</span>
+        <input class="mtg-ds-input" id="mtg-ds-owner" type="text" placeholder="Assign…" style="width:110px" />
+        <div class="mtg-ds-sep"></div>
+        <span class="mtg-ds-label">Next Step</span>
+        <input class="mtg-ds-input" id="mtg-ds-next-step" type="text" placeholder="Enter next step…" style="width:220px" />
+        <span class="mtg-ds-label">Due</span>
+        <input class="mtg-ds-input" id="mtg-ds-due-date" type="date" style="width:140px" />
+        <button class="mtg-ds-save" onclick="commitMtgWorkflowSave()">Save Decision</button>
+      </div>
+    </div>
+    <div id="mtg-tab-content"></div>
+  </div>
+</div>
+<div id="mtg-footer">
+  <button class="mtg-fn-btn" id="mtg-prev" onclick="mtgNavPrev()">← Back</button>
+  <div class="mtg-fn-center">
+    <div class="mtg-fn-dots" id="mtg-dots"></div>
+    <span class="mtg-fn-pos" id="mtg-pos"></span>
+    <div class="mtg-fn-tab-dots" id="mtg-tab-dots"></div>
+  </div>
+  <button class="mtg-fn-btn primary" id="mtg-next" onclick="mtgNavNext()">Next →</button>
+</div>
+</body>
+</html>
