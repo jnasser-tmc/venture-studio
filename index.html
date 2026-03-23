@@ -1342,16 +1342,10 @@ function buildSummaryTab(app) {
   const tamStr=fmtB(app.tam_usd), samStr=fmtB(app.sam_usd), somStr=fmtB(app.som_usd);
 
   return `
-    ${app.deck_summary || app.indication ? `
-    <div class="detail-grid" style="margin-bottom:16px">
-      <div class="card">
-        <div class="card-label">Summary</div>
-        <div class="narrative-body" style="margin-top:4px">${esc(app.deck_summary||'—')}</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Indication</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:6px">${app.indication ? app.indication.split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="indic-tag">${esc(s)}</span>`).join('') : '<span style="font-size:14px;color:var(--text-dim)">—</span>'}</div>
-      </div>
+    ${app.deck_summary ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Summary</div>
+      <div class="narrative-body" style="margin-top:4px">${esc(app.deck_summary)}</div>
     </div>` : ''}
 
     <div class="detail-grid">
