@@ -121,8 +121,8 @@
     .section-heading { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
 
     /* ── SUMMARY TAB ── */
-    .radar-card { display: flex; flex-direction: column; align-items: center; }
-    #radarChart { max-height: 240px; }
+    .radar-card { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #radarChart { max-height: 200px; max-width: 200px; }
     .rubric-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(31,61,87,0.6); flex-wrap: wrap; }
     .rubric-row:last-child { border-bottom: none; }
     .rubric-name { flex: 0 0 110px; font-size: 14px; color: var(--text-muted); font-weight: 500; }
