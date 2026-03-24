@@ -635,11 +635,10 @@
         max-width: 95%;
       }
 
-    .summary-grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
+      .summary-grid-3 {
+        display: grid;
+        grid-template-columns: 0.7fr 1.3fr 1.3fr;
+        gap: 18px;
       }
 
     .summary-grid-3 .card:first-child .narrative-body {
