@@ -375,7 +375,7 @@ function buildAIReviewTab(app) {
   const comRisks = Array.isArray(app.commercial_risks) ?app.commercial_risks :[];
 
   return `
-    ${app.overall_summary?`<div class="section-heading">Investment Summary</div><div class="narrative-card" style="margin-bottom:20px"><div class="narrative-body">${esc(app.overall_summary)}</div></div>`:''}
+    ${app.overall_summary?`<div class="section-heading">Investment Summary</div><div class="summary-hero" style="margin-bottom:20px"><div class="narrative-body">${esc(app.overall_summary)}</div></div>`:''}
 
     <div class="section-heading">Rubric Rationale</div>
     ${hasRationale
