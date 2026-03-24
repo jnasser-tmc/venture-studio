@@ -641,12 +641,13 @@
         gap: 18px;
       }
 
-    .summary-grid-3 .card:first-child .narrative-body {
-      font-size: 18px;
-      color: var(--text);
+      .summary-grid-3 .card:first-child .narrative-body {
+        font-size: 18px;
+        color: #1a1a1a;
       }
 
-    .summary-grid-3 .card:nth-child(2) .narrative-body,
-    .summary-grid-3 .card:nth-child(3) .narrative-body {
-      font-size: 18px;
+      .summary-grid-3 .card:nth-child(2) .narrative-body,
+      .summary-grid-3 .card:nth-child(3) .narrative-body {
+        font-size: 18px;
+        color: #1a1a1a;
       }
