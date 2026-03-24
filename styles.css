@@ -119,15 +119,15 @@
     .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
     .total-score-display {
       text-align: center;
-      background: #132f4c;   /* navy */
-      border: none;          /* remove light border */
+      background: #194766;
+      border: none;          
       border-radius: 10px;
       padding: 14px 20px;
     }
     .total-score-num {
       font-size: 42px;
       font-weight: 700;
-      color: #ffffff;   /* was indigo */
+      color: #ffffff;  
       line-height: 1;
     }
 
