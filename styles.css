@@ -610,22 +610,29 @@
       line-height: 1.7;
       }
 
-    .summary-hero {
-      background: var(--indigo);
-      color: #fff;
-      border-radius: 10px;
-      padding: 20px 24px;
-      margin-bottom: 16px;
+      .summary-hero {
+        background: var(--indigo);
+        color: #fff;
+        border-radius: 12px;
+        padding: 22px 26px;
+        margin-bottom: 20px;
       }
 
-    .summary-hero .card-label {
-      color: rgba(255,255,255,0.7);
+      .summary-hero .card-label {
+        color: rgba(255,255,255,0.72);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
       }
 
-    .summary-hero .narrative-body {
-      color: #fff;
-      font-size: 18px;
-      line-height: 1.7;
+      .summary-hero .narrative-body {
+        color: #fff;
+        font-size: 19px;
+        line-height: 1.65;
+        font-weight: 500;
+        max-width: 95%;
       }
 
     .summary-grid-3 {
