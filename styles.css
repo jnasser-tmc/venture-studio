@@ -642,11 +642,11 @@
       }
 
     .summary-grid-3 .card:first-child .narrative-body {
-      font-size: 15px;
-      color: var(--text-muted);
+      font-size: 18px;
+      color: var(--text);
       }
 
     .summary-grid-3 .card:nth-child(2) .narrative-body,
     .summary-grid-3 .card:nth-child(3) .narrative-body {
-      font-size: 16px;
+      font-size: 18px;
       }
