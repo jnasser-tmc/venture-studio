@@ -239,10 +239,14 @@ async function saveWorkflow(submissionId, fields) {
       .upsert(payload, { onConflict: 'submission_id' });
     if (error) throw error;
     // Also sync pipeline_status to rubric_scores so screening_full view stays accurate
+    // Sync pipeline_stage to submission_tracker — this is what screening_full view reads
     if (fields.status) {
-      await state.sbClient.from('rubric_scores')
-        .upsert({ submission_id: submissionId, pipeline_status: fields.status, updated_at: new Date().toISOString() },
-                { onConflict: 'submission_id' });
+      await state.sbClient.from('submission_tracker')
+        .upsert({
+          submission_id: submissionId,
+          pipeline_stage: fields.status,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'submission_id' });
     }
     state.workflowCache[submissionId] = { ...(state.workflowCache[submissionId]||{}), ...payload };
     showToast('✓ Workflow saved');
