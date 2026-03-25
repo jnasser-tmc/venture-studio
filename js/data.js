@@ -157,42 +157,71 @@ async function fetchApplications() {
   } catch(e) { showToast('Fetch error: '+e.message, true); showNoConnection(); }
 }
 
-
 async function saveApplication(app) {
   if (!state.sbClient) {
     showToast('Not connected — configure Supabase to save changes', true);
-    const idx = state.allApps.findIndex(a=>a.submission_id===app.submission_id);
-    if (idx>=0) state.allApps[idx]={...state.allApps[idx],...app};
-    updateStats(); renderQueue(); return;
+    const idx = state.allApps.findIndex(a => a.submission_id === app.submission_id);
+    if (idx >= 0) state.allApps[idx] = { ...state.allApps[idx], ...app };
+    updateStats();
+    renderQueue();
+    return;
   }
+
   try {
-    const s = app.scores||{};
+    const s = app.scores || {};
     const payload = {
-      submission_id:             app.submission_id,
-      company_name:              app.company_name,
-      indication:                app.indication,
-      problem_statement:         app.problem_statement,
-      solution:                  app.solution,
-      raised_to_date:            app.raised_to_date,
-      next_raise:                app.next_raise,
-      fit_for_accelerator_score: s.fit           ||null,
-      future_tam_score:          s.tam           ||null,
-      time_horizon_score:        s.time_horizon  ||null,
-      team_score:                s.team          ||null,
-      data_score:                s.data          ||null,
-      differentiator_score:      s.differentiator||null,
-      overall_score:             s.total         ||null,
-      key_strengths:             app.key_strengths||[],
-      key_concerns:              app.key_concerns ||[],
-      updated_at:                new Date().toISOString(),
+      submission_id:              app.submission_id,
+      company_name:               app.company_name,
+      indication:                 app.indication,
+      problem_statement:          app.problem_statement,
+      solution:                   app.solution,
+      raised_to_date:             app.raised_to_date,
+      next_raise:                 app.next_raise,
+      fit_for_accelerator_score:  s.fit || null,
+      future_tam_score:           s.tam || null,
+      time_horizon_score:         s.time_horizon || null,
+      team_score:                 s.team || null,
+      data_score:                 s.data || null,
+      differentiator_score:       s.differentiator || null,
+      overall_score:              s.total || null,
+      key_strengths:              app.key_strengths || [],
+      key_concerns:               app.key_concerns || [],
+      updated_at:                 new Date().toISOString(),
     };
-    const { error } = await state.sbClient.from('rubric_scores').upsert(payload,{onConflict:'submission_id'});
+
+    const { error } = await state.sbClient
+      .from('rubric_scores')
+      .upsert(payload, { onConflict: 'submission_id' });
+
     if (error) throw error;
-    await fetchApplications(); if (state.activeId) selectApp(state.activeId,true);
+
+    await fetchApplications();
+    if (state.activeId) selectApp(state.activeId, true);
+
     showToast('✓ Saved to Supabase');
     document.getElementById('unsavedIndicator')?.classList.remove('visible');
-  } catch(e) { showToast('Save error: '+e.message, true); }
+  } catch (e) {
+    showToast('Save error: ' + e.message, true);
+  }
 }
+
+function commitSave() {
+  const app = state.allApps.find(a => a.submission_id === state.activeId);
+  if (!app) return;
+
+  const ns = {};
+  RUBRIC_DIMS.forEach(d => {
+    const el = document.getElementById(`score-${d.key}`);
+    ns[d.key] = el
+      ? Math.min(4, Math.max(0, parseInt(el.value) || 0))
+      : (app.scores?.[d.key] || 0);
+  });
+
+  ns.total = RUBRIC_DIMS.reduce((sum, d) => sum + (ns[d.key] || 0), 0);
+
+  saveApplication({ ...app, scores: ns });
+}
+
 
 
 function showNoConnection() {
