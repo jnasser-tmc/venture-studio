@@ -461,9 +461,20 @@ function buildSummaryTab(app) {
   </div>
 
   <div class="detail-grid">
-    <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
-    <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
+    <div class="card radar-card">
+      <div class="card-label">Score Radar</div>
+      <canvas id="radarChart"></canvas>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="card-label">Rubric Scores</div>
+        <button class="btn btn-primary" onclick="commitSave()">Save</button>
+      </div>
+      ${rubricRows}
+    </div>
   </div>
+  
     ${buildMarketSizingCard(app)}
     <div class="detail-grid" style="margin-bottom:0">
       <div class="card"><div class="card-label">Key Strengths</div>
