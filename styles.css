@@ -300,14 +300,14 @@
     .ms-num-sam { color: var(--sapphire); }
     .ms-num-som { color: var(--text-muted); }
     .ms-num-lbl {
-      font-size: 10px;
+      font-size: 14px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-dim);
     }
     .ms-deck-stmt {
-      font-size: 12px;
+      font-size: 14px;
       line-height: 1.55;
       color: var(--text-dim);
       margin-top: 13px;
@@ -326,7 +326,7 @@
       margin-bottom: 3px;
     }
     .ms-res-caption {
-      font-size: 10px;
+      font-size: 14px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -337,7 +337,7 @@
     .ms-res-growth {
       display: inline-flex;
       align-items: center;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--may-green);
       background: rgba(83,148,54,0.1);
@@ -346,13 +346,13 @@
       padding: 2px 7px;
     }
     .ms-res-context {
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.6;
       color: var(--text-muted);
       margin-bottom: 9px;
     }
     .ms-res-source {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-dim);
       border-top: 1px solid var(--border);
       padding-top: 8px;
@@ -360,7 +360,7 @@
 
     /* Shared empty state */
     .ms-empty {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-dim);
       font-style: italic;
       padding: 4px 0 8px;
@@ -376,7 +376,7 @@
       background: var(--surface-2);
     }
     .ms-footer-text {
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.55;
       color: var(--text-muted);
     }
