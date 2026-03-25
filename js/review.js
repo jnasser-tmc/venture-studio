@@ -474,7 +474,7 @@ function buildSummaryTab(app) {
       ${rubricRows}
     </div>
   </div>
-  
+
     ${buildMarketSizingCard(app)}
     <div class="detail-grid" style="margin-bottom:0">
       <div class="card"><div class="card-label">Key Strengths</div>
@@ -606,11 +606,6 @@ function buildAIReviewTab(app) {
       ?`<div class="mtg-rubric-grid">${rationaleCards}</div>`
       :`<div class="card" style="margin-bottom:20px"><div class="narrative-body" style="color:var(--text-dim);font-style:italic">No AI rationale recorded yet.</div></div>`}
       
-    ${app.tmc_ecosystem_assessment?`
-    <div class="section-heading" style="margin-top:8px">TMC Ecosystem Assessment</div>
-    <div class="card" style="margin-bottom:20px;border-left:3px solid var(--cyan)">
-      <div class="narrative-body" style="font-size:16px">${esc(app.tmc_ecosystem_assessment)}</div>
-    </div>` : ''}
 
     ${app.notes_summary?`
     <div class="section-heading" style="margin-top:8px">Analyst Notes</div>
