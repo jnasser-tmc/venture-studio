@@ -48,7 +48,6 @@ async function renderHomeDashboard() {
     + '<div class="action-card ac-warn"><div class="ac-num" style="'+(staleApps.length?'color:var(--yellow)':'')+'">'+staleApps.length+'</div><div class="ac-label">Stale</div><div class="ac-sub">No update 14+ days</div></div>'
     + '</div>';
 
-  // Build tracker rows from ALL apps, merging in tracker data where it exists
   // Show unreplied first (sorted by submitted date), then replied
   const trackerMap = {};
   state.trackerData.forEach(t => { trackerMap[t.submission_id] = t; });
