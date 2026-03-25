@@ -553,7 +553,12 @@
     .mtg-invest-summary { background: #E8F1F7; border: 1px solid rgba(25,71,102,0.2); border-left: 4px solid var(--indigo); border-radius: 0 10px 10px 0; padding: 20px 24px; margin-bottom: 22px; }
     .mtg-is-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sapphire); margin-bottom: 10px; }
     .mtg-is-text  { font-size: 16px; line-height: 1.8; color: var(--text); }
-    .mtg-rubric-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+    .mtg-rubric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr; 
+      gap: 18px;
+    }
+
     .mtg-rubric-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; border-top: 3px solid var(--border); }
     .mtg-rubric-card[data-s="4"] { border-top-color: #26648D; }
     .mtg-rubric-card[data-s="3"] { border-top-color: #0C8FB5; }
@@ -568,7 +573,7 @@
     .mtg-s1c { color: var(--red); }
     .mtg-rc-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
     .mtg-rc-tag  { font-size: 15px; font-weight: 500; padding: 3px 9px; border-radius: 20px; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
-    .mtg-rc-text { font-size: 16px; line-height: 1.7; color: var(--text); }
+    .mtg-rc-text { font-size: 17px; line-height: 1.7; color: var(--text); }
     .mtg-landscape-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
     .mtg-risk-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(221,227,236,0.6); }
     .mtg-risk-item:last-child { border-bottom: none; }
