@@ -125,31 +125,38 @@ function buildLandscapeTab(rows, app) {
     `);
   }
 
-  if (soc) {
-    const dt = soc.soc_displacement_type || '';
-    const dl = dt === 'complement'
-      ? '+ Complements SOC'
-      : dt === 'displace'
-        ? '✕ Must Displace SOC'
-        : '';
-    const dc = dt === 'displace' ? 'displace-displace' : 'displace-complement';
+if (soc) {
+  const dt = soc.soc_displacement_type || '';
+  const dl = dt === 'complement'
+    ? '+ Complements SOC'
+    : dt === 'displace'
+      ? '✕ Must Displace SOC'
+      : '';
+  const dc = dt === 'displace' ? 'displace-displace' : 'displace-complement';
 
-    parts.push(`
-      <div class="soc-card">
-        <div class="soc-header">
-          <div class="soc-title">Standard of Care</div>
-          <div class="soc-badges">
-            ${dl ? `<span class="displacement-badge ${dc}">${esc(dl)}</span>` : ''}
-            ${soc.soc_reimbursement_codes ? `<span class="reimbursement-codes">${esc(soc.soc_reimbursement_codes)}</span>` : ''}
-          </div>
+  parts.push(`
+    <div class="soc-card">
+      <div class="soc-header">
+        <div class="soc-title">Standard of Care</div>
+        <div class="soc-badges">
+          ${dl ? `<span class="displacement-badge ${dc}">${esc(dl)}</span>` : ''}
         </div>
-        ${soc.mechanism_approach ? `<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>` : ''}
-        ${soc.soc_description ? `<div class="soc-description">${esc(soc.soc_description)}</div>` : ''}
-        ${soc.notes ? `<div class="soc-notes">${esc(soc.notes)}</div>` : ''}
       </div>
-    `);
-  }
 
+      ${soc.mechanism_approach ? `<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>` : ''}
+
+      ${soc.soc_description ? `<div class="soc-description">${esc(soc.soc_description)}</div>` : ''}
+
+      ${soc.notes ? `<div class="soc-notes">${esc(soc.notes)}</div>` : ''}
+
+      ${soc.soc_reimbursement_codes ? `
+        <div class="soc-cpt">
+          ${esc(soc.soc_reimbursement_codes)}
+        </div>
+      ` : ''}
+    </div>
+  `);
+}
   if (directs.length) {
     parts.push(`
       <div class="landscape-section-head">
@@ -292,6 +299,118 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+
+function buildMarketSizingCard(app) {
+ 
+  // fmtB — explicit null check, treats 0 as valid
+  const fmtB = n => (n === null || n === undefined || n === '')
+    ? null
+    : (n >= 1e12 ? `$${(n/1e12).toFixed(1)}T`
+     : n >= 1e9  ? `$${(n/1e9).toFixed(1)}B`
+     : n >= 1e6  ? `$${Math.round(n/1e6)}M`
+     : `$${n}`);
+ 
+  // Deck figures (from pitchdeck_decks via screening_full)
+  const tamStr = fmtB(app.tam_usd);
+  const samStr = fmtB(app.sam_usd);
+  const somStr = fmtB(app.som_usd);
+ 
+  // Analyst structured fields (new — from claude_screening)
+  const resMkt    = app.market_tam_usd != null ? fmtB(app.market_tam_usd) : null;
+  const resGrowth = app.market_growth_rate || null;
+  const resSource = app.market_source     || null;
+  const resNote   = app.market_note       || null;
+ 
+  // Explicit booleans — no truthy-value leakage
+  const hasStructuredAnalyst = !!(resMkt || resGrowth || resSource || resNote);
+  const hasAnalyst = !!(hasStructuredAnalyst || app.tam_value_estimate || app.market_takeaway);
+  const hasDeck    = !!(tamStr || samStr || somStr || app.market_statement);
+ 
+  if (!hasDeck && !hasAnalyst) return '';
+ 
+  // Takeaway — prefer dedicated field, fall back to first sentence of rationale
+  // String() guard ensures we never call .split on a non-string
+  const rawTakeaway = String(
+    app.market_takeaway ||
+    (app.tam_rationale ? app.tam_rationale.split(/(?<=[.!?])\s+/)[0] : '')
+  );
+  const takeaway = rawTakeaway.length > 180
+    ? rawTakeaway.slice(0, 177).trimEnd() + '...'
+    : rawTakeaway.trim();
+ 
+  const deckIcon = `<svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0">
+    <rect x="1.5" y="1" width="10" height="11" rx="1.5" stroke="var(--sapphire)" stroke-width="1.2"/>
+    <line x1="3.5" y1="4.5" x2="9.5" y2="4.5" stroke="var(--sapphire)" stroke-width="1.1"/>
+    <line x1="3.5" y1="7"   x2="9.5" y2="7"   stroke="var(--sapphire)" stroke-width="1.1"/>
+    <line x1="3.5" y1="9.5" x2="7"   y2="9.5"  stroke="var(--sapphire)" stroke-width="1.1"/>
+  </svg>`;
+ 
+  const resIcon = `<svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0">
+    <circle cx="6.5" cy="6.5" r="5.5" stroke="var(--may-green)" stroke-width="1.2"/>
+    <line x1="6.5" y1="3.5" x2="6.5" y2="7.2" stroke="var(--may-green)" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="6.5" cy="9.2" r="0.75" fill="var(--may-green)"/>
+  </svg>`;
+ 
+  // ── Left: deck column ─────────────────────────────────────────
+  const deckCol = `
+    <div class="ms-col ms-col-deck">
+      <div class="ms-col-head">${deckIcon}<span class="ms-col-label ms-lbl-deck">From the deck</span></div>
+      ${tamStr||samStr||somStr ? `
+        <div class="ms-nums">
+          ${tamStr?`<div class="ms-num-block"><div class="ms-num ms-num-tam">${tamStr}</div><div class="ms-num-lbl">TAM</div></div>`:''}
+          ${samStr?`<div class="ms-num-block"><div class="ms-num ms-num-sam">${samStr}</div><div class="ms-num-lbl">SAM</div></div>`:''}
+          ${somStr?`<div class="ms-num-block"><div class="ms-num ms-num-som">${somStr}</div><div class="ms-num-lbl">SOM</div></div>`:''}
+        </div>` :
+        `<div class="ms-empty">No market figures extracted from deck</div>`}
+      ${app.market_statement ? `<div class="ms-deck-stmt">"${esc(app.market_statement)}"</div>` : ''}
+    </div>`;
+ 
+  // ── Right: analyst column ─────────────────────────────────────
+  // Renders whenever ANY structured field exists.
+  // Falls back to legacy narrative only when zero structured fields populated.
+  const analystBody = hasStructuredAnalyst ? `
+    ${resMkt ? `
+      <div class="ms-res-mkt">${esc(resMkt)}</div>
+      <div class="ms-res-caption">Research figure</div>
+    ` : ''}
+    ${resGrowth ? `
+      <div style="margin:8px 0 12px"><span class="ms-res-growth">${esc(resGrowth)}</span></div>
+    ` : (resMkt ? '<div style="margin-bottom:12px"></div>' : '')}
+    ${resNote ? `<div class="ms-res-context">${esc(resNote)}</div>` : ''}
+    ${resSource && !resMkt && !resNote
+      ? `<div class="ms-res-context">External research referenced.</div>` : ''}
+    ${resSource ? `<div class="ms-res-source">Source: ${esc(resSource)}</div>` : ''}
+  ` : app.tam_value_estimate ? `
+    <div class="ms-res-context">${esc(app.tam_value_estimate)}</div>
+  ` : `<div class="ms-empty">No external research on file</div>`;
+ 
+  const analystCol = `
+    <div class="ms-col ms-col-analyst">
+      <div class="ms-col-head">${resIcon}<span class="ms-col-label ms-lbl-analyst">Analyst research</span></div>
+      ${analystBody}
+    </div>`;
+ 
+  return `
+    <div class="ms-card">
+      <div class="ms-card-hd">
+        <span class="ms-card-title">Market Sizing</span>
+        <span class="ms-card-sub">Deck vs external research</span>
+      </div>
+      <div class="ms-grid">
+        ${deckCol}
+        <div class="ms-vdivider"></div>
+        ${analystCol}
+      </div>
+      ${takeaway ? `
+      <div class="ms-footer">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="flex-shrink:0;margin-top:3px">
+          <path d="M5 1v4M5 7.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="ms-footer-text">${esc(takeaway)}</span>
+      </div>` : ''}
+    </div>`;
+}
+
 function buildSummaryTab(app) {
   const strengths = Array.isArray(app.key_strengths) ? app.key_strengths : [];
   const concerns  = Array.isArray(app.key_concerns)  ? app.key_concerns  : [];
@@ -309,8 +428,6 @@ function buildSummaryTab(app) {
     </div>`;
   }).join('');
 
-  const fmtB = n => n?(n>=1e9?`$${(n/1e9).toFixed(1)}B`:n>=1e6?`$${(n/1e6).toFixed(0)}M`:`$${n}`):null;
-  const tamStr=fmtB(app.tam_usd), samStr=fmtB(app.sam_usd), somStr=fmtB(app.som_usd);
 
   return `
   ${app.deck_summary ? `
@@ -347,19 +464,7 @@ function buildSummaryTab(app) {
     <div class="card radar-card"><div class="card-label">Score Radar</div><canvas id="radarChart"></canvas></div>
     <div class="card"><div class="card-label">Rubric Scores — Edit &amp; Save</div>${rubricRows}</div>
   </div>
-
-    ${tamStr||samStr||somStr||app.tam_value_estimate||app.market_statement ? `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-label">Market Sizing</div>
-      ${tamStr||samStr||somStr ? `<div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:${app.market_statement?'12px':'0'}">
-        ${tamStr?`<div><div style="font-size:24px;font-weight:700;color:var(--indigo)">${tamStr}</div><div style="font-size:16px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">TAM — Deck</div></div>`:''}
-        ${samStr?`<div><div style="font-size:24px;font-weight:700;color:var(--sapphire)">${samStr}</div><div style="font-size:16px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SAM</div></div>`:''}
-        ${somStr?`<div><div style="font-size:22px;font-weight:700;color:var(--text-muted)">${somStr}</div><div style="font-size:16px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">SOM</div></div>`:''}
-        ${app.tam_value_estimate?`<div style="margin-left:auto;text-align:right"><div style="font-size:16px;font-weight:600;color:var(--sapphire)">${esc(app.tam_value_estimate)}</div><div style="font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Validated — Analyst</div></div>`:''}
-      </div>` : app.tam_value_estimate?`<div style="font-size:16px;font-weight:600;color:var(--sapphire);margin-bottom:8px">${esc(app.tam_value_estimate)}</div>`:''}
-      ${app.market_statement?`<div style="font-size:16px;line-height:1.6;color:var(--text-muted)">${esc(app.market_statement)}</div>`:''}
-    </div>` : ''}
-
+    ${buildMarketSizingCard(app)}
     <div class="detail-grid" style="margin-bottom:0">
       <div class="card"><div class="card-label">Key Strengths</div>
         <div class="list-items">${strengths.map(s=>`<div class="list-item"><div class="list-dot dot-green"></div><span>${esc(s)}</span></div>`).join('')||'<span style="font-size:14px;color:var(--text-dim)">Not yet screened</span>'}</div>

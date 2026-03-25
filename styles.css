@@ -230,6 +230,157 @@
     .conf-low    { color: var(--red); }
     .analyst-footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 28px; }
 
+    /* ── Market sizing head-to-head card ── */
+    .ms-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: var(--surface);
+    }
+    .ms-card-hd {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 10px 16px 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ms-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-dim);
+    }
+    .ms-card-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+    .ms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+    }
+    .ms-vdivider { background: var(--border); }
+
+    .ms-col { padding: 18px 20px 20px; }
+    .ms-col-deck    { background: rgba(38,100,141,0.04); }
+    .ms-col-analyst { background: rgba(83,148,54,0.04);  }
+
+    .ms-col-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .ms-col-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .ms-lbl-deck    { color: var(--sapphire); }
+    .ms-lbl-analyst { color: var(--may-green); }
+
+    /* Deck numbers — large, leading */
+    .ms-nums {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .ms-num-block { display: flex; flex-direction: column; gap: 5px; }
+    .ms-num {
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .ms-num-tam { color: var(--indigo); }
+    .ms-num-sam { color: var(--sapphire); }
+    .ms-num-som { color: var(--text-muted); }
+    .ms-num-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+    .ms-deck-stmt {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-dim);
+      margin-top: 13px;
+      font-style: italic;
+      border-top: 1px solid var(--border);
+      padding-top: 11px;
+    }
+
+    /* Analyst column */
+    .ms-res-mkt {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--may-green);
+      letter-spacing: -0.01em;
+      margin-bottom: 3px;
+    }
+    .ms-res-caption {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--may-green);
+      opacity: 0.65;
+      margin-bottom: 2px;
+    }
+    .ms-res-growth {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--may-green);
+      background: rgba(83,148,54,0.1);
+      border: 1px solid rgba(83,148,54,0.2);
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+    .ms-res-context {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+    }
+    .ms-res-source {
+      font-size: 11px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    /* Shared empty state */
+    .ms-empty {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-style: italic;
+      padding: 4px 0 8px;
+    }
+
+    /* Footer takeaway strip */
+    .ms-footer {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 18px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .ms-footer-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
     /* ── APPLICATION TAB ── */
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; }
     .field-row { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
@@ -348,6 +499,15 @@
       color: var(--text);
     }
 
+    .soc-cpt {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-dim);
+      font-family: monospace;
+    }
     .soc-notes {
       margin-top: 12px;
       font-size: 14px;
