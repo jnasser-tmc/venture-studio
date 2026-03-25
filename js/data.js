@@ -205,23 +205,6 @@ async function saveApplication(app) {
   }
 }
 
-function commitSave() {
-  const app = state.allApps.find(a => a.submission_id === state.activeId);
-  if (!app) return;
-
-  const ns = {};
-  RUBRIC_DIMS.forEach(d => {
-    const el = document.getElementById(`score-${d.key}`);
-    ns[d.key] = el
-      ? Math.min(4, Math.max(0, parseInt(el.value) || 0))
-      : (app.scores?.[d.key] || 0);
-  });
-
-  ns.total = RUBRIC_DIMS.reduce((sum, d) => sum + (ns[d.key] || 0), 0);
-
-  saveApplication({ ...app, scores: ns });
-}
-
 
 
 function showNoConnection() {
