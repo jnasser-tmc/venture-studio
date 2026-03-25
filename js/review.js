@@ -102,12 +102,17 @@ function activateTab(tab) {
 
 
 function buildLandscapeTab(rows, app) {
-  if (!rows||!rows.length) return `<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:14px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div></div>`;
+  if (!rows || !rows.length) {
+    state.landscapeCompetitors = [];
+    return `<div class="landscape-empty"><div class="landscape-empty-hex"></div><div style="font-weight:600;color:var(--text-muted)">No landscape data yet</div><div style="font-size:14px;color:var(--text-dim)">Run a screening to populate the competitive landscape for this submission.</div></div>`;
+  }
 
-  const soc = rows.find(r=>r.entry_type==='standard_of_care');
-  const directs = rows.filter(r=>r.entry_type==='direct');
-  const indirects = rows.filter(r=>r.entry_type==='indirect');
-  const assessment = rows.find(r=>r.entry_type==='competitive_assessment');
+  const soc = rows.find(r => r.entry_type === 'standard_of_care');
+  const directs = rows.filter(r => r.entry_type === 'direct');
+  const indirects = rows.filter(r => r.entry_type === 'indirect');
+  const assessment = rows.find(r => r.entry_type === 'competitive_assessment');
+
+  state.landscapeCompetitors = [...directs, ...indirects];
 
   const parts = [];
 
@@ -121,22 +126,26 @@ function buildLandscapeTab(rows, app) {
   }
 
   if (soc) {
-    const dt=soc.soc_displacement_type||'',
-          dl=dt==='complement'?'+ Complements SOC':dt==='displace'?'✕ Must Displace SOC':'',
-          dc=dt==='displace'?'displace-displace':'displace-complement';
+    const dt = soc.soc_displacement_type || '';
+    const dl = dt === 'complement'
+      ? '+ Complements SOC'
+      : dt === 'displace'
+        ? '✕ Must Displace SOC'
+        : '';
+    const dc = dt === 'displace' ? 'displace-displace' : 'displace-complement';
 
     parts.push(`
       <div class="soc-card">
         <div class="soc-header">
           <div class="soc-title">Standard of Care</div>
           <div class="soc-badges">
-            ${dl?`<span class="displacement-badge ${dc}">${esc(dl)}</span>`:''}
-            ${soc.soc_reimbursement_codes?`<span class="reimbursement-codes">${esc(soc.soc_reimbursement_codes)}</span>`:''}
+            ${dl ? `<span class="displacement-badge ${dc}">${esc(dl)}</span>` : ''}
+            ${soc.soc_reimbursement_codes ? `<span class="reimbursement-codes">${esc(soc.soc_reimbursement_codes)}</span>` : ''}
           </div>
         </div>
-        ${soc.mechanism_approach?`<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>`:''}
-        ${soc.soc_description?`<div class="soc-description">${esc(soc.soc_description)}</div>`:''}
-        ${soc.notes?`<div class="soc-notes">${esc(soc.notes)}</div>`:''}
+        ${soc.mechanism_approach ? `<div class="soc-mechanism">Current methods: ${esc(soc.mechanism_approach)}</div>` : ''}
+        ${soc.soc_description ? `<div class="soc-description">${esc(soc.soc_description)}</div>` : ''}
+        ${soc.notes ? `<div class="soc-notes">${esc(soc.notes)}</div>` : ''}
       </div>
     `);
   }
@@ -148,7 +157,7 @@ function buildLandscapeTab(rows, app) {
         <span class="competitor-count">${directs.length}</span>
       </div>
       <div class="competitor-grid">
-        ${directs.map(c=>buildCompetitorCard(c,'direct')).join('')}
+        ${directs.map((c, i) => buildCompetitorCard(c, 'direct', i)).join('')}
       </div>
     `);
   }
@@ -160,7 +169,7 @@ function buildLandscapeTab(rows, app) {
         <span class="competitor-count">${indirects.length}</span>
       </div>
       <div class="competitor-grid">
-        ${indirects.map(c=>buildCompetitorCard(c,'indirect')).join('')}
+        ${indirects.map((c, i) => buildCompetitorCard(c, 'indirect', directs.length + i)).join('')}
       </div>
     `);
   }
@@ -168,12 +177,31 @@ function buildLandscapeTab(rows, app) {
   return parts.join('');
 }
 
-function buildCompetitorCard(c, type) {
-  const sc=getStageClass(c.development_stage);
-  const nh=c.competitor_website?`<a href="${esc(c.competitor_website)}" target="_blank" rel="noopener">${esc(c.competitor_name||'—')}</a>`:esc(c.competitor_name||'—');
-  return `<div class="competitor-card ${type}"><div class="competitor-card-top"><div class="competitor-name">${nh}</div><div class="competitor-tags">${c.development_stage?`<span class="stage-chip ${sc}">${esc(c.development_stage)}</span>`:''}</div></div>${c.hq_location?`<div class="competitor-meta"><span class="comp-meta-chip">📍 ${esc(c.hq_location)}</span></div>`:''}${c.mechanism_approach?`<div class="competitor-mechanism">${esc(c.mechanism_approach)}</div>`:''}${c.funding_raised?`<div class="competitor-funding">💰 ${esc(c.funding_raised)}</div>`:''}${c.notes?`<div class="competitor-notes">${esc(c.notes)}</div>`:''}</div>`;
-}
+function buildCompetitorCard(c, type, idx) {
+  const sc = getStageClass(c.development_stage);
+  const sourceText = c.mechanism_approach || c.notes || '';
+  const teaser = sourceText.length > 170
+    ? sourceText.slice(0, 167).replace(/\s+\S*$/, '') + '…'
+    : sourceText;
 
+  return `
+    <div class="competitor-card ${type} competitor-card-collapsed"
+         role="button"
+         tabindex="0"
+         onclick="openCompetitorModal(${idx})"
+         onkeydown="if(event.key==='Enter' || event.key===' '){ event.preventDefault(); openCompetitorModal(${idx}); }">
+      <div class="competitor-card-top">
+        <div class="competitor-name">${esc(c.competitor_name || '—')}</div>
+        <div class="competitor-tags">
+          ${c.development_stage ? `<span class="stage-chip ${sc}">${esc(c.development_stage)}</span>` : ''}
+        </div>
+      </div>
+      ${c.hq_location ? `<div class="competitor-meta"><span class="comp-meta-chip">📍 ${esc(c.hq_location)}</span></div>` : ''}
+      ${teaser ? `<div class="competitor-teaser">${esc(teaser)}</div>` : ''}
+      <div class="competitor-card-cta">View details →</div>
+    </div>
+  `;
+}
 
 function getStageClass(s) {
   if (!s) return 'stage-default'; const l=s.toLowerCase();
@@ -183,6 +211,86 @@ function getStageClass(s) {
   return 'stage-default';
 }
 
+function openCompetitorModal(idx) {
+  if (idx === undefined || idx === null) return;
+  const competitors = state.landscapeCompetitors || [];
+  const c = competitors[idx];
+  if (!c) return;
+
+  const sc = getStageClass(c.development_stage);
+  const type = c.entry_type === 'direct' ? 'direct' : 'indirect';
+  const typeLabel = c.entry_type === 'direct' ? 'Direct Competitor' : 'Indirect / Adjacent';
+
+  const nameHtml = c.competitor_website
+    ? `<a href="${esc(c.competitor_website)}" target="_blank" rel="noopener">${esc(c.competitor_name || '—')} ↗</a>`
+    : esc(c.competitor_name || '—');
+
+  const bodyEl = document.getElementById('competitorModalBody');
+  const modalEl = document.getElementById('competitorModal');
+  if (!bodyEl || !modalEl) return;
+
+  bodyEl.innerHTML = `
+    <div class="cmod-header ${type}">
+      <div style="flex:1;min-width:0">
+        <div class="cmod-name">${nameHtml}</div>
+        <div class="cmod-meta-row">
+          ${c.development_stage ? `<span class="stage-chip ${sc}">${esc(c.development_stage)}</span>` : ''}
+          <span class="cmod-type-badge">${typeLabel}</span>
+          ${c.hq_location ? `<span class="cmod-loc">📍 ${esc(c.hq_location)}</span>` : ''}
+        </div>
+      </div>
+      <button class="cmod-close" type="button" aria-label="Close competitor details" onclick="closeCompetitorModal()">✕</button>
+    </div>
+
+    ${c.mechanism_approach ? `
+      <div class="cmod-section">
+        <div class="cmod-section-label">Technology / Approach</div>
+        <div class="cmod-section-body">${esc(c.mechanism_approach)}</div>
+      </div>
+    ` : ''}
+
+    ${c.funding_raised ? `
+      <div class="cmod-section">
+        <div class="cmod-section-label">Funding / Revenue</div>
+        <div class="cmod-section-body cmod-funding">💰 ${esc(c.funding_raised)}</div>
+      </div>
+    ` : ''}
+
+    ${c.notes ? `
+      <div class="cmod-section">
+        <div class="cmod-section-label">Additional Notes</div>
+        <div class="cmod-section-body cmod-notes">${esc(c.notes)}</div>
+      </div>
+    ` : ''}
+
+    ${c.competitor_website ? `
+      <div class="cmod-footer">
+        <a href="${esc(c.competitor_website)}" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size:13px;text-decoration:none">
+          Visit Website ↗
+        </a>
+      </div>
+    ` : ''}
+  `;
+
+  modalEl.classList.add('open');
+}
+
+function closeCompetitorModal() {
+  const modalEl = document.getElementById('competitorModal');
+  const bodyEl = document.getElementById('competitorModalBody');
+  if (modalEl) {
+    modalEl.classList.remove('open');
+  }
+  if (bodyEl) {
+    bodyEl.innerHTML = '';
+  }
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closeCompetitorModal();
+  }
+});
 
 function buildSummaryTab(app) {
   const strengths = Array.isArray(app.key_strengths) ? app.key_strengths : [];
