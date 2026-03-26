@@ -1351,3 +1351,10 @@
 .mtg-sb-item.mtg-co-item {
   display: flex; align-items: center; gap: 8px;
 }
+
+#appRoot {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
