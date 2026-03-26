@@ -66,6 +66,7 @@ function saveConfig() {
 function openConfig() {
   document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
   document.getElementById('cfgSupabaseKey').value = state.config.supabaseKey || '';
+  const anonEl = document.getElementById('cfgAnonKey'); if (anonEl) anonEl.value = state.config.anonKey || '';
   const logoEl = document.getElementById('cfgLogoUrl'); if (logoEl) logoEl.value = state.config.logoUrl || '';
   document.getElementById('configModal').classList.add('open');
 }
