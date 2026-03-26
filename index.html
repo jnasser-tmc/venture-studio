@@ -9,6 +9,38 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+ 
+<!-- ── LOGIN SCREEN ─────────────────────────────────────── -->
+<div id="loginScreen" style="display:none">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-hex"></div>
+      <span class="login-brand">TMC Ventures</span>
+    </div>
+    <div class="login-title">Application Portal</div>
+    <div class="login-sub">Sign in with your team account</div>
+    <div class="login-setup-hint" id="loginSetupHint" style="display:none">
+      ⚙ App not configured yet —
+      <button class="login-cfg-link" onclick="openConfig()">click here to set up Supabase</button>
+      first, then sign in.
+    </div>
+    <div class="login-field">
+      <label class="login-label">Email</label>
+      <input class="login-input" id="loginEmail" type="email" placeholder="you@tmcventures.com" autocomplete="email" />
+    </div>
+    <div class="login-field">
+      <label class="login-label">Password</label>
+      <input class="login-input" id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button class="login-btn" id="loginBtn" onclick="handleLogin()">Sign In</button>
+    <div class="login-footer">Credentials managed in Supabase → Authentication → Users</div>
+  </div>
+</div>
+ 
+<!-- ── APP ROOT ──────────────────────────────────────────── -->
+<div id="appRoot">
+
 
 <!-- ── HEADER ── -->
 <header>
@@ -48,6 +80,7 @@
       <div class="stat"><div class="stat-val" id="statDiligence" style="color:var(--pistachio)">—</div><div class="stat-label">In Diligence</div></div>
       <div class="stat"><div class="stat-val" id="statAvg">—</div><div class="stat-label">Avg Score</div></div>
     </div>
+    <div class="header-user" id="headerUser" style="display:none"></div>
     <button class="config-btn" onclick="openConfig()">⚙ Configure</button>
   </div>
 </header>
@@ -289,6 +322,11 @@
       <input class="form-input" id="cfgSupabaseKey" type="password" placeholder="eyJ… (service_role key from Project Settings → API)" />
       <div style="margin-top:6px;font-size:13px;color:var(--text-dim)">⚠ Internal tool only — never expose this key publicly</div>
     </div>
+    <div class="form-group">
+      <label class="form-label">Supabase Anon / Public Key</label>
+      <input class="form-input" id="cfgAnonKey" type="password" placeholder="eyJ… (anon key from Project Settings → API)" />
+      <div style="margin-top:6px;font-size:13px;color:var(--text-dim)">Used for team member login — safe to expose</div>
+    </div>
     <div style="border-top:1px solid var(--border);margin:16px 0;"></div>
     <div class="form-group">
       <label class="form-label">Logo URL <span style="font-weight:400;color:var(--text-dim)">(optional)</span></label>
@@ -302,8 +340,7 @@
   </div>
 </div>
 
-<script src="config.js"></script>      
-<script src="js/state.js"></script>   
+<script src="config.js"></script>
 <script src="js/state.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/data.js"></script>
@@ -311,6 +348,8 @@
 <script src="js/workflow.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/meeting.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/app.js"></script>
+</div><!-- /#appRoot -->
 </body>
 </html>

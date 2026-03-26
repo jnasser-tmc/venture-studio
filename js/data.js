@@ -33,18 +33,35 @@ function applyLogo(url) {
 
 
 function saveConfig() {
-  const url = document.getElementById('cfgSupabaseUrl').value.trim();
-  const key = document.getElementById('cfgSupabaseKey').value.trim();
+  const url     = document.getElementById('cfgSupabaseUrl').value.trim();
+  const key     = document.getElementById('cfgSupabaseKey').value.trim();
+  const anonKey = document.getElementById('cfgAnonKey')?.value.trim() || '';
   const logoUrl = document.getElementById('cfgLogoUrl')?.value.trim() || '';
-  if (!url || !key) { showToast('Please enter both a Supabase URL and key', true); return; }
-  state.config.supabaseUrl = url; state.config.supabaseKey = key;
+ 
+  if (!url || !key)  { showToast('Please enter both a Supabase URL and Service Role Key', true); return; }
+  if (!anonKey)      { showToast('Please enter your Supabase Anon Key — required for login', true); return; }
+ 
+  state.config.supabaseUrl = url;
+  state.config.supabaseKey = key;
+  state.config.anonKey     = anonKey;
   if (logoUrl) state.config.logoUrl = logoUrl;
+ 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
   if (logoUrl) applyLogo(logoUrl);
-  closeConfig(); connectSupabase();
-  fetchApplications().then(() => renderHomeDashboard());
+  closeConfig();
+ 
+  // Reconnect both clients with updated credentials
+  connectSupabase();
+ 
+  // Hide "setup required" hint on login screen if visible
+  const hint = document.getElementById('loginSetupHint');
+  if (hint) hint.style.display = 'none';
+ 
+  // Only re-fetch data if already logged in
+  if (state.currentUser) {
+    fetchApplications().then(() => renderHomeDashboard());
+  }
 }
-
 
 function openConfig() {
   document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
@@ -58,17 +75,41 @@ function closeConfig() { document.getElementById('configModal').classList.remove
 
 
 function connectSupabase() {
-  if (!state.config.supabaseUrl || !state.config.supabaseKey) return false;
+  const { supabaseUrl, supabaseKey, anonKey } = state.config;
+  if (!supabaseUrl || !supabaseKey) return false;
+ 
   try {
-    state.sbClient = supabase.createClient(state.config.supabaseUrl, state.config.supabaseKey, {
-      auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false,
-              storage:{ getItem:()=>null, setItem:()=>{}, removeItem:()=>{} } },
-      db: { schema:'public' }, global: { fetch: fetch.bind(globalThis) },
+    // Data client — service role key, no session management
+    state.sbClient = supabase.createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        persistSession:     false,
+        autoRefreshToken:   false,
+        detectSessionInUrl: false,
+        storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      },
+      db:     { schema: 'public' },
+      global: { fetch: fetch.bind(globalThis) },
     });
+ 
+    // Auth client — anon key, persists session across page reloads
+    const authKey = anonKey || supabaseKey; // fallback for first-run before anon key is set
+    state.authClient = supabase.createClient(supabaseUrl, authKey, {
+      auth: {
+        persistSession:     true,
+        autoRefreshToken:   true,
+        detectSessionInUrl: false,
+      },
+      db:     { schema: 'public' },
+      global: { fetch: fetch.bind(globalThis) },
+    });
+ 
     return true;
-  } catch(e) { showToast('Supabase connection failed: '+e.message, true); state.sbClient=null; return false; }
+  } catch(e) {
+    showToast('Supabase connection failed: ' + e.message, true);
+    state.sbClient = state.authClient = null;
+    return false;
+  }
 }
-
 
 function normalizeRow(row) {
   return {
