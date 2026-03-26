@@ -1,0 +1,14 @@
+# ── Credentials — NEVER COMMIT ──────────────────────────────
+config.js
+ 
+# ── OS & editor junk ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+*.swo
+ 
+# ── Archives ────────────────────────────────────────────────
+archive/
+*.zip
+ 

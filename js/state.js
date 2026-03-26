@@ -1,21 +1,39 @@
 // =============================================================
-// state.js — Central state object + RUBRIC_DIMS constant
+// state.js — Central state object + constants
+// Credentials are seeded from APP_CONFIG (config.js),
+// which is gitignored. Falls back to empty strings if not found.
 // =============================================================
+
+const _cfg = (typeof APP_CONFIG !== 'undefined') ? APP_CONFIG : {};
+
 const state = {
-  config:       { supabaseUrl: '', supabaseKey: '', tableName: 'rubric_scores' },
-  sbClient:     null,
-  allApps:      [],
-  filteredApps: [],
-  activeFilter: 'all',
-  activeId:     null,
-  activeTab:    'summary',
-  radarChart:   null,
-  workflowCache:{},
-  trackerData:  [],
-  allWorkflows: [],
-  agendaSet:    new Set(),
+  // ── Auth ───────────────────────────────────────────────────
+  currentUser:  null,
+  authClient:   null,
+
+  // ── Config — seeded from config.js ─────────────────────────
+  config: {
+    supabaseUrl:  _cfg.supabaseUrl  || '',
+    supabaseKey:  _cfg.supabaseKey  || '',
+    anonKey:      _cfg.anonKey      || '',
+    tableName:    _cfg.tableName    || 'rubric_scores',
+    logoUrl:      _cfg.logoUrl      || '',
+  },
+
+  // ── Data ───────────────────────────────────────────────────
+  sbClient:       null,
+  allApps:        [],
+  filteredApps:   [],
+  activeFilter:   'all',
+  activeId:       null,
+  activeTab:      'summary',
+  radarChart:     null,
+  workflowCache:  {},
+  trackerData:    [],
+  allWorkflows:   [],
+  agendaSet:      new Set(),
   selectedOwners: [],
-  currentView:  'home',
+  currentView:    'home',
   meeting: { idx: -1, tab: 0, apps: [], landscapeCache: {} },
 };
 
@@ -29,13 +47,13 @@ const RUBRIC_DIMS = [
 ];
 
 const STATUS_COLORS = {
-  'New':'var(--text)',
-  'In Review':'var(--sapphire)',
-  'Initial Call':'var(--cyan)',
-  'Active Diligence':'var(--may-green)',
-  'Deep Diligence':'var(--may-green)',
-  'Selected':'var(--may-green)',
-  'Pass':'var(--red)',
+  'New':              'var(--text)',
+  'In Review':        'var(--sapphire)',
+  'Initial Call':     'var(--cyan)',
+  'Active Diligence': 'var(--may-green)',
+  'Deep Diligence':   'var(--may-green)',
+  'Selected':         'var(--may-green)',
+  'Pass':             'var(--red)',
 };
 
 const TEAM_MEMBERS = ['ER','GG','KJ','JS','JN','MN'];

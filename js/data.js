@@ -4,12 +4,26 @@
 
 
 function loadConfig() {
-  try { const s = localStorage.getItem(STORAGE_KEY); if (s) Object.assign(state.config, JSON.parse(s)); } catch(e) {}
+  // localStorage values override config.js (lets the UI modal still work)
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) {
+      const saved = JSON.parse(s);
+      // Only override fields that were explicitly saved by the user
+      Object.keys(saved).forEach(k => {
+        if (saved[k]) state.config[k] = saved[k];
+      });
+    }
+  } catch(e) {}
+ 
+  // Populate config modal fields
   document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
   document.getElementById('cfgSupabaseKey').value = state.config.supabaseKey || '';
+  const anonEl = document.getElementById('cfgAnonKey'); if (anonEl) anonEl.value = state.config.anonKey || '';
+  const logoEl = document.getElementById('cfgLogoUrl'); if (logoEl) logoEl.value = state.config.logoUrl || '';
   if (state.config.logoUrl) applyLogo(state.config.logoUrl);
 }
-
+ 
 
 function applyLogo(url) {
   const img = document.getElementById('logoImg'), mark = document.getElementById('logoMark');
