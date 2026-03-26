@@ -362,3 +362,39 @@ async function saveTrackerNote(submissionId,notes){
   if(!state.sbClient)return;
   try{await state.sbClient.from('submission_tracker').update({notes,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);}catch(e){console.warn('Note save error:',e.message);}
 }
+
+async function saveVote(submissionId, vote) {
+  if (!state.sbClient || !state.currentUser) return;
+  try {
+    await state.sbClient.from('member_votes').upsert({
+      user_id:       state.currentUser.id,
+      user_email:    state.currentUser.email,
+      submission_id: submissionId,
+      vote,
+      voted_at:      new Date().toISOString(),
+    }, { onConflict: 'user_id,submission_id' });
+  } catch(e) { console.warn('[saveVote]', e.message); }
+}
+
+async function clearVote(submissionId) {
+  if (!state.sbClient || !state.currentUser) return;
+  try {
+    await state.sbClient.from('member_votes')
+      .delete()
+      .eq('user_id', state.currentUser.id)
+      .eq('submission_id', submissionId);
+  } catch(e) { console.warn('[clearVote]', e.message); }
+}
+
+async function loadVotes() {
+  if (!state.sbClient || !state.currentUser) return;
+  try {
+    const { data, error } = await state.sbClient
+      .from('member_votes')
+      .select('submission_id, vote')
+      .eq('user_id', state.currentUser.id);
+    if (error) throw error;
+    state.votes = {};
+    (data || []).forEach(r => { state.votes[r.submission_id] = r.vote; });
+  } catch(e) { console.warn('[loadVotes]', e.message); }
+}

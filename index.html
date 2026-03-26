@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
- 
+
 <!-- ── LOGIN SCREEN ─────────────────────────────────────── -->
 <div id="loginScreen" style="display:none">
   <div class="login-card">
@@ -26,7 +26,7 @@
     </div>
     <div class="login-field">
       <label class="login-label">Email</label>
-      <input class="login-input" id="loginEmail" type="email" placeholder="you@tmcventures.com" autocomplete="email" />
+      <input class="login-input" id="loginEmail" type="email" placeholder="your TMC email" autocomplete="email" />
     </div>
     <div class="login-field">
       <label class="login-label">Password</label>
@@ -37,10 +37,9 @@
     <div class="login-footer">Credentials managed in Supabase → Authentication → Users</div>
   </div>
 </div>
- 
+
 <!-- ── APP ROOT ──────────────────────────────────────────── -->
 <div id="appRoot">
-
 
 <!-- ── HEADER ── -->
 <header>
@@ -70,7 +69,7 @@
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="1" y="3" width="14" height="10" rx="1.5"/>
           <line x1="5" y1="3" x2="5" y2="13"/><line x1="1" y1="8" x2="5" y2="8"/>
-        </svg>Meeting
+        </svg>Pre-Read
       </button>
     </div>
     <div class="pipeline-stats">
@@ -238,11 +237,10 @@
   </div>
 </div>
 
-
-<!-- ── MEETING VIEW ── -->
+<!-- ── PRE-READ VIEW ── -->
 <div class="view" id="viewMeeting">
   <div id="mtg-sidebar">
-    <div class="mtg-sb-head">Cohort</div>
+    <div class="mtg-sb-head">In Review</div>
     <div class="mtg-sb-item active" id="mtg-sb--1" onclick="mtgGoTo(-1)">
       <div class="mtg-sb-name">Overview</div><div class="mtg-sb-ind">All Companies</div>
     </div>
@@ -265,7 +263,7 @@
           </div>
         </div>
       </div>
-      <!-- Meeting decision strip -->
+      <!-- Decision strip hidden in pre-read — voting is in the footer -->
       <div class="decision-strip" id="mtg-decision-strip" style="display:none">
         <span class="ds-label">Status</span>
         <select class="ds-select" id="mtg-ds-status" onchange="onMtgDsStatusChange(this.value)" style="min-width:130px">
@@ -304,12 +302,13 @@
     <span class="mtg-fn-pos" id="mtg-pos"></span>
     <div class="mtg-fn-tab-dots" id="mtg-tab-dots"></div>
   </div>
+  <div id="mtg-vote-area" style="display:none"></div>
   <button class="mtg-fn-btn primary" id="mtg-next" onclick="mtgNavNext()">Next →</button>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<!-- ── CONFIG MODAL (FIX: added cfgLogoUrl field) ── -->
+<!-- ── CONFIG MODAL ── -->
 <div class="modal-overlay" id="configModal">
   <div class="modal">
     <div class="modal-title">⚙ Configure Data Sources</div>

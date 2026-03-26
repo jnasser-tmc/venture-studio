@@ -1307,3 +1307,47 @@
   display: flex; align-items: center; transition: color 0.15s, border-color 0.15s;
 }
 .header-logout-btn:hover { color: #ff6b6b; border-color: #ff6b6b; }
+
+
+/* ── PRE-READ VOTE BUTTONS ───────────────────────────────────── */
+#mtg-vote-area {
+  display: flex; gap: 8px; align-items: center;
+}
+.mtg-vote-btn {
+  padding: 8px 20px; border-radius: 6px;
+  border: 2px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.75);
+  font-size: 14px; font-weight: 700; font-family: var(--font);
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.mtg-vote-btn:hover {
+  background: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.45);
+  color: #fff;
+}
+.mtg-vote-btn.active-pass {
+  background: var(--red); border-color: var(--red); color: #fff;
+}
+.mtg-vote-btn.active-ic {
+  background: var(--may-green); border-color: var(--may-green); color: #fff;
+}
+.mtg-vote-flash {
+  animation: vote-flash 0.6s ease;
+}
+@keyframes vote-flash {
+  0%, 100% { transform: scale(1); }
+  30%       { transform: scale(1.06); }
+}
+ 
+/* ── SIDEBAR VOTE INDICATORS ─────────────────────────────────── */
+.mtg-sb-vote  { font-size: 13px; font-weight: 800; flex-shrink: 0; margin-left: 6px; }
+.mtg-sv-yes   { color: var(--may-green); }
+.mtg-sv-no    { color: var(--red); }
+.mtg-sv-none  { color: rgba(255,255,255,0.25); }
+ 
+/* Fix sidebar item layout so vote indicator sits on the right */
+.mtg-sb-item.mtg-co-item {
+  display: flex; align-items: center; gap: 8px;
+}

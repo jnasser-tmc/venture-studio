@@ -1,7 +1,6 @@
 // =============================================================
 // state.js — Central state object + constants
-// Credentials are seeded from APP_CONFIG (config.js),
-// which is gitignored. Falls back to empty strings if not found.
+// Credentials are seeded from APP_CONFIG (config.js), which is gitignored.
 // =============================================================
 
 const _cfg = (typeof APP_CONFIG !== 'undefined') ? APP_CONFIG : {};
@@ -11,12 +10,11 @@ const state = {
   currentUser:  null,
   authClient:   null,
 
-  // ── Config — seeded from config.js ─────────────────────────
+  // ── Config ─────────────────────────────────────────────────
   config: {
     supabaseUrl:  _cfg.supabaseUrl  || '',
     supabaseKey:  _cfg.supabaseKey  || '',
     anonKey:      _cfg.anonKey      || '',
-    tableName:    _cfg.tableName    || 'rubric_scores',
     logoUrl:      _cfg.logoUrl      || '',
   },
 
@@ -35,6 +33,9 @@ const state = {
   selectedOwners: [],
   currentView:    'home',
   meeting: { idx: -1, tab: 0, apps: [], landscapeCache: {} },
+
+  // ── Votes: { submission_id: 'pass' | 'initial_call' } ──────
+  votes: {},
 };
 
 const RUBRIC_DIMS = [
