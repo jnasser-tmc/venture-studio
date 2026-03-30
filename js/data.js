@@ -311,7 +311,6 @@ async function saveWorkflow(submissionId, fields) {
       .from('application_workflow')
       .upsert(payload, { onConflict: 'submission_id' });
     if (error) throw error;
-    // Also sync pipeline_status to rubric_scores so screening_full view stays accurate
     // Sync pipeline_stage to submission_tracker — this is what screening_full view reads
     if (fields.status) {
       await state.sbClient.from('submission_tracker')
@@ -351,16 +350,34 @@ async function fetchTrackerData() {
 }
 
 
-async function toggleReplied(submissionId,newReplied){
-  if(!state.sbClient){showToast('Not connected',true);return;}
-  try{const{error}=await state.sbClient.from('submission_tracker').update({replied:newReplied,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);if(error)throw error;showToast(newReplied?'✓ Marked as replied':'Marked as not replied');await renderHomeDashboard();}
-  catch(e){showToast('Error: '+e.message,true);}
+async function toggleReplied(submissionId, newReplied) {
+  if (!state.sbClient) { showToast('Not connected', true); return; }
+  try {
+    // FIX: was .update() — silently fails when no row exists yet.
+    // .upsert() creates the row if missing, updates if present.
+    const { error } = await state.sbClient
+      .from('submission_tracker')
+      .upsert(
+        { submission_id: submissionId, replied: newReplied, updated_at: new Date().toISOString() },
+        { onConflict: 'submission_id' }
+      );
+    if (error) throw error;
+    showToast(newReplied ? '✓ Marked as replied' : 'Marked as not replied');
+    await renderHomeDashboard();
+  } catch(e) { showToast('Error: ' + e.message, true); }
 }
 
 
-async function saveTrackerNote(submissionId,notes){
-  if(!state.sbClient)return;
-  try{await state.sbClient.from('submission_tracker').update({notes,updated_at:new Date().toISOString()}).eq('submission_id',submissionId);}catch(e){console.warn('Note save error:',e.message);}
+async function saveTrackerNote(submissionId, notes) {
+  if (!state.sbClient) return;
+  try {
+    await state.sbClient
+      .from('submission_tracker')
+      .upsert(
+        { submission_id: submissionId, notes, updated_at: new Date().toISOString() },
+        { onConflict: 'submission_id' }
+      );
+  } catch(e) { console.warn('Note save error:', e.message); }
 }
 
 async function saveVote(submissionId, vote) {
