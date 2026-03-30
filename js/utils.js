@@ -38,9 +38,19 @@ function confClass(c) {
 }
 
 
+// Returns CSS class for rubric score color (used in AI Review tab cards)
+function mtgScoreColorClass(score) {
+  if (score >= 4) return 'mtg-s4c';
+  if (score >= 3) return 'mtg-s3c';
+  if (score >= 2) return 'mtg-s2c';
+  if (score >= 1) return 'mtg-s1c';
+  return '';
+}
+
+
 function esc(str) {
   if (typeof str!=='string') return str||'';
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');
 }
 
 
@@ -49,4 +59,3 @@ function showToast(msg, isError=false) {
   t.className='toast'+(isError?' error':''); t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),3500);
 }
-
