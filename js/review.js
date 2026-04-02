@@ -6,11 +6,17 @@
 function setFilter(f, el) {
   if (f==='__diligence__') {
     state.activeFilter='__diligence__';
-    document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.filter-pill:not(.type-pill)').forEach(p=>p.classList.remove('active'));
     if (el) el.classList.add('active'); renderQueue(); return;
   }
-  state.activeFilter=f; document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  state.activeFilter=f; document.querySelectorAll('.filter-pill:not(.type-pill)').forEach(p=>p.classList.remove('active'));
   el.classList.add('active'); renderQueue();
+}
+
+function setTypeFilter(f, el) {
+  if (state.activeTypeFilter===f) { state.activeTypeFilter='all'; document.querySelectorAll('.type-pill').forEach(p=>p.classList.remove('active')); }
+  else { state.activeTypeFilter=f; document.querySelectorAll('.type-pill').forEach(p=>p.classList.remove('active')); if(el) el.classList.add('active'); }
+  renderQueue();
 }
 
 
@@ -19,8 +25,9 @@ function renderQueue() {
   const sort=document.getElementById('sortSelect').value;
   let apps=state.allApps.filter(a=>{
     const mf=state.activeFilter==='all'||(state.activeFilter==='__diligence__'?(!!a.diligence_stage||a.status==='Initial Call'):a.status===state.activeFilter);
+    const mt=state.activeTypeFilter==='all'||a.application_type===state.activeTypeFilter;
     const ms=!search||(a.company_name||'').toLowerCase().includes(search)||(a.indication||'').toLowerCase().includes(search);
-    return mf&&ms;
+    return mf&&mt&&ms;
   });
   apps=[...apps].sort((a,b)=>{
     if(sort==='score-desc') return getTotal(b)-getTotal(a);
@@ -410,7 +417,8 @@ function buildMarketSizingCard(app) {
     </div>`;
 }
 
-function buildSummaryTab(app) {
+function buildSummaryTab(app, opts) {
+  const readOnly = opts?.readOnly || false;
   const strengths = Array.isArray(app.key_strengths) ? app.key_strengths : [];
   const concerns  = Array.isArray(app.key_concerns)  ? app.key_concerns  : [];
 
@@ -421,7 +429,9 @@ function buildSummaryTab(app) {
     return `<div class="rubric-row">
       <span class="rubric-name">${d.label}</span>
       <div class="rubric-pip-row" id="pips-${d.key}">${pips}</div>
-      <input class="rubric-score-input" type="number" min="0" max="4" value="${score}" id="score-${d.key}" data-dim="${d.key}" />
+      ${readOnly
+        ? `<span class="rubric-score-display">${score}</span>`
+        : `<input class="rubric-score-input" type="number" min="0" max="4" value="${score}" id="score-${d.key}" data-dim="${d.key}" />`}
       <span class="rubric-max">/4</span>
       ${subTags ? `<div class="rubric-sub-tags">${subTags}</div>` : ''}
     </div>`;
@@ -468,7 +478,7 @@ function buildSummaryTab(app) {
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <div class="card-label">Rubric Scores</div>
-        <button class="btn btn-primary" onclick="commitSave()">Save</button>
+        ${readOnly ? '' : '<button class="btn btn-primary" onclick="commitSave()">Save</button>'}
       </div>
       ${rubricRows}
     </div>
@@ -641,7 +651,12 @@ function buildAIReviewTab(app) {
 
 function initRadarChart(app) {
   if (state.radarChart) { state.radarChart.destroy(); state.radarChart=null; }
-  const ctx=document.getElementById('radarChart'); if (!ctx) return;
+  // Pick the visible radarChart canvas — meeting view may duplicate the id
+  const allCanvases = document.querySelectorAll('#radarChart');
+  let ctx = null;
+  for (const c of allCanvases) { if (c.offsetParent !== null) { ctx = c; break; } }
+  if (!ctx) ctx = allCanvases[0];
+  if (!ctx) return;
   state.radarChart=new Chart(ctx,{type:'radar',data:{labels:RUBRIC_DIMS.map(d=>d.label),datasets:[{label:app.company_name||'',data:RUBRIC_DIMS.map(d=>app.scores?.[d.key]||0),backgroundColor:'rgba(38,100,141,0.12)',borderColor:'#26648D',borderWidth:2,pointBackgroundColor:'#26648D',pointRadius:3}]},
   options: {
     responsive: true,

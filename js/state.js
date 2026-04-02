@@ -23,6 +23,7 @@ const state = {
   allApps:        [],
   filteredApps:   [],
   activeFilter:   'all',
+  activeTypeFilter: 'all',
   activeId:       null,
   activeTab:      'summary',
   radarChart:     null,

@@ -2,7 +2,7 @@
 // app.js — Boot + view switching
 // =============================================================
 
-function switchView(view, filter) {
+function switchView(view, filter, typeFilter) {
   state.currentView = view;
 
   document.getElementById('viewHome').classList.toggle('active',    view==='home');
@@ -18,10 +18,20 @@ function switchView(view, filter) {
 
   if (view==='home') renderHomeDashboard();
 
-  if (view==='review' && filter) {
-    state.activeFilter = filter;
-    document.querySelectorAll('.filter-pill').forEach(p => {
-      p.classList.toggle('active', p.textContent.trim()===filter || (filter==='all' && p.textContent.trim()==='All'));
+  if (view==='review') {
+    if (filter) state.activeFilter = filter;
+    if (typeFilter) state.activeTypeFilter = typeFilter;
+    // Sync status filter pills
+    document.querySelectorAll('.filter-pill:not(.type-pill)').forEach(p => {
+      const txt = p.textContent.trim();
+      const f = state.activeFilter;
+      p.classList.toggle('active', f==='all'?txt==='All': f==='__diligence__'?txt==='In Diligence': txt===f);
+    });
+    // Sync type filter pills
+    document.querySelectorAll('.type-pill').forEach(p => {
+      const txt = p.textContent.trim();
+      const t = state.activeTypeFilter;
+      p.classList.toggle('active', t==='Established Company'?txt==='Company': t==='Early Idea'?txt==='Idea': false);
     });
     renderQueue();
   }

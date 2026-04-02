@@ -32,12 +32,12 @@ async function renderHomeDashboard() {
   const sh=(title,extra='')=>'<div class="home-section-head"><span class="home-section-title">'+title+'</span><div class="home-section-line"></div>'+extra+'</div>';
 
   const kpiHtml = '<div class="kpi-strip">'
-    + '<div class="kpi-card info"><div class="kpi-num">'+apps.length+'</div><div class="kpi-label">Total Applications</div></div>'
-    + '<div class="kpi-card clickable info" onclick="switchView(\'review\')"><div class="kpi-num">'+established.length+'</div><div class="kpi-label">Established Companies</div></div>'
-    + '<div class="kpi-card clickable good" onclick="switchView(\'review\')"><div class="kpi-num">'+earlyIdea.length+'</div><div class="kpi-label">Early Ideas</div></div>'
-    + '<div class="kpi-card clickable info" onclick="switchView(\'review\')"><div class="kpi-num">'+newApps.length+'</div><div class="kpi-label">New</div></div>'
-    + '<div class="kpi-card good"><div class="kpi-num" style="color:var(--may-green)">'+inDiligence.length+'</div><div class="kpi-label">In Diligence</div></div>'
-    + '<div class="kpi-card '+(passed.length?'alert':'dim')+'"><div class="kpi-num" style="'+(passed.length?'color:var(--red)':'')+'">'+passed.length+'</div><div class="kpi-label">Passed</div></div>'
+    + '<div class="kpi-card clickable info" onclick="switchView(\'review\',\'all\',\'all\')"><div class="kpi-num">'+apps.length+'</div><div class="kpi-label">Total Applications</div></div>'
+    + '<div class="kpi-card clickable info" onclick="switchView(\'review\',\'all\',\'Established Company\')"><div class="kpi-num">'+established.length+'</div><div class="kpi-label">Established Companies</div></div>'
+    + '<div class="kpi-card clickable good" onclick="switchView(\'review\',\'all\',\'Early Idea\')"><div class="kpi-num">'+earlyIdea.length+'</div><div class="kpi-label">Early Ideas</div></div>'
+    + '<div class="kpi-card clickable info" onclick="switchView(\'review\',\'New\')"><div class="kpi-num">'+newApps.length+'</div><div class="kpi-label">New</div></div>'
+    + '<div class="kpi-card clickable good" onclick="switchView(\'review\',\'__diligence__\')"><div class="kpi-num" style="color:var(--may-green)">'+inDiligence.length+'</div><div class="kpi-label">In Diligence</div></div>'
+    + '<div class="kpi-card clickable '+(passed.length?'alert':'dim')+'" onclick="switchView(\'review\',\'Pass\')"><div class="kpi-num" style="'+(passed.length?'color:var(--red)':'')+'">'+passed.length+'</div><div class="kpi-label">Passed</div></div>'
     + '</div>';
 
   const actionHtml = '<div class="action-grid">'

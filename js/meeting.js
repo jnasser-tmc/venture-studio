@@ -221,9 +221,8 @@ async function renderMtgContent() {
   if (!app) return;
 
   if (state.meeting.tab === 0) {
-    el.innerHTML = buildSummaryTab(app);
+    el.innerHTML = buildSummaryTab(app, { readOnly: true });
     initRadarChart(app);
-    bindRubricInputs(app);
   } else if (state.meeting.tab === 1) {
     el.innerHTML = buildApplicationTab(app);
   } else if (state.meeting.tab === 2) {
