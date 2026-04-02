@@ -589,6 +589,8 @@ function buildAIReviewTab(app) {
           .join('')
       : '';
 
+    const shortText = app[d.rationaleShort] || '';
+
     return `<div class="mtg-rubric-card" data-s="${score}">
       <div class="mtg-rc-head">
         <div class="mtg-rc-dim">${d.label}</div>
@@ -596,6 +598,7 @@ function buildAIReviewTab(app) {
           ${score}<span style="font-size:14px;font-weight:400;color:var(--text-dim)">/4</span>
         </span>
       </div>
+      ${shortText ? `<div class="mtg-rc-short">${esc(shortText)}</div>` : ''}
       ${tags ? `<div class="mtg-rc-tags">${tags}</div>` : ''}
       <div class="mtg-rc-text ${ratText ? '' : 'empty'}">
         ${ratText ? esc(ratText) : '<em style="color:var(--text-dim)">No rationale recorded yet</em>'}

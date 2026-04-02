@@ -1138,6 +1138,7 @@
     .mtg-rubric-card[data-s="2"] { border-top-color: #B87800; }
     .mtg-rubric-card[data-s="1"] { border-top-color: var(--red); }
     .mtg-rc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .mtg-rc-short { font-size: 16px; line-height: 1.6; color: var(--text); font-style: italic; border-left: 3px solid var(--cyan); padding: 8px 12px; background: rgba(35,190,234,0.12); border-radius: 0 5px 5px 0; margin: 0 0 12px; }
     .mtg-rc-dim  { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--indigo); }
     .mtg-rc-score { font-size: 22px; font-weight: 700; line-height: 1; }
     .mtg-s4c { color: #26648D; }

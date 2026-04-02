@@ -40,12 +40,12 @@ const state = {
 };
 
 const RUBRIC_DIMS = [
-  { key: 'fit',            label: 'Fit',            col: 'fit_for_accelerator_score',  rationale: 'fit_rationale',            subs: [] },
-  { key: 'tam',            label: 'TAM',            col: 'future_tam_score',           rationale: 'tam_rationale',            subs: [{k:'tam_value_estimate',    l:'Est. Market'}] },
-  { key: 'time_horizon',   label: 'Time Horizon',   col: 'time_horizon_score',         rationale: 'time_horizon_rationale',   subs: [{k:'time_horizon_estimate', l:'Est. Years'}] },
-  { key: 'team',           label: 'Team',           col: 'team_score',                 rationale: 'team_rationale',           subs: [{k:'team_technical',l:'Technical'},{k:'team_experience',l:'Experience'}] },
-  { key: 'data',           label: 'Data',           col: 'data_score',                 rationale: 'data_rationale',           subs: [{k:'data_strength',l:'Strength'},{k:'data_path',l:'Path Forward'}] },
-  { key: 'differentiator', label: 'Differentiator', col: 'differentiator_score',       rationale: 'differentiator_rationale', subs: [{k:'differentiator_approach',l:'Approach'},{k:'differentiator_tech',l:'Tech'}] },
+  { key: 'fit',            label: 'Fit',            col: 'fit_for_accelerator_score',  rationale: 'fit_rationale',            rationaleShort: 'fit_rationale_short',            subs: [] },
+  { key: 'tam',            label: 'TAM',            col: 'future_tam_score',           rationale: 'tam_rationale',            rationaleShort: 'tam_rationale_short',            subs: [{k:'tam_value_estimate',    l:'Est. Market'}] },
+  { key: 'time_horizon',   label: 'Time Horizon',   col: 'time_horizon_score',         rationale: 'time_horizon_rationale',   rationaleShort: 'time_horizon_rationale_short',   subs: [{k:'time_horizon_estimate', l:'Est. Years'}] },
+  { key: 'team',           label: 'Team',           col: 'team_score',                 rationale: 'team_rationale',           rationaleShort: 'team_rationale_short',           subs: [{k:'team_technical',l:'Technical'},{k:'team_experience',l:'Experience'}] },
+  { key: 'data',           label: 'Data',           col: 'data_score',                 rationale: 'data_rationale',           rationaleShort: 'data_rationale_short',           subs: [{k:'data_strength',l:'Strength'},{k:'data_path',l:'Path Forward'}] },
+  { key: 'differentiator', label: 'Differentiator', col: 'differentiator_score',       rationale: 'differentiator_rationale', rationaleShort: 'differentiator_rationale_short', subs: [{k:'differentiator_approach',l:'Approach'},{k:'differentiator_tech',l:'Tech'}] },
 ];
 
 const STATUS_COLORS = {
