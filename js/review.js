@@ -620,9 +620,9 @@ function buildAIReviewTab(app) {
       
 
     ${app.notes_summary?`
-    <div class="section-heading" style="margin-top:8px">Analyst Notes</div>
+    <div class="section-heading" style="margin-top:8px">Additional Notes</div>
     <div class="card" style="margin-bottom:20px">
-      <div class="narrative-body" style="font-size:16px">${esc(app.notes_summary)}</div>
+      <div class="narrative-body" style="font-size:16px;color:var(--text)">${esc(app.notes_summary)}</div>
     </div>` : ''}
 
     ${regRisks.length||comRisks.length?`
@@ -647,7 +647,7 @@ function buildAIReviewTab(app) {
 
     ${app.analyst_name||app.analysis_date?`
     <div class="analyst-footer">
-      <div style="font-size:16px;color:var(--text-dim)">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${esc(app.analysis_date)}`:''}</div>
+      <div style="font-size:16px;color:var(--text-dim)">Screened by <strong style="color:var(--text-muted)">${esc(app.analyst_name||'Claude')}</strong>${app.analysis_date?` · ${new Date(app.analysis_date).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`:''}</div>
     </div>` : ''}`;
 }
 
