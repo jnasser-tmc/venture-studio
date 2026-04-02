@@ -28,7 +28,7 @@ function loadConfig() {
 function applyLogo(url) {
   const img = document.getElementById('logoImg'), mark = document.getElementById('logoMark');
   if (!img || !url) return;
-  img.src = url; img.style.display = 'block'; mark.classList.remove('hex-fallback');
+  img.src = url; img.style.display = 'block'; if (mark) mark.classList.remove('hex-fallback');
 }
 
 
@@ -273,9 +273,10 @@ function showNoConnection() {
 function updateStats() {
   const total=state.allApps.length, newC=state.allApps.filter(a=>a.status==='New').length, revC=state.allApps.filter(a=>a.status==='In Review').length, dilC=state.allApps.filter(a=>a.diligence_stage).length;
   const sc=state.allApps.map(a=>getTotal(a)).filter(s=>s>0), avg=sc.length?(sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1):'—';
-  document.getElementById('statTotal').textContent=total; document.getElementById('statNew').textContent=newC;
-  document.getElementById('statReview').textContent=revC; document.getElementById('statDiligence').textContent=dilC;
-  document.getElementById('statAvg').textContent=avg;
+  const _s=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  _s('statTotal',total); _s('statNew',newC);
+  _s('statReview',revC); _s('statDiligence',dilC);
+  _s('statAvg',avg);
 }
 
 

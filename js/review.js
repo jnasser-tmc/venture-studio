@@ -18,7 +18,7 @@ function renderQueue() {
   const search=document.getElementById('searchInput').value.toLowerCase();
   const sort=document.getElementById('sortSelect').value;
   let apps=state.allApps.filter(a=>{
-    const mf=state.activeFilter==='all'||(state.activeFilter==='__diligence__'?!!a.diligence_stage:a.status===state.activeFilter);
+    const mf=state.activeFilter==='all'||(state.activeFilter==='__diligence__'?(!!a.diligence_stage||a.status==='Initial Call'):a.status===state.activeFilter);
     const ms=!search||(a.company_name||'').toLowerCase().includes(search)||(a.indication||'').toLowerCase().includes(search);
     return mf&&ms;
   });
@@ -35,7 +35,7 @@ function renderQueue() {
   if (!apps.length){list.innerHTML='<div class="queue-empty"><p>No applications match</p></div>';return;}
   list.innerHTML=apps.map(app=>{
     const total=getTotal(app), pct=Math.round((total/24)*100);
-    const sCls=statusClass(app.status), cCls=confClass(app.overall_confidence);
+    const sCls=statusClass(app.status);
     const isActive=app.submission_id===state.activeId?'active':'';
     const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
     return `<div class="queue-card ${isActive}" onclick="selectApp('${app.submission_id}')">
@@ -44,7 +44,6 @@ function renderQueue() {
       <div class="card-meta">
         <span class="status-tag ${sCls}">${esc(app.status||'New')}</span>
         ${app.diligence_stage?`<span class="diligence-badge ${app.diligence_stage==='Active Diligence'?'active-diligence':app.diligence_stage==='Deep Diligence'?'deep-diligence':''}">${esc(app.diligence_stage)}</span>`:''}
-        ${app.overall_confidence?`<span class="conf-tag ${cCls}">${esc(app.overall_confidence)}</span>`:''}
         ${dateStr?`<span style="font-size:14px;color:var(--text-dim);margin-left:auto">${dateStr}</span>`:''}
       </div>
       <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>

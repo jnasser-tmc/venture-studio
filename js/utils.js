@@ -55,7 +55,7 @@ function esc(str) {
 
 
 function showToast(msg, isError=false) {
-  const t=document.getElementById('toast'); t.textContent=msg;
-  t.className='toast'+(isError?' error':''); t.classList.add('show');
+  const t=document.getElementById('toast'); if (!t) return;
+  t.textContent=msg; t.className='toast'+(isError?' error':''); t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),3500);
 }

@@ -122,8 +122,8 @@ function updateMtgHeader() {
     const btn = document.getElementById('mtg-tab-' + i);
     if (!btn) return;
     btn.classList.toggle('active', i === state.meeting.tab);
-    btn.querySelector('.mtg-tab-num').style.background = i === state.meeting.tab ? 'var(--indigo)' : 'var(--border)';
-    btn.querySelector('.mtg-tab-num').style.color = i === state.meeting.tab ? '#fff' : 'var(--text-muted)';
+    const num = btn.querySelector('.mtg-tab-num');
+    if (num) { num.style.background = i === state.meeting.tab ? 'var(--indigo)' : 'var(--border)'; num.style.color = i === state.meeting.tab ? '#fff' : 'var(--text-muted)'; }
   });
 }
 
