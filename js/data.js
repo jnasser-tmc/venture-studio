@@ -404,6 +404,18 @@ async function clearVote(submissionId) {
   } catch(e) { console.warn('[clearVote]', e.message); }
 }
 
+async function fetchAllVotesForSubmission(submissionId) {
+  if (!state.sbClient) return [];
+  try {
+    const { data, error } = await state.sbClient
+      .from('member_votes')
+      .select('user_email, vote, voted_at')
+      .eq('submission_id', submissionId);
+    if (error) throw error;
+    return data || [];
+  } catch(e) { console.warn('[fetchAllVotes]', e.message); return []; }
+}
+
 async function loadVotes() {
   if (!state.sbClient || !state.currentUser) return;
   try {

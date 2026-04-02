@@ -255,8 +255,6 @@ function renderMtgCover(el) {
 
   const rows = apps.map((app, i) => {
     const pct  = Math.round((getTotal(app) / 24) * 100);
-    const cl   = confClass(app.overall_confidence);
-    const cc   = cl === 'conf-high' ? 'var(--may-green)' : cl === 'conf-medium' ? '#d4a000' : cl === 'conf-low' ? 'var(--red)' : 'var(--text-dim)';
     const vote = state.votes[app.submission_id];
     const voteBadge = vote === 'initial_call'
       ? `<span style="font-size:12px;font-weight:700;color:var(--may-green)">✓ Initial Call</span>`
@@ -266,12 +264,9 @@ function renderMtgCover(el) {
     return `<div class="mtg-cover-card" onclick="mtgGoTo(${i})">
       <div class="mtg-cc-name">${esc(app.company_name || app.founder_name || 'Unnamed')}</div>
       <div class="mtg-cc-ind">${esc(app.indication || '—')}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px">
         <div><span class="mtg-cc-score">${getTotal(app)}</span><span class="mtg-cc-max"> /24</span></div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
-          <span style="font-size:12px;font-weight:600;color:${cc}">${app.overall_confidence || ''}</span>
-          ${voteBadge}
-        </div>
+        ${voteBadge}
       </div>
       <div class="mtg-cc-bar"><div class="mtg-cc-bar-fill" style="width:${pct}%"></div></div>
     </div>`;

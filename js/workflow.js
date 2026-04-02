@@ -139,6 +139,9 @@ function buildWorkflowTab(app) {
   const dueFmt = due_date ? new Date(due_date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : null;
   const statusColor = STATUS_COLORS[status] || 'var(--text)';
 
+  // Kick off async vote fetch
+  setTimeout(() => loadTeamVotes(app.submission_id), 0);
+
   return `
     <div class="detail-grid" style="margin-bottom:20px">
       <div class="card">
@@ -158,6 +161,15 @@ function buildWorkflowTab(app) {
       </div>
     </div>
 
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-label" style="margin-bottom:12px">Team Votes</div>
+      <div id="team-votes-area">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--text-dim);font-size:14px">
+          <div class="loading-spinner"></div> Loading votes…
+        </div>
+      </div>
+    </div>
+
     <div class="workflow-notes-wrap">
       <div class="card-label" style="margin-bottom:12px">Meeting Notes</div>
       <textarea
@@ -171,4 +183,43 @@ function buildWorkflowTab(app) {
         <button class="btn btn-secondary" style="padding:5px 14px;font-size:14px" onclick="saveWorkflowNotes();showToast('Notes saved')">Save Notes</button>
       </div>
     </div>`;
+}
+
+async function loadTeamVotes(submissionId) {
+  const el = document.getElementById('team-votes-area');
+  if (!el) return;
+  const votes = await fetchAllVotesForSubmission(submissionId);
+  if (!votes.length) {
+    el.innerHTML = '<div style="font-size:14px;color:var(--text-dim);font-style:italic">No votes recorded yet</div>';
+    return;
+  }
+  const icVotes = votes.filter(v => v.vote === 'initial_call');
+  const passVotes = votes.filter(v => v.vote === 'pass');
+
+  const summaryHtml = `<div style="display:flex;gap:16px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:6px">
+      <span style="font-size:24px;font-weight:700;color:var(--may-green)">${icVotes.length}</span>
+      <span style="font-size:13px;color:var(--text-muted)">Initial Call</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <span style="font-size:24px;font-weight:700;color:var(--red)">${passVotes.length}</span>
+      <span style="font-size:13px;color:var(--text-muted)">Pass</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
+      <span style="font-size:14px;color:var(--text-dim)">${votes.length} of ${TEAM_MEMBERS.length} voted</span>
+    </div>
+  </div>`;
+
+  const rowsHtml = votes.map(v => {
+    const name = v.user_email ? v.user_email.split('@')[0] : '?';
+    const isIC = v.vote === 'initial_call';
+    const date = v.voted_at ? new Date(v.voted_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+    return `<div class="team-vote-row">
+      <span class="team-vote-name">${esc(name)}</span>
+      <span class="team-vote-badge ${isIC ? 'tv-ic' : 'tv-pass'}">${isIC ? '✓ Initial Call' : '✕ Pass'}</span>
+      <span class="team-vote-date">${date}</span>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = summaryHtml + '<div class="team-vote-list">' + rowsHtml + '</div>';
 }
