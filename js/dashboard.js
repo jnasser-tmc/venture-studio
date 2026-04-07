@@ -25,7 +25,7 @@ async function renderHomeDashboard() {
   const now=new Date(), today=now.toISOString().slice(0,10);
   const established=apps.filter(a=>a.application_type==='Established Company');
   const earlyIdea=apps.filter(a=>a.application_type==='Early Idea');
-  const newApps=apps.filter(a=>a.status==='New');
+  const newApps=apps.filter(a=>['New','In Review'].includes(a.status));
   const inDiligence=apps.filter(a=>['Active Diligence','Deep Diligence','Initial Call'].includes(a.status));
   const passed=apps.filter(a=>a.status==='Pass');
   const screened=apps.filter(a=>getTotal(a)>0);
