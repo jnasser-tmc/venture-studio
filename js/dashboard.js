@@ -2,6 +2,19 @@
 // dashboard.js — Home dashboard rendering
 // =============================================================
 
+// Persist sort state across re-renders
+if (!window._trackerSort) window._trackerSort = { col: null, dir: 'asc' };
+
+function _setTrackerSort(col) {
+  if (window._trackerSort.col === col) {
+    window._trackerSort.dir = window._trackerSort.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    window._trackerSort.col = col;
+    window._trackerSort.dir = 'asc';
+  }
+  renderHomeDashboard();
+}
+
 async function renderHomeDashboard() {
   if (!state.sbClient&&state.config.supabaseUrl&&state.config.supabaseKey){connectSupabase();if(state.sbClient&&!state.allApps.length)await fetchApplications();}
   if (!state.sbClient){document.getElementById('homeContent').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:14px;color:var(--text-dim)"><div style="font-size:18px;font-weight:600;color:var(--text-muted)">Not connected</div><div style="font-size:14px">Click ⚙ Configure to add your Supabase credentials</div><button class="btn btn-primary" onclick="openConfig()">⚙ Configure</button></div>';return;}
@@ -48,16 +61,37 @@ async function renderHomeDashboard() {
     + '<div class="action-card ac-warn"><div class="ac-num" style="'+(staleApps.length?'color:var(--yellow)':'')+'">'+staleApps.length+'</div><div class="ac-label">Stale</div><div class="ac-sub">No update 14+ days</div></div>'
     + '</div>';
 
-  // Show unreplied first (sorted by submitted date), then replied
+  // Build tracker list
   const trackerMap = {};
   state.trackerData.forEach(t => { trackerMap[t.submission_id] = t; });
 
-  const unrepliedApps = apps.filter(a => {
-    const t = trackerMap[a.submission_id];
-    return !t || !t.replied;
-  });
-  const repliedApps = apps.filter(a => trackerMap[a.submission_id]?.replied);
-  const trackerApps = [...unrepliedApps, ...repliedApps];
+  const unrepliedApps = apps.filter(a => { const t=trackerMap[a.submission_id]; return !t||!t.replied; });
+  const repliedApps   = apps.filter(a => trackerMap[a.submission_id]?.replied);
+  let trackerApps = [...unrepliedApps, ...repliedApps];
+
+  // Column sort
+  const { col: sCol, dir: sDir } = window._trackerSort;
+  if (sCol) {
+    const slaOrder = t => t.sla_breached ? -999 : -(t.days_until_sla ?? 999);
+    trackerApps.sort((a, b) => {
+      const ta = trackerMap[a.submission_id] || {}, tb = trackerMap[b.submission_id] || {};
+      let av, bv;
+      if      (sCol==='name')    { av=(a.company_name||a.founder_name||'').toLowerCase(); bv=(b.company_name||b.founder_name||'').toLowerCase(); }
+      else if (sCol==='type')    { av=(a.application_type||'').toLowerCase(); bv=(b.application_type||'').toLowerCase(); }
+      else if (sCol==='date')    { av=new Date(ta.submitted_at||a.created_at||0); bv=new Date(tb.submitted_at||b.created_at||0); }
+      else if (sCol==='sla')     { av=slaOrder(ta); bv=slaOrder(tb); }
+      else if (sCol==='replied') { av=ta.replied?1:0; bv=tb.replied?1:0; }
+      else if (sCol==='score')   { av=getTotal(a); bv=getTotal(b); }
+      else if (sCol==='status')  { av=(a.status||'').toLowerCase(); bv=(b.status||'').toLowerCase(); }
+      if (av < bv) return sDir==='asc' ? -1 : 1;
+      if (av > bv) return sDir==='asc' ?  1 : -1;
+      return 0;
+    });
+  }
+
+  // Sortable header helper
+  const si  = col => sCol===col ? '<span style="font-size:10px;margin-left:3px">'+(sDir==='asc'?'▲':'▼')+'</span>' : '<span style="opacity:0.3;font-size:10px;margin-left:3px">⇅</span>';
+  const th  = (col, label) => '<th style="cursor:pointer;user-select:none;white-space:nowrap" onclick="_setTrackerSort(\''+col+'\')">'+label+si(col)+'</th>';
 
   const trackerRows = trackerApps.map(app => {
     const t = trackerMap[app.submission_id] || {};
@@ -88,9 +122,10 @@ async function renderHomeDashboard() {
       +'<td>'+chip+'</td>'
       +'<td><button class="reply-toggle" onclick="toggleReplied(\''+app.submission_id+'\','+(!replied)+')"><div class="toggle-box '+(replied?'on':'')+'\"></div><span>'+(replied?'Yes':'No')+'</span></button></td>'
       +'<td style="text-align:center;font-weight:600;white-space:nowrap">'+(score>0?'<span style="color:var(--indigo)">'+score+'</span><span style="color:var(--text-dim);font-weight:400">/24</span>':'<span style="color:var(--text-dim)">—</span>')+'</td>'
+      +'<td><span class="status-tag '+statusClass(app.status)+'">'+esc(app.status||'—')+'</span></td>'
       +'<td><textarea class="notes-input" rows="1" placeholder="Add note..." onblur="saveTrackerNote(\''+app.submission_id+'\',this.value)">'+esc(t.notes||'')+'</textarea></td>'
       +'</tr>';
-  }).join('') || '<tr><td colspan="7" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
+  }).join('') || '<tr><td colspan="8" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
 
   const recentHtml = recent.map(app=>{
     const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
@@ -120,8 +155,17 @@ async function renderHomeDashboard() {
   document.getElementById('homeContent').innerHTML = kpiHtml
     + '<div class="home-two-col">'
     +   '<div>'
-    +     sh('14-Day Reply Tracker', slaBreached.length?'<span style="font-size:14px;font-weight:700;color:var(--red);white-space:nowrap">'+slaBreached.length+' breached</span>':'')
-    +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr><th>Company / Idea</th><th>Type</th><th>Submitted</th><th>Reply Status</th><th>Replied</th><th>Score</th><th>Notes</th></tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
+    +     sh('Submissions', '')
+    +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr>'
+    +       th('name','Company / Idea')
+    +       th('type','Type')
+    +       th('date','Submitted')
+    +       th('sla','Reply Status')
+    +       th('replied','Replied')
+    +       th('score','Score')
+    +       th('status','Status')
+    +       '<th>Notes</th>'
+    +     '</tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
     +     sh('Recent Submissions')
     +     '<div class="recent-list">'+recentHtml+'</div>'
     +   '</div>'
