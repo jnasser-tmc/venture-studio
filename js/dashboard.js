@@ -80,15 +80,17 @@ async function renderHomeDashboard() {
       ? '<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>'
       : '<span class="sla-days-chip sla-ok">Pending</span>';
     const replied = !!t.replied;
+    const score = getTotal(app);
     return '<tr class="'+(t.sla_breached?'sla-breached':'')+'">'
       +'<td style="font-weight:600;cursor:pointer" onclick="'+goToApp(app.submission_id)+'">'+esc(name)+'</td>'
       +'<td>'+typeBadge+'</td>'
       +'<td style="color:var(--text-dim)">'+dateStr+'</td>'
       +'<td>'+chip+'</td>'
-      +'<td><button class="reply-toggle" onclick="toggleReplied(\''+app.submission_id+'\','+(!replied)+')"><div class="toggle-box '+(replied?'on':'')+'"></div><span>'+(replied?'Yes':'No')+'</span></button></td>'
+      +'<td><button class="reply-toggle" onclick="toggleReplied(\''+app.submission_id+'\','+(!replied)+')"><div class="toggle-box '+(replied?'on':'')+'\"></div><span>'+(replied?'Yes':'No')+'</span></button></td>'
+      +'<td style="text-align:center;font-weight:600;white-space:nowrap">'+(score>0?'<span style="color:var(--indigo)">'+score+'</span><span style="color:var(--text-dim);font-weight:400">/24</span>':'<span style="color:var(--text-dim)">—</span>')+'</td>'
       +'<td><textarea class="notes-input" rows="1" placeholder="Add note..." onblur="saveTrackerNote(\''+app.submission_id+'\',this.value)">'+esc(t.notes||'')+'</textarea></td>'
       +'</tr>';
-  }).join('') || '<tr><td colspan="6" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
+  }).join('') || '<tr><td colspan="7" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
 
   const recentHtml = recent.map(app=>{
     const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
@@ -119,7 +121,7 @@ async function renderHomeDashboard() {
     + '<div class="home-two-col">'
     +   '<div>'
     +     sh('14-Day Reply Tracker', slaBreached.length?'<span style="font-size:14px;font-weight:700;color:var(--red);white-space:nowrap">'+slaBreached.length+' breached</span>':'')
-    +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr><th>Company / Idea</th><th>Type</th><th>Submitted</th><th>Reply Status</th><th>Replied</th><th>Notes</th></tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
+    +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr><th>Company / Idea</th><th>Type</th><th>Submitted</th><th>Reply Status</th><th>Replied</th><th>Score</th><th>Notes</th></tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
     +     sh('Recent Submissions')
     +     '<div class="recent-list">'+recentHtml+'</div>'
     +   '</div>'
