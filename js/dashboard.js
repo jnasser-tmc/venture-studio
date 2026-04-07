@@ -142,16 +142,6 @@ async function renderHomeDashboard() {
     ? topIndics.map(([ind,cnt])=>'<div class="indic-bar-row"><div class="indic-bar-label">'+esc(ind)+'</div><div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+Math.round((cnt/maxIndic)*100)+'%"></div></div><div class="indic-bar-count">'+cnt+'</div></div>').join('')
     : '<div style="color:var(--text-dim);font-size:14px;text-align:center;padding:16px">No data</div>';
 
-  const confHtml = [['High','var(--may-green)'],['Medium','#d4a000'],['Low','var(--red)']].map(([level,color])=>{
-    const cnt=apps.filter(a=>a.overall_confidence===level).length;
-    const pct=screened.length?Math.round((cnt/screened.length)*100):0;
-    return '<div class="indic-bar-row">'
-      +'<div class="indic-bar-label" style="display:flex;align-items:center;gap:7px"><div style="width:9px;height:9px;border-radius:2px;background:'+color+';flex-shrink:0"></div>'+level+'</div>'
-      +'<div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
-      +'<div class="indic-bar-count" style="color:'+color+'">'+cnt+'</div>'
-      +'</div>';
-  }).join('') + (!screened.length?'<div style="color:var(--text-dim);font-size:14px;font-style:italic">No screened applications yet</div>':'');
-
   document.getElementById('homeContent').innerHTML = kpiHtml
     + '<div class="home-two-col">'
     +   '<div>'
@@ -172,8 +162,6 @@ async function renderHomeDashboard() {
     +   '<div>'
     +     sh('Indication Breakdown')
     +     '<div class="indic-bar-list" style="margin-bottom:24px">'+indicHtml+'</div>'
-    +     sh('Screened Confidence')
-    +     '<div class="indic-bar-list">'+confHtml+'</div>'
     +   '</div>'
     + '</div>';
 }
