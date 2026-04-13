@@ -163,6 +163,7 @@ function normalizeRow(row) {
     solution_summary:      row.solution_summary,
     recommendation:        row.recommendation,
     rubric_indication:     row.rubric_indication,
+    device_type:           row.device_type,
     scores: {
       fit:           row.fit_for_accelerator_score || 0,
       tam:           row.future_tam_score          || 0,

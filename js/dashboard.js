@@ -39,6 +39,8 @@ async function renderHomeDashboard() {
   const slaChip=t=>{if(t.replied)return'<span class="sla-days-chip sla-done">&#10003; Replied</span>';if(t.sla_breached)return'<span class="sla-days-chip sla-breach">&#9888; '+Math.abs(t.days_until_sla||0)+'d overdue</span>';if(t.days_until_sla<=5)return'<span class="sla-days-chip sla-warn">'+t.days_until_sla+'d left</span>';return'<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>';};
   const indicMap={}; apps.forEach(a=>{if(!a.indication)return;a.indication.split(',').map(s=>s.trim()).filter(Boolean).forEach(ind=>{indicMap[ind]=(indicMap[ind]||0)+1;});});
   const topIndics=Object.entries(indicMap).sort((a,b)=>b[1]-a[1]), maxIndic=topIndics[0]?.[1]||1;
+  const deviceMap={}; apps.forEach(a=>{if(!a.device_type)return;String(a.device_type).split(',').map(s=>s.trim()).filter(Boolean).forEach(dt=>{deviceMap[dt]=(deviceMap[dt]||0)+1;});});
+  const topDevices=Object.entries(deviceMap).sort((a,b)=>b[1]-a[1]), maxDevice=topDevices[0]?.[1]||1;
   const recent=[...apps].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
   const dotColor=s=>s==='Pass'?'var(--red)':['In Review','Initial Call'].includes(s)?'var(--cyan)':['Active Diligence','Deep Diligence'].includes(s)?'var(--may-green)':'var(--indigo)';
   const goToApp=id=>"switchView('review');setTimeout(()=>selectApp('"+id+"'),100)";
@@ -142,6 +144,10 @@ async function renderHomeDashboard() {
     ? topIndics.map(([ind,cnt])=>'<div class="indic-bar-row"><div class="indic-bar-label">'+esc(ind)+'</div><div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+Math.round((cnt/maxIndic)*100)+'%"></div></div><div class="indic-bar-count">'+cnt+'</div></div>').join('')
     : '<div style="color:var(--text-dim);font-size:14px;text-align:center;padding:16px">No data</div>';
 
+  const deviceHtml = topDevices.length
+    ? topDevices.map(([dt,cnt])=>'<div class="indic-bar-row"><div class="indic-bar-label">'+esc(dt)+'</div><div class="indic-bar-track"><div class="indic-bar-fill" style="width:'+Math.round((cnt/maxDevice)*100)+'%"></div></div><div class="indic-bar-count">'+cnt+'</div></div>').join('')
+    : '<div style="color:var(--text-dim);font-size:14px;text-align:center;padding:16px">No data</div>';
+
   document.getElementById('homeContent').innerHTML = kpiHtml
     + '<div class="home-two-col">'
     +   '<div>'
@@ -162,6 +168,8 @@ async function renderHomeDashboard() {
     +   '<div>'
     +     sh('Indication Breakdown')
     +     '<div class="indic-bar-list" style="margin-bottom:24px">'+indicHtml+'</div>'
+    +     sh('Device Type Breakdown')
+    +     '<div class="indic-bar-list" style="margin-bottom:24px">'+deviceHtml+'</div>'
     +   '</div>'
     + '</div>';
 }
