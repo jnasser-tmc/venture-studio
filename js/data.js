@@ -388,10 +388,15 @@ async function saveTrackerNote(submissionId, notes) {
   } catch(e) { console.warn('Note save error:', e.message); }
 }
 
+// FIX: Use authClient (authenticated session) instead of sbClient (no session).
+// sbClient uses the service role key with no persisted session — if a team member
+// has not configured the service role key correctly, writes to member_votes fail
+// with 401 because RLS requires an authenticated role. authClient carries the
+// logged-in user's session and always satisfies the authenticated_full_access policy.
 async function saveVote(submissionId, vote) {
-  if (!state.sbClient || !state.currentUser) return;
+  if (!state.authClient || !state.currentUser) return;
   try {
-    await state.sbClient.from('member_votes').upsert({
+    await state.authClient.from('member_votes').upsert({
       user_id:       state.currentUser.id,
       user_email:    state.currentUser.email,
       submission_id: submissionId,
@@ -402,9 +407,9 @@ async function saveVote(submissionId, vote) {
 }
 
 async function clearVote(submissionId) {
-  if (!state.sbClient || !state.currentUser) return;
+  if (!state.authClient || !state.currentUser) return;
   try {
-    await state.sbClient.from('member_votes')
+    await state.authClient.from('member_votes')
       .delete()
       .eq('user_id', state.currentUser.id)
       .eq('submission_id', submissionId);
@@ -412,9 +417,9 @@ async function clearVote(submissionId) {
 }
 
 async function fetchAllVotesForSubmission(submissionId) {
-  if (!state.sbClient) return [];
+  if (!state.authClient) return [];
   try {
-    const { data, error } = await state.sbClient
+    const { data, error } = await state.authClient
       .from('member_votes')
       .select('user_email, vote, voted_at')
       .eq('submission_id', submissionId);
@@ -424,9 +429,9 @@ async function fetchAllVotesForSubmission(submissionId) {
 }
 
 async function loadVotes() {
-  if (!state.sbClient || !state.currentUser) return;
+  if (!state.authClient || !state.currentUser) return;
   try {
-    const { data, error } = await state.sbClient
+    const { data, error } = await state.authClient
       .from('member_votes')
       .select('submission_id, vote')
       .eq('user_id', state.currentUser.id);
