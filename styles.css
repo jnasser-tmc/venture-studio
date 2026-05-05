@@ -1000,6 +1000,9 @@
     .sla-table tr:last-child td { border-bottom: none; }
     .sla-table tr:hover td { background: var(--surface-2); }
     .sla-table tr.sla-breached td { background: rgba(216,4,4,0.03); }
+    .th-filter { font-family: var(--font); font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; margin-left: 4px; cursor: pointer; max-width: 130px; }
+    .th-filter:hover { border-color: var(--text-dim); }
+    .th-filter-active { background: rgba(83,108,148,0.12); border-color: var(--indigo); color: var(--indigo); }
     .sla-days-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 14px; font-weight: 700; }
     .sla-ok     { background: rgba(83,148,54,0.12);  color: var(--may-green); }
     .sla-warn   { background: rgba(212,160,0,0.12);  color: var(--yellow); border: 1px solid rgba(212,160,0,0.3); }

@@ -4,6 +4,7 @@
 
 // Persist sort state across re-renders
 if (!window._trackerSort) window._trackerSort = { col: null, dir: 'asc' };
+if (!window._trackerFilter) window._trackerFilter = { type: 'all', status: 'all' };
 
 function _setTrackerSort(col) {
   if (window._trackerSort.col === col) {
@@ -12,6 +13,11 @@ function _setTrackerSort(col) {
     window._trackerSort.col = col;
     window._trackerSort.dir = 'asc';
   }
+  renderHomeDashboard();
+}
+
+function _setTrackerFilter(col, val) {
+  window._trackerFilter[col] = val;
   renderHomeDashboard();
 }
 
@@ -71,6 +77,14 @@ async function renderHomeDashboard() {
   const repliedApps   = apps.filter(a => trackerMap[a.submission_id]?.replied);
   let trackerApps = [...unrepliedApps, ...repliedApps];
 
+  // Column filters (Type / Status)
+  const typeOptions   = [...new Set(apps.map(a => a.application_type).filter(Boolean))].sort();
+  const statusOptions = [...new Set(apps.map(a => a.status).filter(Boolean))].sort();
+  const fType   = window._trackerFilter.type   || 'all';
+  const fStatus = window._trackerFilter.status || 'all';
+  if (fType   !== 'all') trackerApps = trackerApps.filter(a => (a.application_type||'') === fType);
+  if (fStatus !== 'all') trackerApps = trackerApps.filter(a => (a.status||'')           === fStatus);
+
   // Column sort
   const { col: sCol, dir: sDir } = window._trackerSort;
   if (sCol) {
@@ -94,6 +108,16 @@ async function renderHomeDashboard() {
   // Sortable header helper
   const si  = col => sCol===col ? '<span style="font-size:10px;margin-left:3px">'+(sDir==='asc'?'▲':'▼')+'</span>' : '<span style="opacity:0.3;font-size:10px;margin-left:3px">⇅</span>';
   const th  = (col, label) => '<th style="cursor:pointer;user-select:none;white-space:nowrap" onclick="_setTrackerSort(\''+col+'\')">'+label+si(col)+'</th>';
+  const thF = (col, label, options, current) => {
+    const opts = ['<option value="all">All</option>']
+      .concat(options.map(o => '<option value="'+esc(o)+'"'+(current===o?' selected':'')+'>'+esc(o)+'</option>'))
+      .join('');
+    const active = current && current !== 'all';
+    return '<th style="white-space:nowrap">'
+      +'<span style="cursor:pointer;user-select:none" onclick="_setTrackerSort(\''+col+'\')">'+label+si(col)+'</span>'
+      +' <select class="th-filter'+(active?' th-filter-active':'')+'" onchange="_setTrackerFilter(\''+col+'\',this.value)" onclick="event.stopPropagation()" title="Filter by '+label+'">'+opts+'</select>'
+      +'</th>';
+  };
 
   const trackerRows = trackerApps.map(app => {
     const t = trackerMap[app.submission_id] || {};
@@ -127,7 +151,7 @@ async function renderHomeDashboard() {
       +'<td><span class="status-tag '+statusClass(app.status)+'">'+esc(app.status||'—')+'</span></td>'
       +'<td><textarea class="notes-input" rows="1" placeholder="Add note..." onblur="saveTrackerNote(\''+app.submission_id+'\',this.value)">'+esc(t.notes||'')+'</textarea></td>'
       +'</tr>';
-  }).join('') || '<tr><td colspan="8" style="color:var(--text-dim);text-align:center;padding:24px">No submissions yet</td></tr>';
+  }).join('') || '<tr><td colspan="8" style="color:var(--text-dim);text-align:center;padding:24px">'+((fType!=='all'||fStatus!=='all')?'No submissions match the current filters':'No submissions yet')+'</td></tr>';
 
   const recentHtml = recent.map(app=>{
     const dateStr=app.created_at?new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
@@ -154,12 +178,12 @@ async function renderHomeDashboard() {
     +     sh('Submissions', '')
     +     '<div class="sla-table-wrap" style="margin-bottom:24px"><table class="sla-table"><thead><tr>'
     +       th('name','Company / Idea')
-    +       th('type','Type')
+    +       thF('type','Type', typeOptions, fType)
     +       th('date','Submitted')
     +       th('sla','Reply Status')
     +       th('replied','Replied')
     +       th('score','Score')
-    +       th('status','Status')
+    +       thF('status','Status', statusOptions, fStatus)
     +       '<th>Notes</th>'
     +     '</tr></thead><tbody>'+trackerRows+'</tbody></table></div>'
     +     sh('Recent Submissions')
