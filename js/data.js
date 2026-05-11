@@ -77,24 +77,11 @@ function closeConfig() { document.getElementById('configModal').classList.remove
 
 function connectSupabase() {
   const { supabaseUrl, supabaseKey, anonKey } = state.config;
-  if (!supabaseUrl || !supabaseKey) return false;
- 
+  const key = anonKey || supabaseKey;
+  if (!supabaseUrl || !key) return false;
+
   try {
-    // Data client — service role key, no session management
-    state.sbClient = supabase.createClient(supabaseUrl, supabaseKey, {
-      auth: {
-        persistSession:     false,
-        autoRefreshToken:   false,
-        detectSessionInUrl: false,
-        storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-      },
-      db:     { schema: 'public' },
-      global: { fetch: fetch.bind(globalThis) },
-    });
- 
-    // Auth client — anon key, persists session across page reloads
-    const authKey = anonKey || supabaseKey; // fallback for first-run before anon key is set
-    state.authClient = supabase.createClient(supabaseUrl, authKey, {
+    state.authClient = supabase.createClient(supabaseUrl, key, {
       auth: {
         persistSession:     true,
         autoRefreshToken:   true,
@@ -103,7 +90,7 @@ function connectSupabase() {
       db:     { schema: 'public' },
       global: { fetch: fetch.bind(globalThis) },
     });
- 
+    state.sbClient = state.authClient;
     return true;
   } catch(e) {
     showToast('Supabase connection failed: ' + e.message, true);
