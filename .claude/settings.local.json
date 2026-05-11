@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(grep -n \"getElementById.*\\\\[\\\\|getElementById.*\\\\.\" js/*.js)"
+      "Bash(grep -n \"getElementById.*\\\\[\\\\|getElementById.*\\\\.\" js/*.js)",
+      "mcp__claude_ai_Supabase__list_projects"
     ]
   }
 }

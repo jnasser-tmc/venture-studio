@@ -43,7 +43,7 @@ async function renderHomeDashboard() {
   const staleApps=inReview.filter(a=>{const upd=wfMap[a.submission_id]?.updated_at||a.created_at;if(!upd)return false;return(now-new Date(upd))>14*864e5;});
   const slaBreached=state.trackerData.filter(t=>t.sla_breached), slaWarning=state.trackerData.filter(t=>!t.replied&&!t.sla_breached&&(t.days_until_sla<=5));
   const slaChip=t=>{if(t.replied)return'<span class="sla-days-chip sla-done">&#10003; Replied</span>';if(t.sla_breached)return'<span class="sla-days-chip sla-breach">&#9888; '+Math.abs(t.days_until_sla||0)+'d overdue</span>';if(t.days_until_sla<=5)return'<span class="sla-days-chip sla-warn">'+t.days_until_sla+'d left</span>';return'<span class="sla-days-chip sla-ok">'+t.days_until_sla+'d left</span>';};
-  const indicMap={}; apps.forEach(a=>{if(!a.indication)return;a.indication.split(',').map(s=>s.trim()).filter(Boolean).forEach(ind=>{indicMap[ind]=(indicMap[ind]||0)+1;});});
+  const indicMap={}; apps.forEach(a=>{(a.clinical_areas||[]).map(s=>String(s).trim()).filter(Boolean).forEach(ind=>{indicMap[ind]=(indicMap[ind]||0)+1;});});
   const topIndics=Object.entries(indicMap).sort((a,b)=>b[1]-a[1]), maxIndic=topIndics[0]?.[1]||1;
   const deviceMap={}; apps.forEach(a=>{if(!a.device_type)return;String(a.device_type).split(',').map(s=>s.trim()).filter(Boolean).forEach(dt=>{deviceMap[dt]=(deviceMap[dt]||0)+1;});});
   const topDevices=Object.entries(deviceMap).sort((a,b)=>b[1]-a[1]), maxDevice=topDevices[0]?.[1]||1;

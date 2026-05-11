@@ -118,6 +118,7 @@ function normalizeRow(row) {
     created_at:            row.submitted_created_at || row.deck_created_at,
     company_name:          row.company_name,
     indication:            row.indications,
+    clinical_areas:        Array.isArray(row.clinical_areas) ? row.clinical_areas : [],
     headquarters:          row.headquarters,
     ftes:                  row.ftes,
     founded:               row.founded,
